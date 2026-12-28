@@ -1,272 +1,259 @@
 'use client'
-import { useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { ShoppingCart, Plus, Minus, Tag, ChevronLeft, ChevronRight, CheckCircle, XCircle, Clock, Box, Star, ArrowRight, Truck, Paintbrush, Package } from 'lucide-react'
-import { PRODUCTS } from '@/lib/products'
-import { useCart } from '@/lib/CartContext'
-import { useToast } from '@/lib/ToastContext'
+import { ChevronRight, ChevronLeft, Package, AlertTriangle, AlertCircle, X } from 'lucide-react'
+import { useStore } from '@/lib/StoreContext'
 import ProductCard from '@/components/ProductCard'
+import WhatsAppIcon from '@/components/WhatsAppIcon'
+import StateIllustration from '@/components/StateIllustration'
+import OrderModal from '@/components/OrderModal'
+import AutoScroll from '@/components/AutoScroll'
+import WhatsAppFailed from '@/components/WhatsAppFailed'
+import { formatARS, formatSize } from '@/lib/format'
+import { waLink, waProductMessage } from '@/lib/whatsapp'
 
-const SLIDE_LABELS = ['VISTA FRONTAL', 'VISTA LATERAL', 'DETALLE', 'ESCALA']
-const SLIDE_COLORS = ['rgba(0,0,0,0.08)', 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.06)', 'rgba(0,0,0,0.04)']
+const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nuevo.'
 
 export default function ProductoPage() {
   const params = useParams()
-  const router = useRouter()
-  const { addToCart, applyDiscount, discountApplied, discountCode } = useCart()
-  const { showToast } = useToast()
-
-  const id = Number(params.id)
-  const product = PRODUCTS.find(p => p.id === id)
-
-  const [qty, setQty] = useState(1)
+  const { products, loading } = useStore()
+  const product = products.find(p => p.id === Number(params.id))
   const [codeInput, setCodeInput] = useState('')
-  const [codeError, setCodeError] = useState(false)
-  const [codeMsg, setCodeMsg] = useState('')
-  const [imgIndex, setImgIndex] = useState(0)
+  const [codeError, setCodeError] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [discount, setDiscount] = useState<{ code: string; percent: number } | null>(null)
+  const [idx, setIdx] = useState(0)
+  const [open, setOpen] = useState(false)
+  const [zoom, setZoom] = useState(false)
+  const [touchX, setTouchX] = useState<number | null>(null)
+  const [failedMsg, setFailedMsg] = useState<string | null>(null)
 
-  const slides = [0, 1, 2, 3]
+  const gallery = useMemo(() => {
+    if (!product) return []
+    const list = product.images?.filter(Boolean) ?? []
+    return list.length ? list : product.image ? [product.image] : []
+  }, [product])
 
+  useEffect(() => { setIdx(0); setZoom(false) }, [product?.id])
+  useEffect(() => {
+    if (!zoom) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoom(false)
+      else if (e.key === 'ArrowLeft') setIdx(i => (i - 1 + gallery.length) % gallery.length)
+      else if (e.key === 'ArrowRight') setIdx(i => (i + 1) % gallery.length)
+    }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [zoom, gallery.length])
+  const closeModal = useCallback(() => setOpen(false), [])
+
+  const applyCode = async () => {
+    if (!codeInput.trim()) return
+    setChecking(true); setCodeError('')
+    try {
+      const res = await fetch('/api/discount', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeInput }) })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { setCodeError(CODE_ERR); return }
+      setDiscount(data); setCodeInput('')
+    } catch {
+      setCodeError('No pudimos validar el código. Probá de nuevo en un momento.')
+    } finally { setChecking(false) }
+  }
+
+  if (loading) return <div style={{ minHeight: '60vh' }} />
+
+  // E5 · figura inexistente o despublicada
   if (!product) {
     return (
-      <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', padding: '2rem' }}>
-        <Box size={48} style={{ color: 'var(--light)' }} />
-        <h2 style={{ color: 'var(--deep)' }}>Figura no encontrada</h2>
-        <Link href="/stock" className="btn-primary">
-          <ArrowRight size={16} />
-          Ver todas las figuras
-        </Link>
-      </div>
+      <section className="p-state p-state-page">
+        <StateIllustration variant="notfound" />
+        <h1 className="p-state-title">Esta figura no existe</h1>
+        <p className="p-state-text">Puede que se haya despublicado o que el enlace esté mal. Mirá el resto del catálogo.</p>
+        <div className="p-state-actions">
+          <Link href="/catalogo" className="s-btn s-btn-primary">Ver catálogo</Link>
+          <Link href="/" className="s-btn s-btn-outline">Ir al inicio</Link>
+        </div>
+      </section>
     )
   }
 
-  const related = PRODUCTS.filter(p => p.id !== product.id && (p.category === product.category || p.type === product.type)).slice(0, 3)
+  const productUrl = () => `${window.location.origin}/producto/${product.id}`
 
-  const handleAddToCart = () => {
-    addToCart(product, qty)
-    showToast(`${product.name} agregado al carrito`)
+  // E6 · sin cotización USD → ARS
+  if (product.priceUnavailable) {
+    const msg = `Hola ChillaLabs! Quiero consultar el precio de esta figura: ${product.name} (${product.series}), ${formatSize(product.size)}.`
+    return (
+      <section className="p-state p-state-page">
+        <StateIllustration variant="offline" />
+        <h1 className="p-state-title">Precio no disponible</h1>
+        <p className="p-state-text">No pudimos traer la cotización del dólar. Por ahora te mostramos el valor en USD y lo confirmamos por WhatsApp.</p>
+        <div className="p-alert p-alert-warn">
+          <AlertTriangle size={18} aria-hidden />
+          <span><strong>{product.name}</strong> · USD {product.priceUsd}</span>
+        </div>
+        <div className="p-state-actions">
+          <a href={waLink(`${msg}\n${typeof window !== 'undefined' ? productUrl() : ''}`)} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa"><WhatsAppIcon size={16} /> Consultar el precio</a>
+          <Link href="/catalogo" className="s-btn s-btn-outline">Ver el catálogo</Link>
+        </div>
+      </section>
+    )
   }
 
-  const handleApplyCode = () => {
-    const result = applyDiscount(codeInput.trim())
-    if (result) {
-      setCodeMsg('¡Código aplicado! 15% de descuento')
-      setCodeError(false)
-      showToast('Código aplicado: 15% de descuento')
-    } else {
-      setCodeError(true)
-      setCodeMsg('Código no válido')
-      setTimeout(() => setCodeError(false), 400)
-    }
-  }
+  const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4)
+  const finalPrice = discount ? Math.round(product.price * (1 - discount.percent / 100)) : product.price
+  const deposit = Math.round(finalPrice / 2)
+  const message = () => waProductMessage(product, productUrl(), discount ?? undefined)
+  const multi = gallery.length > 1
+  const go = (d: number) => setIdx(i => (i + d + gallery.length) % gallery.length)
 
-  const discountedPrice = discountApplied ? product.price * 0.85 : product.price
-
-  const prevSlide = () => setImgIndex(i => (i === 0 ? slides.length - 1 : i - 1))
-  const nextSlide = () => setImgIndex(i => (i === slides.length - 1 ? 0 : i + 1))
+  // E4 · WhatsApp no se abrió
+  if (failedMsg) return <WhatsAppFailed message={failedMsg} onBack={() => setFailedMsg(null)} />
 
   return (
-    <>
-      {/* Breadcrumb */}
-      <div className="breadcrumb">
-        <Link href="/">Inicio</Link>
-        <span style={{ margin: '0 0.4rem', color: 'var(--text-light)' }}>›</span>
-        <Link href={product.type === 'preventa' ? '/preventas' : '/stock'}>
-          {product.type === 'preventa' ? 'Preventas' : 'En Stock'}
-        </Link>
-        <span style={{ margin: '0 0.4rem', color: 'var(--text-light)' }}>›</span>
-        <span style={{ color: 'var(--deep)', fontWeight: 700 }}>{product.name}</span>
-      </div>
-
-      <div className="product-detail-page">
-        {/* Gallery */}
-        <div>
-          {/* Main carousel */}
-          <div className="gallery-carousel">
-            <div
-              className="carousel-track"
-              style={{ transform: `translateX(-${imgIndex * 100}%)` }}
-            >
-              {slides.map((_, i) => (
-                <div
-                  key={i}
-                  className="carousel-slide"
-                  style={{ background: product.bg }}
-                >
-                  {product.image
-                    ? <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '1.5rem' }} />
-                    : <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-light)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{SLIDE_LABELS[i]}</span>
-                  }
-                </div>
-              ))}
-            </div>
-            <button className="carousel-btn prev" onClick={prevSlide} aria-label="Anterior">
-              <ChevronLeft size={18} />
-            </button>
-            <button className="carousel-btn next" onClick={nextSlide} aria-label="Siguiente">
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          {/* Dots */}
-          <div className="carousel-dots" style={{ marginTop: '0.9rem' }}>
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                className={`carousel-dot${imgIndex === i ? ' active' : ''}`}
-                onClick={() => setImgIndex(i)}
-                aria-label={`Slide ${i + 1}`}
-              />
-            ))}
-          </div>
-
-          {/* Thumbnails */}
-          <div className="gallery-thumbs">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                className={`gallery-thumb${imgIndex === i ? ' thumb-active' : ''}`}
-                onClick={() => setImgIndex(i)}
-                style={{ background: product.bg, overflow: 'hidden', padding: 0 }}
-              >
-                {product.image
-                  ? <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : null
-                }
-              </button>
-            ))}
-          </div>
+    <div className="p-product">
+      <div className="p-wrap">
+        <div role="navigation" className="p-crumbs" aria-label="Migas de pan">
+          <Link href="/catalogo">Catálogo</Link><ChevronRight size={14} /><span>{product.name}</span>
         </div>
 
-        {/* Info */}
-        <div>
-          {/* Status badge */}
-          <div className="detail-badge" style={product.type === 'preventa'
-            ? { background: '#FFF0C8', color: '#8A6200' }
-            : { background: '#D4F8E8', color: '#167A45' }
-          }>
-            {product.type === 'preventa' ? <Clock size={11} /> : <CheckCircle size={11} />}
-            {product.type === 'preventa' ? 'PREVENTA' : 'EN STOCK'}
-          </div>
-
-          <h1 className="detail-title">{product.name}</h1>
-          <div className="detail-series">{product.series}</div>
-
-          {/* Price */}
-          <div className="price-row">
-            {discountApplied ? (
+        <div className="p-detail">
+          <div className="p-gallery">
+            <div className="p-photo" style={!gallery.length ? { background: product.bg } : undefined}>
+              {gallery.length ? (
+                <button type="button" className="p-photo-open" onClick={() => setZoom(true)} aria-label="Ampliar foto">
+                  <img src={gallery[idx]} alt={product.name} />
+                </button>
+              ) : <Package size={64} strokeWidth={1.3} />}
+              <span className="p-photo-badge"><i />A PEDIDO</span>
+              {multi && (
+                <>
+                  <button type="button" className="p-arrow l" onClick={() => go(-1)} aria-label="Foto anterior"><ChevronLeft size={16} /></button>
+                  <button type="button" className="p-arrow r" onClick={() => go(1)} aria-label="Foto siguiente"><ChevronRight size={16} /></button>
+                </>
+              )}
+            </div>
+            {multi && (
               <>
-                <span className="detail-price-original struck">${product.price.toFixed(2)}</span>
-                <span className="detail-price-discounted show">${discountedPrice.toFixed(2)}</span>
+                <div className="p-dots">
+                  {gallery.map((_, i) => <button key={i} type="button" className={i === idx ? 'on' : ''} onClick={() => setIdx(i)} aria-label={`Foto ${i + 1}`} />)}
+                </div>
+                <div className="p-thumbs">
+                  {gallery.map((src, i) => (
+                    <button key={i} type="button" className={i === idx ? 'on' : ''} onClick={() => setIdx(i)} aria-label={`Ver foto ${i + 1}`}><img src={src} alt="" /></button>
+                  ))}
+                </div>
               </>
-            ) : (
-              <span className="detail-price-original">${product.price.toFixed(2)}</span>
             )}
           </div>
 
-          {/* Discount code box */}
-          {!discountApplied ? (
-            <div className="discount-box">
-              <div className="discount-label">
-                <Tag size={13} />
-                CÓDIGO DE DESCUENTO
+          <div className="p-info">
+            <div className="p-title">
+              <span className="p-series">{product.series}</span>
+              <h1>{product.name}</h1>
+            </div>
+            <div className="p-price">
+              <div className="p-price-main">
+                {discount && <span className="p-price-old">{formatARS(product.price)}</span>}
+                {formatARS(finalPrice)}
+                {discount && <span className="p-price-tag">{discount.percent}% OFF</span>}
               </div>
-              <div className="discount-row">
-                <input
-                  className={`discount-input${codeError ? ' error' : ''}`}
-                  type="text"
-                  placeholder="Tu código aquí"
-                  value={codeInput}
-                  onChange={e => setCodeInput(e.target.value.toUpperCase())}
-                  onKeyDown={e => e.key === 'Enter' && handleApplyCode()}
-                />
-                <button className="btn-apply" onClick={handleApplyCode}>Aplicar</button>
+              <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
+              <div className="p-split">
+                <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
+                <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
               </div>
-              {codeMsg && (
-                <div className={`discount-msg${codeError ? ' err' : ' ok'}`}>
-                  {codeError ? <XCircle size={13} /> : <CheckCircle size={13} />} {codeMsg}
+            </div>
+
+            <div>
+              {discount ? (
+                <div className="p-code-ok">Código <strong>{discount.code}</strong> aplicado
+                  <button type="button" onClick={() => setDiscount(null)}>Quitar</button>
+                </div>
+              ) : (
+                <div className={`p-code${codeError ? ' err' : ''}`}>
+                  <input value={codeInput} onChange={e => { setCodeInput(e.target.value); setCodeError('') }}
+                    onKeyDown={e => { if (e.key === 'Enter') applyCode() }}
+                    placeholder="Código de descuento" aria-label="Código de descuento" aria-invalid={!!codeError} />
+                  <button type="button" onClick={applyCode} disabled={checking}>{checking ? '...' : 'Aplicar'}</button>
                 </div>
               )}
+              {codeError && <div className="p-code-err" role="alert"><AlertCircle size={15} aria-hidden />{codeError}</div>}
             </div>
-          ) : (
-            <div className="cart-discount-applied">
-              <Tag size={14} />
-              <span>{discountCode} · 15% de descuento aplicado</span>
-            </div>
-          )}
 
-          {/* Description */}
-          <p className="detail-desc">
-            {product.desc || `${product.name} es una figura impresa en 3D en filamento PLA Premium y pintada a mano con detalle. Cada pieza es única y artesanal, perfecta para tu colección.`}
-          </p>
-
-          {/* Specs 2x2 grid */}
-          <div className="product-specs" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', background: 'var(--pale)', borderRadius: 'var(--radius-sm)', padding: '1rem', marginBottom: '0.9rem' }}>
-            <div>
-              <div className="spec-label">MATERIAL</div>
-              <div className="spec-value">PLA Premium</div>
+            <div className="p-specs">
+              <div><span>Tamaño</span><strong>{formatSize(product.size)}</strong></div>
+              <div><span>Plazo</span><strong>{product.wait || 'A confirmar'}</strong></div>
+              <div><span>Material</span><strong>100% resina</strong></div>
+              <div><span>Acabado</span><strong>Aerógrafo + mano</strong></div>
             </div>
-            <div>
-              <div className="spec-label">TAMAÑO</div>
-              <div className="spec-value">{product.size}</div>
-            </div>
-            <div>
-              <div className="spec-label">ACABADO</div>
-              <div className="spec-value">Pintado a mano</div>
-            </div>
-            <div>
-              <div className="spec-label">TIPO</div>
-              <div className="spec-value">{product.category}</div>
-            </div>
-          </div>
 
-          {/* Qty selector */}
-          <div className="qty-row">
-            <span className="qty-label">Cantidad</span>
-            <button className="qty-btn" onClick={() => setQty(q => Math.max(1, q - 1))}>
-              <Minus size={14} />
-            </button>
-            <span className="qty-num">{qty}</span>
-            <button className="qty-btn" onClick={() => setQty(q => q + 1)}>
-              <Plus size={14} />
-            </button>
-          </div>
-
-          {/* Add to cart - full width */}
-          <button
-            className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center', padding: '1rem', fontSize: '1rem', marginBottom: '0.9rem' }}
-            onClick={handleAddToCart}
-          >
-            <ShoppingCart size={18} />
-            Agregar al carrito
-          </button>
-
-          {/* Meta row */}
-          <div className="detail-meta">
-            <span><Truck size={13} /> Envío seguro</span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            <span><Paintbrush size={13} /> Pintado a mano</span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            <span><Package size={13} /> Hecho en ChillaLabs</span>
+            <div className="p-cta">
+              <button type="button" className="s-btn s-btn-wa s-btn-lg s-btn-block" onClick={() => setOpen(true)}>
+                <WhatsAppIcon size={18} /> Pedir por WhatsApp
+              </button>
+            </div>
+            <div className="p-about">
+              {(product.desc || product.description) && (
+                <section>
+                  <h3>Sobre esta figura</h3>
+                  <p>{product.desc || product.description}</p>
+                </section>
+              )}
+              <section>
+                <h3>Cómo es el proceso</h3>
+                <ol className="p-steps">
+                  <li><b>1</b><span>Me escribís por <strong>WhatsApp</strong> y confirmamos el <strong>precio final y el plazo</strong>.</span></li>
+                  <li><b>2</b><span>Abonás la <strong>seña del 50%</strong> y reservo tu lugar.</span></li>
+                  <li><b>3</b><span>La hago a mano: <strong>resina, lijado y pintura</strong> con aerógrafo. Te mando fotos del avance.</span></li>
+                  <li><b>4</b><span>Cuando está lista, pagás el <strong>50% restante</strong> y te la envío.</span></li>
+                </ol>
+              </section>
+              <section>
+                <h3>Cómo se paga</h3>
+                <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>
+              </section>
+            </div>
+            <p className="p-note">
+              Al tocar el botón se abre WhatsApp con un mensaje listo que incluye esta figura. El precio se calcula en pesos al dólar oficial del día y se confirma por WhatsApp antes de pagar.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Related products */}
       {related.length > 0 && (
-        <section className="section" style={{ paddingTop: '0', paddingBottom: '3rem' }}>
-          <div className="section-inner">
-            <h2 className="section-title" style={{ fontSize: '1.4rem', textAlign: 'left', marginBottom: '1.5rem' }}>
-              También te puede gustar
-            </h2>
-            <div className="products-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
-              {related.map(p => <ProductCard key={p.id} product={p} />)}
-            </div>
+        <section className="p-related">
+          <div className="p-wrap">
+            <h2>Más figuras de {product.category}</h2>
+            <AutoScroll className="s-grid p-grid p-related-grid s-snap">{related.map(p => <ProductCard key={p.id} product={p} />)}</AutoScroll>
           </div>
         </section>
       )}
-    </>
+
+      {zoom && gallery.length > 0 && (
+        <div className="p-lightbox" role="dialog" aria-modal="true" aria-label={`Fotos de ${product.name}`} onClick={() => setZoom(false)}>
+          <button type="button" className="p-lb-close" onClick={() => setZoom(false)} aria-label="Cerrar"><X size={22} /></button>
+          <div className="p-lb-count">{idx + 1} / {gallery.length}</div>
+          <div className="p-lb-stage"
+            onTouchStart={e => setTouchX(e.touches[0].clientX)}
+            onTouchEnd={e => { if (touchX !== null) { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 50 && multi) go(dx < 0 ? 1 : -1) } setTouchX(null) }}>
+            <img src={gallery[idx]} alt={product.name} onClick={e => e.stopPropagation()} />
+          </div>
+          {multi && (
+            <>
+              <button type="button" className="p-lb-nav l" onClick={e => { e.stopPropagation(); go(-1) }} aria-label="Foto anterior"><ChevronLeft size={24} /></button>
+              <button type="button" className="p-lb-nav r" onClick={e => { e.stopPropagation(); go(1) }} aria-label="Foto siguiente"><ChevronRight size={24} /></button>
+            </>
+          )}
+        </div>
+      )}
+
+      {open && (
+        <OrderModal product={product} finalPrice={finalPrice} deposit={deposit} message={message()}
+          onClose={closeModal} onFail={m => { setOpen(false); setFailedMsg(m) }} />
+      )}
+    </div>
   )
 }

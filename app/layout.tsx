@@ -1,26 +1,34 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { CartProvider } from '@/lib/CartContext'
-import { AuthProvider } from '@/lib/AuthContext'
-import { ToastProvider } from '@/lib/ToastContext'
+import "./site.css";
+import "./theme.css";
+import "./theme-product.css";
+import "./theme-info.css";
+import "./theme-admin.css";
+import "./theme-mobile.css";
+import { StoreProvider } from '@/lib/StoreContext'
+import { SiteProvider } from '@/lib/SiteContext'
+import { getSiteContent } from '@/lib/siteServer'
 import PublicShell from '@/components/PublicShell'
 
+// El contenido del sitio se edita desde el panel, así que se lee en cada request.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
-  title: 'ChillaLabs – Figuras 3D',
-  description: 'Figuras 3D de anime y gaming hechas a mano',
+  title: 'ChillaLabs – Figuras en resina a pedido',
+  description: 'Figuras de anime y videojuegos en resina, pintadas a mano y con aerógrafo. Hechas a pedido en Argentina.',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const content = await getSiteContent()
   return (
     <html lang="es">
       <body>
-        <AuthProvider>
-          <CartProvider>
-            <ToastProvider>
-              <PublicShell>{children}</PublicShell>
-            </ToastProvider>
-          </CartProvider>
-        </AuthProvider>
+        <SiteProvider content={content}>
+          <StoreProvider>
+            <PublicShell>{children}</PublicShell>
+          </StoreProvider>
+        </SiteProvider>
       </body>
     </html>
   )

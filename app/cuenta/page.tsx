@@ -1,16 +1,18 @@
 'use client'
+import { formatARS } from '@/lib/format'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { User, Package, LogOut, Edit3, Save, X, Phone, Mail, CheckCircle, MapPin, Tag, Truck, MessageCircle, Instagram } from 'lucide-react'
 import { useAuth } from '@/lib/AuthContext'
 import { useToast } from '@/lib/ToastContext'
-import { PRODUCTS } from '@/lib/products'
+import { useStore } from '@/lib/StoreContext'
 
 type Tab = 'datos' | 'pedidos'
 
 export default function CuentaPage() {
   const router = useRouter()
   const { currentUser: user, authLoading, logout, updateProfile } = useAuth()
+  const { products: PRODUCTS } = useStore()
   const { showToast } = useToast()
   const [tab, setTab] = useState<Tab>('datos')
   const [editing, setEditing] = useState(false)
@@ -260,9 +262,9 @@ export default function CuentaPage() {
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontWeight: 700, color: 'var(--deep)', fontSize: '0.88rem' }}>{item.name}</div>
-                                <div style={{ fontSize: '0.78rem', color: 'var(--text-light)' }}>×{item.qty} · ${item.price.toFixed(2)} c/u</div>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--text-light)' }}>×{item.qty} · {formatARS(item.price)} c/u</div>
                               </div>
-                              <div style={{ fontWeight: 800, color: 'var(--deep)', fontSize: '0.9rem', whiteSpace: 'nowrap' }}>${(item.price * item.qty).toFixed(2)}</div>
+                              <div style={{ fontWeight: 800, color: 'var(--deep)', fontSize: '0.9rem', whiteSpace: 'nowrap' }}>{formatARS((item.price * item.qty))}</div>
                             </div>
                           )
                         })}
@@ -288,24 +290,24 @@ export default function CuentaPage() {
                         {order.subtotal != null && order.subtotal !== order.total && (
                           <div className="order-summary-row">
                             <span>Subtotal</span>
-                            <span>${order.subtotal.toFixed(2)}</span>
+                            <span>{formatARS(order.subtotal)}</span>
                           </div>
                         )}
                         {(order.shippingCost ?? 0) > 0 && (
                           <div className="order-summary-row">
                             <span><Truck size={12} /> {order.shippingLabel || 'Envío'}</span>
-                            <span>${(order.shippingCost ?? 0).toFixed(2)}</span>
+                            <span>{formatARS((order.shippingCost ?? 0))}</span>
                           </div>
                         )}
                         {(order.discountAmount ?? 0) > 0 && (
                           <div className="order-summary-row" style={{ color: '#2A8A50' }}>
                             <span><Tag size={12} /> Descuento{order.discountCode ? ` (${order.discountCode})` : ''}</span>
-                            <span>-${(order.discountAmount ?? 0).toFixed(2)}</span>
+                            <span>-{formatARS((order.discountAmount ?? 0))}</span>
                           </div>
                         )}
                         <div className="order-summary-row order-summary-total">
                           <span>Total</span>
-                          <span>${order.total.toFixed(2)}</span>
+                          <span>{formatARS(order.total)}</span>
                         </div>
                       </div>
 

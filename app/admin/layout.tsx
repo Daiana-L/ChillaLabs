@@ -1,19 +1,41 @@
 'use client'
-import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import AdminSidebar from '@/components/AdminSidebar'
+import SessionExpired from '@/components/admin/SessionExpired'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const isLogin = pathname === '/admin/login'
+  const [expired, setExpired] = useState(false)
+
+  // Si cualquier API del panel devuelve 401 (cookie vencida), mostramos "Tu sesión venció".
+  useEffect(() => {
+    if (isLogin) return
+    const orig = window.fetch
+    window.fetch = async (...args: Parameters<typeof fetch>) => {
+      const res = await orig(...args)
+      if (res.status === 401) {
+        const a = args[0]
+        const url = typeof a === 'string' ? a : a instanceof URL ? a.href : a.url
+        if (url.includes('/api/admin/') && !url.includes('/api/admin/login')) setExpired(true)
+      }
+      return res
+    }
+    return () => { window.fetch = orig }
+  }, [isLogin])
 
   if (isLogin) return <>{children}</>
 
+  if (expired) {
+    return <SessionExpired onLogin={() => { setExpired(false); router.push('/admin/login') }} />
+  }
+
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#F7F5FB' }}>
+    <div className="a-shell">
       <AdminSidebar />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
-        {children}
-      </div>
+      <main className="a-main">{children}</main>
     </div>
   )
 }

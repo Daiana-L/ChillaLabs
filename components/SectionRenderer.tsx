@@ -1,0 +1,267 @@
+'use client'
+import { useEffect, useState } from 'react'
+import GalleryCollage from './GalleryCollage'
+import InstagramBlock from './InstagramBlock'
+import {
+  Box, Layers, SprayCan, Paintbrush, MessageCircle, Wallet, PackageCheck, Star, Heart, Truck,
+  ShieldCheck, Sparkles, Clock, CheckCircle, ChevronLeft, ChevronRight,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { Section, ActionButton as Btn, IconName } from '@/lib/site'
+import { useStore } from '@/lib/StoreContext'
+import ProductCard from './ProductCard'
+import ActionButton from './ActionButton'
+import AutoScroll from './AutoScroll'
+import { rich } from '@/lib/rich'
+
+const ICONS: Record<IconName, LucideIcon> = {
+  box: Box, layers: Layers, spray: SprayCan, brush: Paintbrush, message: MessageCircle, wallet: Wallet,
+  package: PackageCheck, star: Star, heart: Heart, truck: Truck, shield: ShieldCheck, sparkles: Sparkles,
+  clock: Clock, check: CheckCircle,
+}
+
+function Buttons({ list, large, center, light }: { list?: Btn[]; large?: boolean; center?: boolean; light?: boolean }) {
+  if (!list?.length) return null
+  return (
+    <div className="s-hero-actions" style={center ? { justifyContent: 'center' } : undefined}>
+      {list.map((b, i) => <ActionButton key={i} large={large} button={light && b.style === 'outline' ? { ...b, style: 'light' } : b} />)}
+    </div>
+  )
+}
+
+function Head({ eyebrow, title, subtitle, center }: { eyebrow?: string; title?: string; subtitle?: string; center?: boolean }) {
+  if (!eyebrow && !title && !subtitle) return null
+  return (
+    <div className={`s-section-head${center ? ' s-head-center' : ''}`}>
+      {eyebrow && <span className="s-eyebrow">{eyebrow}</span>}
+      {title && <h2 className="s-h2">{title}</h2>}
+      {subtitle && <p className="s-lead">{subtitle}</p>}
+    </div>
+  )
+}
+
+function Carousel({ section }: { section: Extract<Section, { type: 'carousel' }> }) {
+  const [i, setI] = useState(0)
+  const n = section.slides.length
+  useEffect(() => {
+    if (!section.autoplay || n < 2) return
+    const t = setInterval(() => setI(x => (x + 1) % n), 5500)
+    return () => clearInterval(t)
+  }, [section.autoplay, n])
+  if (n === 0) return null
+  const idx = Math.min(i, n - 1)
+
+  return (
+    <section className="s-section" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+      <div className="s-wrap">
+        <div className="s-carousel">
+          <div className="s-carousel-track" style={{ transform: `translateX(-${idx * 100}%)` }}>
+            {section.slides.map(sl => (
+              <div className="s-slide" key={sl.id}>
+                {sl.image ? <img className="s-slide-img" src={sl.image} alt="" /> : <div className="s-slide-img s-slide-empty" />}
+                <div className="s-slide-shade" />
+                <div className="s-slide-copy">
+                  {sl.title && <h3>{sl.title}</h3>}
+                  {sl.text && <p>{sl.text}</p>}
+                  <Buttons list={sl.buttons} />
+                </div>
+              </div>
+            ))}
+          </div>
+          {n > 1 && (
+            <>
+              <button className="s-car-btn prev" aria-label="Anterior" onClick={() => setI((idx - 1 + n) % n)}><ChevronLeft size={22} /></button>
+              <button className="s-car-btn next" aria-label="Siguiente" onClick={() => setI((idx + 1) % n)}><ChevronRight size={22} /></button>
+              <div className="s-car-dots">
+                {section.slides.map((sl, k) => <button key={sl.id} aria-label={`Ir a ${k + 1}`} className={k === idx ? 'on' : ''} onClick={() => setI(k)} />)}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Products({ section }: { section: Extract<Section, { type: 'products' }> }) {
+  const { products } = useStore()
+  const cat = (section.category || '').trim().toLowerCase()
+  const pool = cat ? products.filter(p => (p.category || '').toLowerCase() === cat) : products
+  const list = pool.slice(0, section.limit || 4)
+  if (list.length === 0) return null
+
+  if (section.variant === 'shelf') {
+    const link = section.buttons?.find(b => b.kind === 'link')
+    return (
+      <section className="s-section s-shelf-sec">
+        <div className="s-wrap">
+          <div className={`s-shelf${section.align === 'right' ? ' s-shelf-right' : ''}`}>
+            <div className="s-shelf-head">
+              <div>
+                {section.eyebrow && <span className="s-shelf-eyebrow">{section.eyebrow}</span>}
+                <h2>{section.title}</h2>
+                {section.subtitle && <p>{section.subtitle}</p>}
+              </div>
+              {link && <a className="s-shelf-link" href={link.href || '/catalogo'}>{link.label || 'Ver todos'} <ChevronRight size={16} /></a>}
+            </div>
+            <AutoScroll className="s-grid s-snap s-shelf-row" interval={3800}>{list.map(p => <ProductCard key={p.id} product={p} />)}</AutoScroll>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section className="s-section">
+      <div className="s-wrap">
+        <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} center />
+        <AutoScroll className={`s-grid s-snap${section.id === 'productos' ? ' s-desk-4' : ''}`}>{list.map(p => <ProductCard key={p.id} product={p} />)}</AutoScroll>
+        {section.buttons?.length > 0 && <div className="s-sec-btn"><Buttons list={section.buttons} center /></div>}
+      </div>
+    </section>
+  )
+}
+
+export default function SectionRenderer({ section }: { section: Section }) {
+  const { products } = useStore()
+  if (!section.visible) return null
+
+  switch (section.type) {
+    case 'hero': {
+      const [l1, ...rest] = section.title.split('\n')
+      return (
+        <>
+        <section className="s-hero">
+          <div className="s-wrap s-hero-grid">
+            <div className="s-hero-copy">
+              {section.eyebrow && <span className="s-chip"><i />{section.eyebrow}</span>}
+              <h1 className="s-h1"><span>{l1}</span>{rest.length > 0 && <span className="s-h1-2">{rest.join(' ')}</span>}</h1>
+              {section.text && <p className="s-lead">{rich(section.text)}</p>}
+              <Buttons list={section.buttons} large />
+              {section.highlights?.length > 0 && (
+                <div className="s-hero-points">
+                  {section.highlights.map((h, i) => <div key={i}><strong>{h.title}</strong>{h.text}</div>)}
+                </div>
+              )}
+            </div>
+            <div className="s-hero-visual">
+              <span className="s-hero-ring" />
+              <span className="s-hero-ring2" />
+              <img className="logo" src={section.image || '/brand/mascota-mark.png'} alt="" />
+              <span className="s-cube c1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#8C6EBA"/><path d="M12 2l9 5-9 5-9-5z" fill="#B79BDD"/><path d="M12 12l9-5v10l-9 5z" fill="#9F83CB"/></svg></span>
+              <span className="s-cube c2"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#5BBF93"/><path d="M12 2l9 5-9 5-9-5z" fill="#9BE0BF"/><path d="M12 12l9-5v10l-9 5z" fill="#79D1AB"/></svg></span>
+              <span className="s-cube c3"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#F0A057"/><path d="M12 2l9 5-9 5-9-5z" fill="#FFC98F"/><path d="M12 12l9-5v10l-9 5z" fill="#F7B576"/></svg></span>
+              <svg className="s-spark a" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#F4C95D"/></svg>
+              <svg className="s-spark b" width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#B79BDD"/></svg>
+              <svg className="s-spark c" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#CCB6EA"/></svg>
+            </div>
+          </div>
+        </section>
+        <div className="s-trust">
+          {[0, 1].map(n => (
+            <div className="s-trust-track" key={n} aria-hidden={n === 1 ? true : undefined}>
+              <span><img src="/brand/icon-gem.svg" alt="" />Resina de alta calidad</span>
+              <span><img src="/brand/icon-brush.svg" alt="" />Pintado a mano</span>
+              <span><img src="/brand/icon-sparkle.svg" alt="" />Aerógrafo</span>
+              <span><img src="/brand/icon-pkg.svg" alt="" />Envío seguro</span>
+              <span><img src="/brand/icon-sparkle.svg" alt="" />Piezas únicas</span>
+            </div>
+          ))}
+        </div>
+        </>
+      )
+    }
+    case 'banner':
+      return (
+        <section className="s-section" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+          <div className="s-wrap">
+            <div className="s-banner">
+              {section.image ? <img className="s-slide-img" src={section.image} alt="" /> : <div className="s-slide-img s-slide-empty" />}
+              <div className="s-slide-shade" />
+              <div className={`s-slide-copy${section.align === 'center' ? ' center' : ''}`}>
+                {section.title && <h3>{section.title}</h3>}
+                {section.text && <p>{section.text}</p>}
+                <Buttons list={section.buttons} center={section.align === 'center'} />
+              </div>
+            </div>
+          </div>
+        </section>
+      )
+    case 'carousel': return <Carousel section={section} />
+    case 'imageText':
+      return (
+        <section className={`s-section${section.tinted ? ' tint' : ''}`}>
+          <div className={`s-wrap s-about-grid${section.imageSide === 'right' ? ' flip' : ''}`}>
+            <div className="s-it-img">{section.image ? <img src={section.image} alt="" /> : null}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+              {section.eyebrow && <span className="s-eyebrow">{section.eyebrow}</span>}
+              {section.title && <h2 className="s-h2">{section.title}</h2>}
+              {section.text && <div className="s-prose" style={{ whiteSpace: 'pre-line' }}>{section.text}</div>}
+              <Buttons list={section.buttons} />
+            </div>
+          </div>
+        </section>
+      )
+    case 'products': return <Products section={section} />
+    case 'steps':
+      return (
+        <section className={`s-section${section.tinted ? ' tint' : ''}`}>
+          <div className="s-wrap">
+            <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} />
+            <AutoScroll className="s-steps s-snap" style={{ gridTemplateColumns: section.items.length === 3 ? 'repeat(3, minmax(0, 1fr))' : undefined }} data-n={section.items.length}>
+              {section.items.map((it, i) => {
+                const Icon = ICONS[it.icon] || Star
+                return (
+                  <div className="s-step" key={i}>
+                    {section.id === 'proceso'
+                      ? <img className="s-step-n s-step-mascot" src={`/brand/steps/mascota-${(i % 4) + 1}.svg`} alt="" aria-hidden />
+                      : <span className="s-step-n" aria-hidden>{String(i + 1).padStart(2, '0')}</span>}
+                    <div className="s-step-icon"><Icon size={22} /></div>
+                    <h3>{it.title}</h3>
+                    <p>{rich(it.text)}</p>
+                  </div>
+                )
+              })}
+            </AutoScroll>
+          </div>
+        </section>
+      )
+    case 'gallery':
+      return (
+        <section className="s-section s-gallery-sec">
+          <div className="s-wrap">
+            <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} center />
+            <GalleryCollage items={section.items} />
+            {section.buttons?.length > 0 && <div className="s-sec-btn"><Buttons list={section.buttons} center /></div>}
+          </div>
+        </section>
+      )
+    case 'instagram':
+      return (
+        <section className="s-section s-ig-sec">
+          <div className="s-wrap"><InstagramBlock {...section} /></div>
+        </section>
+      )
+    case 'cta':
+      return (
+        <section className="s-section" style={{ paddingTop: 0 }}>
+          <div className="s-wrap">
+            <div className="s-cta">
+              <h2 className="s-h2">{section.title}</h2>
+              {section.text && <p>{section.text}</p>}
+              <Buttons list={section.buttons} large center />
+            </div>
+          </div>
+        </section>
+      )
+    case 'text':
+      return (
+        <section className="s-section">
+          <div className="s-wrap" style={{ maxWidth: 760, textAlign: section.center ? 'center' : 'left' }}>
+            <Head eyebrow={section.eyebrow} title={section.title} center={section.center} />
+            <div className="s-prose" style={{ whiteSpace: 'pre-line' }}>{section.text}</div>
+          </div>
+        </section>
+      )
+  }
+}

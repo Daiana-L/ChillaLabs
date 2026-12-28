@@ -1,0 +1,233 @@
+/* ChillaLabs – tema del rediseño (Figma "ChillaLabs 3D"): tokens, nav, botones, hero, tarjetas, footer.
+   Se carga después de site.css y lo sobrescribe. */
+:root {
+  --page: #F8F4FD;
+  --mint-a: #74D2AC;
+  --mint-b: #55BF93;
+  --mint-soft: #D5F2E3;
+  --success: #2A8A50;
+  --shadow-s: 0 4px 16px rgba(99,80,129,.12);
+  --shadow-btn: 0 4px 8px rgba(99,79,130,.12);
+  --danger: #C0392B;
+  --danger-soft: #FCE8E6;
+  --warn-soft: #FFF3CF;
+  --info-soft: #E3F4FB;
+}
+
+.s-site { background: var(--page); }
+.s-section.tint { background: #fff; }
+
+/* ── Botones (pill) ── */
+.s-btn { border-radius: 100px; font-weight: 800; font-size: 0.875rem; padding: 0.75rem 1.6rem; border: 0; letter-spacing: .005em; }
+.s-btn-primary { background: linear-gradient(163deg, var(--mid) 14.6%, var(--deep) 85.4%); color: #fff; box-shadow: var(--shadow-btn); }
+.s-btn-primary:hover { background: linear-gradient(163deg, #8a72b1 14.6%, #574672 85.4%); box-shadow: 0 8px 20px rgba(99,80,129,.3); }
+.s-btn-wa { background: linear-gradient(180deg, var(--mint-a), var(--mint-b)); color: #fff; box-shadow: 0 4px 6px rgba(84,191,148,.3); }
+.s-btn-wa:hover { background: linear-gradient(180deg, #67c8a1, #4bb58a); box-shadow: 0 8px 20px rgba(84,191,148,.4); }
+.s-btn-outline { background: #fff; color: var(--deep); border: 1.5px solid var(--light); }
+.s-btn-light { background: #fff; color: var(--deep); }
+.s-btn-lg { padding: 0.85rem 2rem; font-size: 0.95rem; }
+
+/* ── Navbar ── */
+.s-nav { background: #fff; backdrop-filter: none; border-bottom: 1px solid #EFE6F9; box-shadow: none; }
+.s-nav-inner { max-width: 1200px; height: 72px; padding: 0 1.5rem; }
+.s-logo { gap: 0.85rem; }
+.s-logo-mark { width: 52px; height: 46px; object-fit: contain; display: block; }
+.s-logo-wm { display: flex; flex-direction: column; line-height: 1; }
+.s-logo-text { font-weight: 800; font-size: 1.6rem; letter-spacing: -0.012em; line-height: 1.1; display: flex; }
+.s-logo-text b { color: var(--deep); font-weight: 800; }
+.s-logo-text i { color: var(--mid); font-style: normal; font-weight: 800; }
+.s-logo-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.13em; color: var(--mid); margin-top: 2px; }
+.s-links { gap: 4px; }
+.s-links a { border-radius: 100px; padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 700; color: var(--text-light); }
+.s-links a.active { color: var(--deep); background: var(--pale); font-weight: 800; }
+.s-nav .s-btn { padding: 0.5rem 1.5rem; font-size: 0.8rem; }
+.s-links { margin: 0 auto; }
+.s-logo { margin-right: 0; }
+
+/* ── Hero ── */
+.s-hero { background: linear-gradient(170deg, #F0E6FF 0%, #E8D8FF 73%); padding: 3.5rem 0 3.25rem; position: relative; overflow: hidden; }
+.s-hero::before { content: ''; position: absolute; top: -120px; right: -100px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(204,182,234,.35), transparent 70%); pointer-events: none; }
+.s-hero::after { content: ''; position: absolute; bottom: -140px; left: -100px; width: 440px; height: 440px; border-radius: 50%; background: radial-gradient(circle, rgba(152,128,187,.2), transparent 70%); pointer-events: none; }
+.s-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3rem; position: relative; z-index: 1; }
+.s-hero-copy { gap: 0.9rem; align-items: flex-start; }
+.s-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid var(--light); border-radius: 100px; padding: 0.3rem 0.8rem; font-size: 0.75rem; font-weight: 700; color: var(--deep); }
+.s-chip i { width: 7px; height: 7px; border-radius: 4px; background: var(--mid); display: block; }
+.s-hero .s-h1 { font-size: clamp(2rem, 4.2vw, 2.75rem); line-height: 1.14; font-weight: 900; letter-spacing: -0.018em; color: var(--deep); display: flex; flex-direction: column; }
+.s-h1-2 { color: var(--mid); }
+.s-hero .s-lead { font-size: 1rem; line-height: 1.65; max-width: 480px; font-weight: 400; color: var(--text-light); }
+.s-hero-actions { gap: 12px; margin-top: 0.2rem; }
+.s-hero-points { border-top: 0; padding-top: 0.6rem; gap: 1.75rem; }
+.s-hero-points div { font-size: 0.75rem; font-weight: 500; }
+.s-hero-points strong { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; }
+.s-hero-visual { background: none; border: 0; box-shadow: none; border-radius: 0; aspect-ratio: 1; max-width: 400px; width: 100%; margin: 0 auto; overflow: visible; position: relative; }
+.s-hero-ring { position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.55) 55%, rgba(255,255,255,0) 72%); }
+.s-hero-visual img.logo { width: 82%; height: 82%; position: relative; z-index: 1; object-fit: contain; filter: drop-shadow(0 18px 30px rgba(99,80,129,.22)); animation: s-float 5s ease-in-out infinite; }
+.s-spark { position: absolute; z-index: 2; }
+.s-spark.a { top: 14%; right: 12%; } .s-spark.b { top: 30%; left: 8%; }
+/* aro fino + cubos flotantes (detalles del hero) */
+.s-hero-ring2 { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(152,128,187,.35); }
+.s-cube { position: absolute; z-index: 2; display: block; filter: drop-shadow(0 6px 8px rgba(99,80,129,.18)); animation: s-bob 6s ease-in-out infinite; }
+.s-cube.c1 { width: 30px; height: 30px; top: 12%; left: 4%; transform: rotate(-12deg); }
+.s-cube.c2 { width: 20px; height: 20px; bottom: 26%; left: 0; animation-delay: -2s; }
+.s-cube.c3 { width: 24px; height: 24px; bottom: 16%; right: 2%; animation-delay: -4s; transform: rotate(10deg); }
+.s-spark.c { bottom: 8%; left: 24%; }
+@keyframes s-bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes s-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .s-hero-visual img.logo, .s-cube { animation: none; } }
+@media (max-width: 900px) {
+  .s-hero { padding: 2rem 0 2.25rem; }
+  .s-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .s-hero-visual { order: -1; max-width: 250px; }
+  .s-hero-copy { align-items: center; text-align: center; }
+  .s-hero .s-h1 { align-items: center; }
+  .s-hero-actions { justify-content: center; }
+  .s-hero-points { justify-content: center; }
+}
+
+/* ── Franja de confianza ── */
+.s-trust { background: var(--deep); color: #fff; display: flex; flex-wrap: wrap; gap: 0.5rem 2.25rem; justify-content: center; padding: 0.7rem 1.25rem; }
+.s-trust span { display: inline-flex; align-items: center; gap: 7px; font-size: 0.75rem; font-weight: 700; }
+.s-trust img { width: 15px; height: 15px; }
+
+/* ── Encabezados de sección ── */
+.s-section { padding: 2.5rem 0 3.5rem; }
+.s-eyebrow { font-size: 0.7rem; letter-spacing: 0.15em; font-weight: 800; color: var(--mid); }
+.s-h2 { color: var(--deep); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: -0.012em; }
+.s-section-head .s-lead { font-size: 0.94rem; line-height: 1.55; font-weight: 400; }
+.s-section-head { gap: 0.35rem; }
+
+/* ── Tarjetas de figura ── */
+.s-grid { gap: 1.5rem; }
+.s-card { position: relative; border: 0; border-radius: 20px; background: #fff; box-shadow: var(--shadow-s); }
+.s-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px -14px rgba(99,80,129,.35); border: 0; }
+.s-card-img { aspect-ratio: 250 / 205; background: var(--pale); }
+.s-card-body { padding: 0.85rem 1rem 1rem; gap: 3px; }
+.s-card-name { font-weight: 800; font-size: 1.06rem; color: var(--deep); line-height: 1.3; }
+.s-card-series { font-size: 0.75rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--mid); }
+.s-card-row { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
+.s-card-price { margin: 0; font-weight: 900; font-size: 1.19rem; color: var(--deep); line-height: 1.2; }
+.s-card-seña { font-size: 0.69rem; font-weight: 500; color: var(--text-light); }
+.s-card-go { width: 34px; height: 34px; border-radius: 17px; background: var(--pale); color: var(--deep); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s, color .15s; }
+.s-card:hover .s-card-go { background: var(--deep); color: #fff; }
+.s-badge { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; background: var(--mint-soft); color: var(--success); border-radius: 100px; padding: 4px 9px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; }
+.s-badge i { width: 6px; height: 6px; border-radius: 3px; background: var(--success); display: block; }
+
+/* ── Pasos / CTA ── */
+.s-step { border: 0; border-radius: 20px; box-shadow: var(--shadow-s); }
+.s-step-icon { border-radius: 12px; }
+.s-cta { background: var(--deep); border-radius: 24px; }
+
+/* ── Footer ── */
+.s-footer { background: #3F3158; }
+.s-footer h4 { color: #fff; }
+.s-footer-brand { font-weight: 800; }
+.s-footer-brand img { height: 44px; width: auto; }
+
+/* ── Cabecera de páginas ── */
+.s-pagehead { background: transparent; padding: 2.25rem 0 1.25rem; }
+.s-pagehead .s-wrap { max-width: 1200px; text-align: left; align-items: flex-start; }
+.s-pill { border-radius: 100px; }
+.s-fab { background: linear-gradient(180deg, var(--mint-a), var(--mint-b)); box-shadow: 0 10px 28px rgba(84,191,148,.45); }
+
+/* ── Footer mobile: compacto, enlaces en dos columnas ── */
+@media (max-width: 760px) {
+  .s-footer { padding: 1.75rem 0 1rem; }
+  .s-footer-grid { grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
+  .s-footer-grid > div:first-child { grid-column: 1 / -1; }
+  .s-footer-brand { margin-bottom: 0.5rem; font-size: 1.05rem; gap: 0.5rem; }
+  .s-footer-brand img { height: 30px; }
+  .s-footer p { font-size: 0.8rem; line-height: 1.55; max-width: none; }
+  .s-footer h4 { font-size: 0.68rem; margin-bottom: 0.4rem; }
+  .s-footer a { font-size: 0.82rem; padding: 0.2rem 0; }
+  .s-footer-bottom { margin-top: 1.25rem; padding-top: 0.8rem; font-size: 0.72rem; }
+}
+
+/* ── Home mobile: hero compacto + carruseles con scroll-snap ── */
+@media (max-width: 760px) {
+  .s-hero { padding: 1.1rem 0 1.4rem; }
+  .s-hero-grid { gap: 0.5rem; }
+  .s-hero-visual { max-width: 190px; }
+  .s-hero-copy { gap: 0.55rem; }
+  .s-chip { font-size: 0.66rem; padding: 0.22rem 0.65rem; }
+  .s-hero .s-h1 { font-size: 1.55rem; line-height: 1.16; }
+  .s-hero .s-lead { font-size: 0.84rem; line-height: 1.5; }
+  .s-hero-actions { flex-wrap: nowrap; gap: 8px; width: 100%; margin-top: 0.1rem; }
+  .s-hero-actions .s-btn { width: auto; flex: 1 1 0; min-width: 0; padding: 0.62rem 0.6rem; font-size: 0.8rem; white-space: normal; text-align: center; }
+  .s-hero-points { gap: 1.1rem; padding-top: 0.2rem; }
+  .s-hero-points strong { font-size: 1rem; }
+  .s-hero-points div { font-size: 0.64rem; }
+  .s-cube.c1 { width: 22px; height: 22px; } .s-cube.c2 { width: 15px; height: 15px; } .s-cube.c3 { width: 18px; height: 18px; }
+
+  .s-trust { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; gap: 1.4rem; padding: 0.6rem 1rem; scrollbar-width: none; }
+  .s-trust::-webkit-scrollbar { display: none; }
+  .s-trust span { white-space: nowrap; font-size: 0.7rem; }
+
+  .s-section { padding: 1.5rem 0 1.75rem; }
+  .s-section-head { margin-bottom: 1rem; }
+  .s-h2 { font-size: 1.3rem; }
+  .s-section-head .s-lead { font-size: 0.82rem; }
+
+  /* carrusel horizontal */
+  .s-snap { display: flex !important; grid-template-columns: none !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin: 0 -1.5rem; padding: 4px 1.5rem 14px; scroll-padding: 0 1.5rem; scrollbar-width: none; }
+  .s-snap::-webkit-scrollbar { display: none; }
+  .s-snap > * { flex: 0 0 68%; max-width: 270px; scroll-snap-align: start; min-width: 0; }
+  .s-steps.s-snap > * { flex-basis: 74%; max-width: 280px; }
+  .s-step { padding: 1rem 1rem 1.1rem; gap: 0.4rem; }
+  .s-step-icon { width: 38px; height: 38px; }
+  .s-step h3 { font-size: 0.95rem; }
+  .s-step p { font-size: 0.8rem; line-height: 1.5; }
+
+  .s-cta { padding: 1.6rem 1.25rem; border-radius: 20px; gap: 0.7rem; }
+  .s-cta .s-h2 { font-size: 1.2rem; }
+  .s-cta p { font-size: 0.82rem; }
+}
+
+/* ── Vitrina: carrusel de figuras dentro de una tarjeta (estilo marketplace) ── */
+.s-shelf-sec { padding-top: 0.5rem; padding-bottom: 2.5rem; }
+.s-shelf { background: #fff; border-radius: 24px; padding: 1.5rem 1.5rem 1.25rem; box-shadow: 0 10px 30px rgba(99, 80, 130, .10); border: 1px solid #EFE6F9; }
+.s-shelf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 1.1rem; }
+.s-shelf-head h2 { font-size: 1.5rem; font-weight: 800; color: var(--deep); letter-spacing: -.01em; line-height: 1.2; margin: 0; }
+.s-shelf-head p { margin: 4px 0 0; color: var(--muted, #8A7BA3); font-size: 1rem; line-height: 1.4; }
+.s-shelf-eyebrow { display: block; font-size: .8125rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mid); margin-bottom: 4px; }
+.s-shelf-link { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 1rem; color: var(--mid); text-decoration: none; padding: 6px 0; white-space: nowrap; }
+.s-shelf-link:hover { color: var(--deep); }
+.s-shelf .s-card { box-shadow: none; border: 1px solid #EFE6F9; background: #fff; }
+.s-shelf .s-card:hover { box-shadow: 0 8px 20px rgba(99, 80, 130, .14); }
+
+/* Vitrina oscura: la tarjeta contenedora destaca y las cards blancas resaltan */
+.s-shelf { background: linear-gradient(135deg, #5A4584 0%, #3B2D5C 100%); border: 0; box-shadow: 0 14px 34px rgba(59, 45, 92, .28); }
+.s-shelf-head h2 { color: #fff; }
+.s-shelf-head p { color: #D9CCF0; }
+.s-shelf-eyebrow { color: #BFA9E6; }
+.s-shelf-link { color: #14452F; background: linear-gradient(135deg, #74D2AC, #55BF93); border-radius: 100px; padding: 9px 16px; font-size: .9375rem; box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+.s-shelf-link:hover { color: #14452F; filter: brightness(1.05); }
+.s-shelf .s-card { border: 0; box-shadow: 0 8px 18px rgba(0, 0, 0, .18); }
+.s-shelf .s-card:hover { box-shadow: 0 12px 24px rgba(0, 0, 0, .26); }
+.s-shelf .s-dots i { background: rgba(255, 255, 255, .35); }
+.s-shelf .s-dots i.on { background: #fff; }
+
+/* Orientada a la derecha: encabezado espejado y degradado invertido */
+.s-shelf-right { background: linear-gradient(225deg, #5A4584 0%, #3B2D5C 100%); }
+.s-shelf-right .s-shelf-head { flex-direction: row-reverse; text-align: right; }
+.s-shelf-right .s-shelf-head > div { text-align: right; }
+
+/* ── Patrones de fondo (mascota + formas 3D). Diseñados en Figma, página "Patrones 3D" ──
+   Cada uno lleva un velo del color de fondo encima para que el texto siga leyéndose perfecto. */
+.s-hero { background-image: linear-gradient(rgba(240, 230, 255, .80), rgba(236, 224, 255, .80)), url('/brand/patterns/pattern-light.svg'), linear-gradient(170deg, #F0E6FF 0%, #E8D8FF 73%); background-size: auto, 617px 617px, auto; background-repeat: no-repeat, repeat, no-repeat; }
+.s-shelf { background-image: linear-gradient(rgba(70, 54, 106, .45), rgba(54, 41, 86, .45)), url('/brand/patterns/pattern-dark.svg'), linear-gradient(135deg, #5A4584 0%, #3B2D5C 100%); background-size: auto, 540px 540px, auto; background-repeat: no-repeat, repeat, no-repeat; }
+.s-shelf-right { background-image: linear-gradient(rgba(70, 54, 106, .45), rgba(54, 41, 86, .45)), url('/brand/patterns/pattern-dark.svg'), linear-gradient(225deg, #5A4584 0%, #3B2D5C 100%); }
+.s-cta { background-image: linear-gradient(rgba(99, 80, 130, .74), rgba(99, 80, 130, .74)), url('/brand/patterns/pattern-dark.svg'); background-size: auto, 540px 540px; background-repeat: no-repeat, repeat; background-color: var(--deep); }
+.s-footer { background-image: linear-gradient(rgba(63, 49, 88, .82), rgba(63, 49, 88, .82)), url('/brand/patterns/pattern-dark.svg'); background-size: auto, 669px 669px; background-repeat: no-repeat, repeat; background-position: 0 0, center top; }
+.i-cta { background-image: linear-gradient(rgba(99, 80, 130, .74), rgba(99, 80, 130, .74)), url('/brand/patterns/pattern-dark.svg'); background-size: auto, 540px 540px; background-repeat: no-repeat, repeat; background-color: var(--deep); }
+
+/* "Ver todos": enlace limpio con flecha en círculo (sin botón de color) */
+.s-shelf-link { background: none !important; box-shadow: none !important; color: #fff !important; padding: 6px 0 6px 6px !important; gap: 8px; font-weight: 800; }
+.s-shelf-link svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: rgba(255, 255, 255, .18); box-sizing: border-box; transition: transform .15s ease, background .15s ease; }
+.s-shelf-link:hover svg { background: rgba(255, 255, 255, .3); transform: translateX(2px); }
+
+/* Patrón sin ensuciar los textos: velo extra detrás de títulos y párrafos */
+.s-shelf { background-image: linear-gradient(180deg, rgba(62, 47, 97, .96) 0, rgba(62, 47, 97, .94) 84px, rgba(62, 47, 97, 0) 128px), linear-gradient(rgba(70, 54, 106, .40), rgba(54, 41, 86, .40)), url('/brand/patterns/pattern-dark.svg'), linear-gradient(135deg, #5A4584 0%, #3B2D5C 100%); background-size: auto, auto, 540px 540px, auto; background-repeat: no-repeat, no-repeat, repeat, no-repeat; }
+.s-shelf-right { background-image: linear-gradient(180deg, rgba(62, 47, 97, .96) 0, rgba(62, 47, 97, .94) 84px, rgba(62, 47, 97, 0) 128px), linear-gradient(rgba(70, 54, 106, .40), rgba(54, 41, 86, .40)), url('/brand/patterns/pattern-dark.svg'), linear-gradient(225deg, #5A4584 0%, #3B2D5C 100%); }
+.s-cta, .i-cta { background-image: radial-gradient(ellipse 62% 78% at 50% 50%, rgba(99, 80, 130, .97) 0%, rgba(99, 80, 130, .93) 58%, rgba(99, 80, 130, .55) 100%), url('/brand/patterns/pattern-dark.svg'); }
+.s-footer { background-image: linear-gradient(90deg, rgba(63, 49, 88, .95) 0%, rgba(63, 49, 88, .9) 70%, rgba(63, 49, 88, .75) 100%), url('/brand/patterns/pattern-dark.svg'); }
+.s-hero { background-image: linear-gradient(90deg, rgba(240, 230, 255, .96) 0%, rgba(238, 227, 255, .92) 52%, rgba(236, 224, 255, .6) 100%), url('/brand/patterns/pattern-light.svg'), linear-gradient(170deg, #F0E6FF 0%, #E8D8FF 73%); }

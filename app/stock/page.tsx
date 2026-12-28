@@ -1,12 +1,13 @@
 'use client'
 import { useState } from 'react'
 import { CheckCircle } from 'lucide-react'
-import { PRODUCTS } from '@/lib/products'
+import { useStore } from '@/lib/StoreContext'
 import ProductCard from '@/components/ProductCard'
 
 const CATEGORIES = ['Todas', 'Anime', 'Videojuegos', 'Originales']
 
 export default function StockPage() {
+  const { products: PRODUCTS, loading } = useStore()
   const [filter, setFilter] = useState('Todas')
 
   const products = PRODUCTS.filter(p => {
@@ -45,7 +46,7 @@ export default function StockPage() {
           <div className="products-grid">
             {products.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
-          {products.length === 0 && (
+          {!loading && products.length === 0 && (
             <div style={{textAlign:'center',padding:'3rem',color:'var(--text-light)'}}>
               No hay figuras en esta categoría por ahora.
             </div>

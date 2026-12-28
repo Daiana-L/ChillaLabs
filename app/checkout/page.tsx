@@ -1,8 +1,10 @@
 'use client'
+import { formatARS } from '@/lib/format'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ShoppingBag, Calculator, Mail, Clock, Truck, CreditCard, Landmark, Lock, ShieldCheck, Tag, X, User } from 'lucide-react'
 import { useCart } from '@/lib/CartContext'
+import { useStore } from '@/lib/StoreContext'
 import { useAuth } from '@/lib/AuthContext'
 import { useToast } from '@/lib/ToastContext'
 import { CheckoutShipping } from '@/types'
@@ -15,6 +17,7 @@ export default function CheckoutPage() {
   const { cart, cartTotal, discountApplied, discountCode, clearCart } = useCart()
   const { currentUser, saveOrder } = useAuth()
   const { showToast } = useToast()
+  const { usdToArs } = useStore()
   const checkingOut = useRef(false)
 
   const [name, setName] = useState('')
@@ -54,8 +57,8 @@ export default function CheckoutPage() {
   const calcShipping = () => {
     if (cp.trim().length < 4) { showToast('Ingresá un código postal válido (mín. 4 dígitos)'); return }
     const n = parseInt(cp.trim().slice(-1))
-    const correoCost = parseFloat((5.99 + (n % 3) * 1.5).toFixed(2))
-    const andreaniCost = parseFloat((8.49 + (n % 4) * 1.25).toFixed(2))
+    const correoCost = usdToArs(5.99 + (n % 3) * 1.5)
+    const andreaniCost = usdToArs(8.49 + (n % 4) * 1.25)
     setShipOptions({
       correo: { method: 'correo', cost: correoCost, label: 'Correo Argentino', time: n < 5 ? '5–7 días hábiles' : '7–10 días hábiles' },
       andreani: { method: 'andreani', cost: andreaniCost, label: 'Andreani', time: n < 5 ? '2–4 días hábiles' : '3–5 días hábiles' },
@@ -234,7 +237,7 @@ export default function CheckoutPage() {
                         <Clock size={12} /> {opt.time}
                       </div>
                     </div>
-                    <div className="shipping-option-price">${opt.cost.toFixed(2)}</div>
+                    <div className="shipping-option-price">{formatARS(opt.cost)}</div>
                   </div>
                 ))}
               </div>
@@ -339,25 +342,25 @@ export default function CheckoutPage() {
                   <div className="co-summary-name">{item.product.name}</div>
                   <div className="co-summary-series">{item.product.series}</div>
                 </div>
-                <div className="co-summary-price">${(item.product.price * item.quantity).toFixed(2)}</div>
+                <div className="co-summary-price">{formatARS((item.product.price * item.quantity))}</div>
               </div>
             ))}
             <div className="co-divider" />
-            <div className="co-total-row"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
+            <div className="co-total-row"><span>Subtotal</span><span>{formatARS(subtotal)}</span></div>
             {discountApplied && (
               <div className="co-total-row" style={{color:'#2A8A50'}}>
                 <span>{discountCode} −15%</span>
-                <span>−${discountAmount.toFixed(2)}</span>
+                <span>−{formatARS(discountAmount)}</span>
               </div>
             )}
             <div className="co-total-row">
               <span>Envío</span>
               <span>
-                {shipping ? `$${shipping.cost.toFixed(2)}` : <span style={{fontSize:'0.78rem',color:'var(--text-light)',fontWeight:600}}>Calculá arriba</span>}
+                {shipping ? `${formatARS(shipping.cost)}` : <span style={{fontSize:'0.78rem',color:'var(--text-light)',fontWeight:600}}>Calculá arriba</span>}
               </span>
             </div>
             <div className="co-divider" />
-            <div className="co-total-row co-grand-total"><span>Total</span><span>${total.toFixed(2)}</span></div>
+            <div className="co-total-row co-grand-total"><span>Total</span><span>{formatARS(total)}</span></div>
             {discountApplied && (
               <div style={{display:'flex',alignItems:'center',gap:'6px',background:'#E6F7EE',border:'1.5px solid #A8DFC0',borderRadius:'var(--radius-sm)',padding:'0.5rem 0.75rem',marginTop:'0.75rem'}}>
                 <Tag size={13} style={{color:'#2A8A50',flexShrink:0}} />
