@@ -1,200 +1,277 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check, Upload } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
-import { getAllProducts, addProduct, updateProduct, deleteProduct } from '@/lib/adminProducts'
+import ErrorAlert from '@/components/admin/ErrorAlert'
+import { getAllProducts, addProduct, updateProduct, deleteProduct, setProductActive } from '@/lib/adminProducts'
+import { formatARS, formatUSD } from '@/lib/format'
 import { Product } from '@/types'
 
-const EMPTY: Omit<Product, 'id'> = {
-  name: '', series: '', price: 0, type: 'stock', category: 'Anime',
-  size: '', bg: '#F0E6FF', image: '', desc: '', wait: '',
+type Form = Omit<Product, 'id'>
+
+const EMPTY: Form = {
+  name: '', series: '', price: 0, type: 'preventa', category: 'Anime',
+  size: '', bg: '#F0E6FF', image: '', desc: '', wait: '3 a 4 semanas', stock: 0, active: true,
 }
+const CATEGORIES = ['Anime', 'Videojuegos', 'Originales']
+
+type Vis = 'all' | 'on' | 'off'
+type Sort = 'new' | 'name' | 'priceUp' | 'priceDown'
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<Product[]>([])
+  const [products, setProducts] = useState<Product[] | null>(null)
+  const [rate, setRate] = useState<number | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  // filtros
+  const [q, setQ] = useState('')
+  const [cat, setCat] = useState('')
+  const [type, setType] = useState('')
+  const [vis, setVis] = useState<Vis>('all')
+  const [sort, setSort] = useState<Sort>('new')
+
+  // formulario
   const [modal, setModal] = useState<'new' | 'edit' | null>(null)
-  const [form, setForm] = useState<Omit<Product, 'id'>>(EMPTY)
+  const [form, setForm] = useState<Form>(EMPTY)
   const [editId, setEditId] = useState<number | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
+  const [priceText, setPriceText] = useState('')
+  const [origText, setOrigText] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [priceText, setPriceText] = useState('')
-  const [uploadError, setUploadError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [toDelete, setToDelete] = useState<Product | null>(null)
+  const [busy, setBusy] = useState(false)
 
   const load = () => getAllProducts().then(setProducts)
-  useEffect(() => { load() }, [])
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('nuevo') === '1') { setForm(EMPTY); setPriceText(''); setModal('new') }
+    load()
+    fetch('/api/admin/dolar', { credentials: 'include' }).then(r => (r.ok ? r.json() : null)).then(d => setRate(d?.rate ?? null)).catch(() => {})
+    if (new URLSearchParams(window.location.search).get('nuevo') === '1') openNew()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3500); return () => clearTimeout(t) }, [msg])
 
-  const openNew = () => { setForm(EMPTY); setPriceText(''); setModal('new') }
-  const openEdit = (p: Product) => {
-    setEditId(p.id)
-    setPriceText(String(p.price))
-    setForm({ name: p.name, series: p.series, price: p.price, type: p.type, category: p.category, size: p.size, bg: p.bg, image: p.image || '', desc: p.desc || '', wait: p.wait || '' })
-    setModal('edit')
-  }
-  const closeModal = () => { setModal(null); setEditId(null); setForm(EMPTY); setUploadError('') }
+  const toForm = (p: Product): Form => ({
+    name: p.name, series: p.series, price: p.price, originalPrice: p.originalPrice, type: p.type, category: p.category, size: p.size,
+    bg: p.bg, image: p.image || '', desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false,
+  })
+  const openNew = () => { setForm(EMPTY); setPriceText(''); setOrigText(''); setEditId(null); setFormError(''); setModal('new') }
+  const openEdit = (p: Product) => { setEditId(p.id); setForm(toForm(p)); setPriceText(String(p.price)); setOrigText(p.originalPrice ? String(p.originalPrice) : ''); setFormError(''); setModal('edit') }
+  const openCopy = (p: Product) => { setForm({ ...toForm(p), name: `${p.name} (copia)`, active: false }); setPriceText(String(p.price)); setOrigText(p.originalPrice ? String(p.originalPrice) : ''); setEditId(null); setFormError(''); setModal('new') }
+  const closeModal = () => { setModal(null); setEditId(null); setForm(EMPTY); setFormError('') }
 
   const handleSave = async () => {
-    if (!form.name || !form.price) return
-    setSaving(true)
-    if (modal === 'new') await addProduct(form)
-    else if (modal === 'edit' && editId !== null) await updateProduct({ ...form, id: editId })
-    await load(); closeModal(); setSaving(false)
+    if (!form.name.trim()) return setFormError('Escribí el nombre de la figura.')
+    if (!form.series.trim()) return setFormError('Escribí la serie o franquicia (ej: Frieren).')
+    if (!form.price) return setFormError('Poné el precio en dólares.')
+    setSaving(true); setFormError('')
+    try {
+      if (modal === 'new') await addProduct(form)
+      else if (editId !== null) await updateProduct({ ...form, id: editId })
+      if (modal === 'edit' && editId !== null) {
+        const before = products?.find(p => p.id === editId)
+        if (before && (before.active !== false) !== (form.active !== false)) await setProductActive(editId, form.active !== false)
+      }
+      await load(); setMsg(modal === 'new' ? 'Figura creada.' : 'Cambios guardados.'); closeModal()
+    } catch (e) {
+      setFormError(e instanceof Error ? e.message : 'No se pudo guardar. Probá de nuevo.')
+    } finally { setSaving(false) }
   }
 
   const handleUpload = async (file: File | undefined) => {
     if (!file) return
-    setUploadError('')
-    setUploading(true)
+    setFormError(''); setUploading(true)
     try {
-      const body = new FormData()
-      body.append('file', file)
+      const body = new FormData(); body.append('file', file)
       const res = await fetch('/api/admin/upload', { method: 'POST', body, credentials: 'include' })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'No se pudo subir la imagen')
       setForm(f => ({ ...f, image: data.url }))
-    } catch (e) {
-      setUploadError(e instanceof Error ? e.message : 'No se pudo subir la imagen')
-    } finally {
-      setUploading(false)
+    } catch (e) { setFormError(e instanceof Error ? e.message : 'No se pudo subir la imagen') }
+    finally { setUploading(false) }
+  }
+
+  const toggle = async (p: Product) => {
+    const next = p.active === false
+    setError(null)
+    if (await setProductActive(p.id, next)) { setMsg(next ? `«${p.name}» ya se ve en la tienda.` : `«${p.name}» quedó oculta (no se ve en la tienda).`); load() }
+    else setError('No se pudo cambiar la visibilidad. Revisá tu conexión y probá de nuevo.')
+  }
+  const confirmDelete = async () => {
+    if (!toDelete) return
+    setBusy(true); setError(null)
+    if (await deleteProduct(toDelete.id)) { setMsg(`«${toDelete.name}» se eliminó.`); setToDelete(null); load() }
+    else setError('No se pudo eliminar. Probá de nuevo.')
+    setBusy(false)
+  }
+
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase()
+    const out = (products ?? []).filter(p =>
+      (!t || p.name.toLowerCase().includes(t) || p.series.toLowerCase().includes(t)) &&
+      (!cat || p.category === cat) && (!type || p.type === type) &&
+      (vis === 'all' || (vis === 'on') === (p.active !== false)))
+    const by: Record<Sort, (a: Product, b: Product) => number> = {
+      new: (a, b) => b.id - a.id, name: (a, b) => a.name.localeCompare(b.name),
+      priceUp: (a, b) => a.price - b.price, priceDown: (a, b) => b.price - a.price,
     }
-  }
+    return out.sort(by[sort])
+  }, [products, q, cat, type, vis, sort])
 
-  const handleDelete = async (id: number) => {
-    await deleteProduct(id); setConfirmDelete(null); load()
-  }
-
-  const field = (key: keyof typeof form, label: string, type = 'text', opts?: string[]) => (
-    <div className="a-field">
-      <label>{label}</label>
-      {opts ? (
-        <select className="form-input" value={form[key] as string} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}>
-          {opts.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
-      ) : (
-        <input
-          className="form-input"
-          type={type}
-          value={form[key] as string | number}
-          onChange={e => setForm(f => ({ ...f, [key]: type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value }))}
-          placeholder={label}
-        />
-      )}
-    </div>
-  )
+  const total = products?.length ?? 0
+  const hidden = products?.filter(p => p.active === false).length ?? 0
+  const filtered = !!(q || cat || type || vis !== 'all')
+  const clear = () => { setQ(''); setCat(''); setType(''); setVis('all') }
 
   return (
     <>
-      <AdminHeader title="Figuras" subtitle={`${products.length} figuras en total`}>
+      <AdminHeader title="Figuras" subtitle={products ? `${total - hidden} publicadas${hidden ? ` · ${hidden} ocultas` : ''}` : 'Cargando…'}>
         <button className="a-btn" onClick={openNew}><Plus size={16} /> Nueva figura</button>
       </AdminHeader>
 
+      {msg && <div className="a-alert ok" role="status"><Check size={18} /><div><b>{msg}</b></div></div>}
+      {error && <ErrorAlert title="No se pudo completar la acción" message={error} />}
+
+      <div className="a-toolbar">
+        <label className="a-search"><Search size={17} />
+          <input className="a-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nombre o serie…" aria-label="Buscar figura" />
+        </label>
+        <select className="a-input a-select" value={cat} onChange={e => setCat(e.target.value)} aria-label="Categoría">
+          <option value="">Todas las categorías</option>{CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        </select>
+        <select className="a-input a-select" value={type} onChange={e => setType(e.target.value)} aria-label="Tipo">
+          <option value="">Todos los tipos</option><option value="preventa">A pedido</option><option value="stock">En stock</option>
+        </select>
+        <select className="a-input a-select" value={sort} onChange={e => setSort(e.target.value as Sort)} aria-label="Ordenar">
+          <option value="new">Más nuevas primero</option><option value="name">Nombre A–Z</option>
+          <option value="priceUp">Precio: menor a mayor</option><option value="priceDown">Precio: mayor a menor</option>
+        </select>
+      </div>
+      <div className="a-seg" role="tablist" aria-label="Visibilidad">
+        {([['all', 'Todas', total], ['on', 'Publicadas', total - hidden], ['off', 'Ocultas', hidden]] as [Vis, string, number][]).map(([k, label, n]) => (
+          <button key={k} type="button" role="tab" aria-selected={vis === k} className={vis === k ? 'on' : ''} onClick={() => setVis(k)}>{label} <span>{n}</span></button>
+        ))}
+        {filtered && <button type="button" className="a-seg-clear" onClick={clear}><X size={14} /> Limpiar filtros</button>}
+      </div>
+
       <div className="a-table-wrap">
         <div className="a-table-scroll">
-          <table className="a-table">
+          <table className="a-table stack">
             <thead>
-              <tr>
-                {['Figura', 'Serie', 'Precio (USD)', 'Categoría', 'Tamaño', 'Acciones'].map(h => <th key={h}>{h}</th>)}
-              </tr>
+              <tr>{['Figura', 'Categoría', 'Tipo', 'Precio', 'Estado', 'Acciones'].map(h => <th key={h}>{h}</th>)}</tr>
             </thead>
             <tbody>
-              {products.map(p => (
-                <tr key={p.id}>
-                  <td>
-                    <div className="a-cell">
-                      {p.image && <img className="a-thumb" src={p.image} alt={p.name} style={{ background: p.bg }} />}
-                      <span className="strong" style={{ color: 'var(--deep)', fontWeight: 800 }}>{p.name}</span>
-                    </div>
-                  </td>
-                  <td>{p.series}</td>
-                  <td className="strong">US$ {p.price.toFixed(2)}</td>
-                  <td>{p.category}</td>
-                  <td>{p.size}</td>
-                  <td>
-                    <div className="a-row-actions">
-                      <button className="a-icon-btn" onClick={() => openEdit(p)} aria-label={`Editar ${p.name}`}><Pencil size={14} /></button>
-                      {confirmDelete === p.id ? (
-                        <>
-                          <button className="a-icon-btn danger solid" onClick={() => handleDelete(p.id)} aria-label="Confirmar borrado"><Check size={14} /></button>
-                          <button className="a-icon-btn" onClick={() => setConfirmDelete(null)} aria-label="Cancelar"><X size={14} /></button>
-                        </>
-                      ) : (
-                        <button className="a-icon-btn danger" onClick={() => setConfirmDelete(p.id)} aria-label={`Borrar ${p.name}`}><Trash2 size={14} /></button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {products.length === 0 && <tr><td colSpan={6} className="a-empty">Todavía no hay figuras.</td></tr>}
+              {list.map(p => {
+                const off = p.active === false
+                return (
+                  <tr key={p.id} className={off ? 'dim' : ''}>
+                    <td data-label="Figura">
+                      <div className="a-cell">
+                        {p.image ? <img className="a-thumb lg" src={p.image} alt="" style={{ background: p.bg }} /> : <span className="a-thumb lg ph" style={{ background: p.bg }} />}
+                        <span><strong className="a-name">{p.name}</strong><span className="sub">{p.series}{p.size ? ` · ${/^\d+$/.test(p.size) ? `${p.size} cm` : p.size}` : ''}</span></span>
+                      </div>
+                    </td>
+                    <td data-label="Categoría">{p.category}</td>
+                    <td data-label="Tipo"><span className={`a-badge plain${p.type === 'preventa' ? ' warn' : ''}`}>{p.type === 'preventa' ? 'A pedido' : `Stock · ${p.stock || 0}`}</span></td>
+                    <td data-label="Precio" className="strong nowrap">{formatUSD(p.price)}{rate && <span className="sub">≈ {formatARS(p.price * rate)}</span>}</td>
+                    <td data-label="Estado"><span className={`a-badge${off ? ' off' : ''}`}>{off ? 'Oculta' : 'Publicada'}</span></td>
+                    <td data-label="Acciones">
+                      <div className="a-acts">
+                        <button type="button" className="a-act" onClick={() => openEdit(p)}><Pencil size={15} /> Editar</button>
+                        <button type="button" className="a-act" onClick={() => toggle(p)}>{off ? <><Eye size={15} /> Mostrar</> : <><EyeOff size={15} /> Ocultar</>}</button>
+                        <button type="button" className="a-act icon" onClick={() => openCopy(p)} title="Duplicar" aria-label={`Duplicar ${p.name}`}><Copy size={15} /></button>
+                        <button type="button" className="a-act danger" onClick={() => setToDelete(p)}><Trash2 size={15} /> Eliminar</button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+              {products && list.length === 0 && (
+                <tr><td colSpan={6} className="a-empty">
+                  {filtered ? <>No hay figuras con esos filtros. <button type="button" className="a-link" onClick={clear}>Limpiar filtros</button></> : <>Todavía no hay figuras. <button type="button" className="a-link" onClick={openNew}>Subí la primera</button></>}
+                </td></tr>
+              )}
+              {!products && <tr><td colSpan={6} className="a-empty">Cargando…</td></tr>}
             </tbody>
           </table>
         </div>
       </div>
 
+      {toDelete && (
+        <div className="a-modal-back" onClick={() => !busy && setToDelete(null)}>
+          <div className="a-modal small" role="dialog" aria-modal="true" aria-labelledby="del-t" onClick={e => e.stopPropagation()}>
+            <h2 id="del-t" className="a-confirm-t">¿Eliminar «{toDelete.name}»?</h2>
+            <p className="a-confirm-p">Se borra para siempre y no se puede deshacer. Si solo querés que no se vea en la tienda, usá <b>Ocultar</b>.</p>
+            <div className="a-modal-actions">
+              <button className="a-btn-outline" onClick={() => setToDelete(null)} disabled={busy}>Cancelar</button>
+              <button className="a-btn a-btn-danger" onClick={confirmDelete} disabled={busy}><Trash2 size={16} /> {busy ? 'Eliminando…' : 'Sí, eliminar'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {modal && (
         <div className="a-modal-back">
-          <div className="a-modal">
+          <div className="a-modal" role="dialog" aria-modal="true" aria-labelledby="prod-t">
             <div className="a-modal-head">
-              <h2>{modal === 'new' ? 'Nueva figura' : 'Editar figura'}</h2>
-              <button className="a-modal-x" onClick={closeModal} aria-label="Cerrar"><X size={20} /></button>
+              <h2 id="prod-t">{modal === 'new' ? 'Nueva figura' : 'Editar figura'}</h2>
+              <button className="a-modal-x" onClick={closeModal} aria-label="Cerrar"><X size={22} /></button>
             </div>
+            {formError && <ErrorAlert title="Revisá este dato" message={formError} />}
             <div className="a-form-grid">
-              {field('name', 'Nombre')}
-              {field('series', 'Serie / Franquicia')}
+              <div className="a-field"><label>Nombre</label><input className="a-input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ej: Himmel" /></div>
+              <div className="a-field"><label>Serie / franquicia</label><input className="a-input" value={form.series} onChange={e => setForm(f => ({ ...f, series: e.target.value }))} placeholder="Ej: Frieren" /></div>
               <div className="a-field">
                 <label>Precio (USD)</label>
-                <input
-                  className="form-input"
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={priceText}
-                  placeholder="Ej: 24.99"
-                  onChange={e => {
-                    const v = e.target.value.replace(',', '.')
-                    if (!/^\d*\.?\d{0,2}$/.test(v)) return
-                    setPriceText(v)
-                    setForm(f => ({ ...f, price: parseFloat(v) || 0 }))
-                  }}
-                />
+                <input className="a-input" inputMode="decimal" autoComplete="off" value={priceText} placeholder="Ej: 200"
+                  onChange={e => { const v = e.target.value.replace(',', '.'); if (!/^\d*\.?\d{0,2}$/.test(v)) return; setPriceText(v); setForm(f => ({ ...f, price: parseFloat(v) || 0 })) }} />
+                <span className="a-help">{rate && form.price ? `≈ ${formatARS(form.price * rate)} al dólar de hoy ($${Math.round(rate).toLocaleString('es-AR')})` : 'La tienda lo convierte a pesos con el dólar oficial.'}</span>
               </div>
-              {field('size', 'Tamaño')}
-              {field('category', 'Categoría', 'text', ['Anime', 'Videojuegos', 'Originales'])}
-              {field('bg', 'Color de fondo (hex)')}
+              <div className="a-field">
+                <label>Precio anterior (opcional)</label>
+                <input className="a-input" inputMode="decimal" autoComplete="off" value={origText} placeholder="Para mostrarlo tachado"
+                  onChange={e => { const v = e.target.value.replace(',', '.'); if (!/^\d*\.?\d{0,2}$/.test(v)) return; setOrigText(v); setForm(f => ({ ...f, originalPrice: parseFloat(v) || undefined })) }} />
+              </div>
+              <div className="a-field"><label>Categoría</label>
+                <select className="a-input" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select>
+              </div>
+              <div className="a-field"><label>Tipo</label>
+                <select className="a-input" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as Product['type'] }))}>
+                  <option value="preventa">A pedido</option><option value="stock">En stock (ya hecha)</option>
+                </select>
+              </div>
+              <div className="a-field"><label>Tamaño (cm)</label><input className="a-input" value={form.size} onChange={e => setForm(f => ({ ...f, size: e.target.value }))} placeholder="Ej: 20" /></div>
+              {form.type === 'stock'
+                ? <div className="a-field"><label>Unidades en stock</label><input className="a-input" inputMode="numeric" value={form.stock ?? 0} onChange={e => setForm(f => ({ ...f, stock: Number(e.target.value.replace(/\D/g, '')) || 0 }))} /></div>
+                : <div className="a-field"><label>Plazo estimado</label><input className="a-input" value={form.wait} onChange={e => setForm(f => ({ ...f, wait: e.target.value }))} placeholder="Ej: 3 a 4 semanas" /></div>}
               <div className="a-field full">
-                <label>Imagen</label>
+                <label>Foto</label>
                 <div className="a-img-row">
-                  <div className="a-img-box" style={{ background: form.bg }}>
-                    {form.image && <img src={form.image} alt="" />}
-                  </div>
+                  <div className="a-img-box" style={{ background: form.bg }}>{form.image && <img src={form.image} alt="" />}</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <label className="a-btn-outline a-btn-sm" style={{ cursor: uploading ? 'wait' : 'pointer', width: 'fit-content' }}>
-                      <Upload size={14} /> {uploading ? 'Subiendo...' : form.image ? 'Cambiar imagen' : 'Elegir archivo'}
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/gif"
-                        disabled={uploading}
-                        style={{ display: 'none' }}
-                        onChange={e => { handleUpload(e.target.files?.[0]); e.target.value = '' }}
-                      />
+                      <Upload size={15} /> {uploading ? 'Subiendo…' : form.image ? 'Cambiar foto' : 'Elegir foto'}
+                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} style={{ display: 'none' }}
+                        onChange={e => { handleUpload(e.target.files?.[0]); e.target.value = '' }} />
                     </label>
                     <span className="a-help">PNG, JPG, WEBP o GIF · máx. 4 MB</span>
-                    {uploadError && <span className="a-help err" style={{ fontWeight: 700 }}>{uploadError}</span>}
                   </div>
                 </div>
               </div>
-              {field('wait', 'Plazo estimado (ej: 3–4 semanas)')}
-              <div className="full">
-                {field('desc', 'Descripción')}
+              <div className="a-field full"><label>Descripción</label>
+                <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />
               </div>
+              <div className="a-field"><label>Color de fondo de la tarjeta</label>
+                <input type="color" className="a-color" value={/^#[0-9a-f]{6}$/i.test(form.bg) ? form.bg : '#F0E6FF'} onChange={e => setForm(f => ({ ...f, bg: e.target.value }))} aria-label="Color de fondo" />
+              </div>
+              <label className="a-field a-switch-row"><span><b>Visible en la tienda</b><small>Si la apagás, queda guardada pero nadie la ve.</small></span>
+                <input type="checkbox" className="a-switch" checked={form.active !== false} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />
+              </label>
             </div>
             <div className="a-modal-actions">
               <button onClick={closeModal} className="a-btn-outline">Cancelar</button>
-              <button onClick={handleSave} disabled={saving || uploading} className="a-btn">
-                <Check size={16} /> {saving ? 'Guardando...' : 'Guardar'}
-              </button>
+              <button onClick={handleSave} disabled={saving || uploading} className="a-btn"><Check size={16} /> {saving ? 'Guardando…' : 'Guardar'}</button>
             </div>
           </div>
         </div>

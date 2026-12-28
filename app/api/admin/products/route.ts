@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     name: body.name, price: body.price, original_price: body.originalPrice || null,
     category: body.category, type: body.type, series: body.series, size: body.size,
     bg: body.bg, image: body.image || null, description: body.desc || null,
-    wait: body.wait || null, stock: body.stock || 0, active: true,
+    wait: body.wait || null, stock: body.stock || 0, active: body.active !== false,
   }).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json(data)
@@ -42,10 +42,21 @@ export async function PUT(req: NextRequest) {
   return NextResponse.json(data)
 }
 
+// Ocultar / mostrar en la tienda sin borrar la figura.
+export async function PATCH(req: NextRequest) {
+  if (!await isAdmin(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id, active } = await req.json()
+  if (typeof id !== 'number' || typeof active !== 'boolean') return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
+  const { error } = await supabaseAdmin.from('products').update({ active }).eq('id', id)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  return NextResponse.json({ ok: true })
+}
+
+// Eliminar definitivamente.
 export async function DELETE(req: NextRequest) {
   if (!await isAdmin(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { id } = await req.json()
-  const { error } = await supabaseAdmin.from('products').update({ active: false }).eq('id', id)
+  const { error } = await supabaseAdmin.from('products').delete().eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true })
 }

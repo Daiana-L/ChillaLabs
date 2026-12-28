@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowUp, ArrowDown, Trash2, Eye, EyeOff, ChevronDown, ChevronRight, Plus, Save, ExternalLink, Check as CheckIcon } from 'lucide-react'
 import {
   SiteContent, Section, SECTION_LABELS, ICON_NAMES, IconName, newSection, uid,
@@ -242,7 +243,10 @@ export default function AdminWebPage() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [adding, setAdding] = useState<Section['type']>('banner')
-  const [tab, setTab] = useState<Tab>('banner')
+  const router = useRouter()
+  const sp = useSearchParams()
+  const tab: Tab = TABS.find(t => t.id === sp.get('tab'))?.id ?? 'banner'
+  const setTab = (t: Tab) => router.replace(t === 'banner' ? '/admin/web' : `/admin/web?tab=${t}`, { scroll: false })
 
   const load = () => fetch('/api/admin/site', { credentials: 'include' }).then(r => (r.ok ? r.json() : null)).then(c => { if (c) setContent(c) })
   useEffect(() => { load() }, [])
@@ -306,7 +310,7 @@ export default function AdminWebPage() {
 
   return (
     <>
-      <AdminHeader title="Editar la web" subtitle="Banner, logo, botones, carruseles y secciones">
+      <AdminHeader title="Editar la web" subtitle="Todo lo que se ve en la página de inicio. Los cambios se publican al tocar «Guardar cambios».">
         <Link href="/" target="_blank" className="a-btn-outline a-btn-sm"><ExternalLink size={14} /> Ver sitio</Link>
         {dirty && <button className="a-btn-outline a-btn-sm" onClick={discard}>Descartar</button>}
         <button className="a-btn" onClick={save} disabled={saving || !dirty}>{saving ? 'Guardando...' : 'Guardar cambios'}</button>
@@ -316,14 +320,14 @@ export default function AdminWebPage() {
       {saved && <div className="a-alert ok" role="status"><CheckIcon size={18} /><div><b>Cambios guardados</b><p>Ya se ven en la web.</p></div></div>}
 
       <div className="a-cols">
-        <nav className="a-menu" aria-label="Qué querés editar">
+        <div className="a-menu" role="navigation" aria-label="Qué querés editar">
           {TABS.map(t => (
             <button key={t.id} type="button" className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'true' : undefined}>
               {t.label}
               {['banner', 'carrusel', 'fotos', 'otras'].includes(t.id) && <span className="n">{count(t.id)}</span>}
             </button>
           ))}
-        </nav>
+        </div>
 
         <div className="a-editor">
           <div className="a-card">
