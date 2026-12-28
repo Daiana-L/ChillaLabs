@@ -1,96 +1,82 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Lock, Sparkles } from 'lucide-react'
+import ErrorAlert from '@/components/admin/ErrorAlert'
 
 export default function AdminLoginPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ title: string; message: string; fields: boolean } | null>(null)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setError('')
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-    setLoading(false)
-    if (res.ok) {
-      router.replace('/admin')
-    } else {
-      const data = await res.json()
-      setError(data.error || 'Credenciales incorrectas')
+    setError(null)
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      if (res.ok) {
+        router.replace('/admin')
+        return
+      }
+      if (res.status === 400 || res.status === 401) {
+        setError({ title: 'Datos incorrectos', message: 'El email o la contraseña no coinciden. Revisalos e intentá de nuevo.', fields: true })
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setError({ title: 'No pudimos ingresar', message: data.error || 'Hubo un problema con el servidor. Probá de nuevo en un momento.', fields: false })
+      }
+    } catch {
+      setError({ title: 'No pudimos ingresar', message: 'No hay conexión con el servidor. Probá de nuevo en un momento.', fields: false })
+    } finally {
+      setLoading(false)
     }
   }
 
-  return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(135deg, var(--deep) 0%, #8B6AB5 50%, var(--mid) 100%)',
-      padding: '2rem',
-    }}>
-      <div style={{
-        background: 'white', borderRadius: '20px', padding: '2.5rem',
-        width: '100%', maxWidth: '560px', boxShadow: '0 24px 64px rgba(99,80,129,0.25)',
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{
-            width: '56px', height: '56px', background: 'linear-gradient(135deg, var(--mid), var(--deep))',
-            borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            margin: '0 auto 1rem',
-          }}>
-            <Sparkles size={24} color="white" />
-          </div>
-          <h1 style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--deep)', marginBottom: '0.25rem' }}>
-            Admin ChillaLabs
-          </h1>
-          <p style={{ color: 'var(--text-light)', fontSize: '0.875rem' }}>Ingresá con tu cuenta de administrador</p>
-        </div>
+  const bad = !!error?.fields
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div className="form-group">
-            <label className="form-label">Email</label>
-            <input
-              className="form-input"
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="admin@chillalabs.com"
-              required
-              autoFocus
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Contraseña</label>
-            <input
-              className="form-input"
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-            />
-          </div>
-          {error && (
-            <div style={{
-              background: '#FEE8E8', color: '#C0392B', borderRadius: '10px',
-              padding: '0.75rem 1rem', fontSize: '0.85rem', fontWeight: 600,
-            }}>
-              {error}
+  return (
+    <div className="a-login">
+      <div className="a-login-left" aria-hidden="false">
+        <div className="a-login-blob" style={{ left: -100, top: 600 }}><img src="/brand/admin/login-ellipse-2.svg" alt="" /></div>
+        <div className="a-login-blob" style={{ left: 340, top: -140 }}><img src="/brand/admin/login-ellipse-3.svg" alt="" /></div>
+        <div className="a-login-art">
+          <div className="halo"><img src="/brand/admin/login-ellipse-1.svg" alt="" /></div>
+          <img className="aro" src="/brand/admin/login-mascota-aro.png" alt="" />
+        </div>
+        <h2>Panel de ChillaLabs</h2>
+        <p>Editá la web, tus figuras y descuentos.</p>
+      </div>
+
+      <div className="a-login-right">
+        <form className="a-login-form" onSubmit={handleSubmit} noValidate={false}>
+          <div className="a-logo-h">
+            <img src="/brand/mascota-mark.png" alt="" />
+            <div>
+              <b>Chilla<span>Labs</span></b>
+              <small>FIGURAS EN RESINA</small>
             </div>
-          )}
-          <button
-            className="btn-primary"
-            type="submit"
-            disabled={loading}
-            style={{ justifyContent: 'center', padding: '0.9rem', marginTop: '0.5rem' }}
-          >
-            <Lock size={16} />
+          </div>
+          <h1>Ingresá a tu panel</h1>
+
+          {error && <ErrorAlert title={error.title} message={error.message} />}
+
+          <div className="a-field">
+            <label htmlFor="a-email">Email</label>
+            <input id="a-email" className={`a-input${bad ? ' err' : ''}`} type="email" value={email} autoComplete="username"
+              onChange={e => setEmail(e.target.value)} placeholder="admin@chillalabs.com" required autoFocus aria-invalid={bad} />
+            {bad && <span className="a-help err">Verificá el email</span>}
+          </div>
+          <div className="a-field">
+            <label htmlFor="a-pass">Contraseña</label>
+            <input id="a-pass" className={`a-input${bad ? ' err' : ''}`} type="password" value={password} autoComplete="current-password"
+              onChange={e => setPassword(e.target.value)} placeholder="••••••••" required aria-invalid={bad} />
+          </div>
+          <button className="a-btn a-btn-block" type="submit" disabled={loading} style={{ marginTop: 8 }}>
             {loading ? 'Ingresando...' : 'Ingresar'}
           </button>
         </form>

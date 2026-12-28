@@ -1,7 +1,8 @@
 export interface Product {
   id: number
   name: string
-  price: number
+  price: number // ARS en la tienda pública; USD en el panel admin
+  priceUsd?: number
   originalPrice?: number
   badge?: string
   badgeType?: string
@@ -17,6 +18,8 @@ export interface Product {
   wait?: string
   desc?: string
   image?: string
+  images?: string[]          // galería opcional (si falta se usa image)
+  priceUnavailable?: boolean // sin cotización USD→ARS: price = 0, se muestra priceUsd
 }
 
 export interface CartItem {

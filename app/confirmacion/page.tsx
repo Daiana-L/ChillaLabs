@@ -1,4 +1,5 @@
 'use client'
+import { formatARS } from '@/lib/format'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -71,7 +72,7 @@ export default function ConfirmacionPage() {
           <div className="confirmation-body-single">
             <div className="confirmation-total-box">
               <span>Total a pagar</span>
-              <span className="confirmation-total-amount">${total.toFixed(2)}</span>
+              <span className="confirmation-total-amount">{formatARS(total)}</span>
             </div>
             <button
               className="btn-primary"
@@ -118,7 +119,7 @@ export default function ConfirmacionPage() {
               <div className="co-divider" style={{margin:'0.75rem 0'}} />
               <div className="transfer-data-row">
                 <span className="transfer-data-label" style={{fontWeight:800,color:'var(--text)'}}>Total a transferir</span>
-                <span className="transfer-data-value" style={{fontSize:'1.15rem',color:'var(--deep)'}}>${total.toFixed(2)}</span>
+                <span className="transfer-data-value" style={{fontSize:'1.15rem',color:'var(--deep)'}}>{formatARS(total)}</span>
               </div>
               <div className="transfer-data-row">
                 <span className="transfer-data-label">Nº de pedido</span>
@@ -133,19 +134,19 @@ export default function ConfirmacionPage() {
                 {items.map((item, i) => (
                   <div className="transfer-data-row" key={i}>
                     <span className="transfer-data-label">{item.name} ×{item.qty}</span>
-                    <span className="transfer-data-value">${(item.price * item.qty).toFixed(2)}</span>
+                    <span className="transfer-data-value">{formatARS((item.price * item.qty))}</span>
                   </div>
                 ))}
                 {discountApplied && (
                   <div className="transfer-data-row" style={{color:'#2A8A50'}}>
                     <span className="transfer-data-label">Descuento ({discountCode})</span>
-                    <span className="transfer-data-value" style={{color:'#2A8A50'}}>−${discountAmount.toFixed(2)}</span>
+                    <span className="transfer-data-value" style={{color:'#2A8A50'}}>−{formatARS(discountAmount)}</span>
                   </div>
                 )}
                 {shipping && (
                   <div className="transfer-data-row">
                     <span className="transfer-data-label">Envío ({shipping.label})</span>
-                    <span className="transfer-data-value">${shipping.cost.toFixed(2)}</span>
+                    <span className="transfer-data-value">{formatARS(shipping.cost)}</span>
                   </div>
                 )}
               </div>

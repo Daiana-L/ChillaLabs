@@ -1,4 +1,5 @@
 'use client'
+import { formatARS } from '@/lib/format'
 import { useEffect, useState } from 'react'
 import { X, User, MapPin, CreditCard, Tag, Package } from 'lucide-react'
 import { AdminOrder } from '@/lib/adminOrders'
@@ -44,16 +45,16 @@ export default function AdminOrderModal({
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}
+      className="a-modal-back"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div style={{ background: 'white', borderRadius: '20px', width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(99,80,129,0.2)' }}>
+      <div className="a-modal" style={{ maxWidth: 640, padding: 0 }}>
         {/* Header */}
         <div style={{ padding: '1.5rem 1.75rem', borderBottom: '1px solid var(--pale)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--deep)', margin: 0 }}>{order.orderNum}</h2>
-              <span style={{ ...sc, padding: '0.2rem 0.65rem', borderRadius: '100px', fontSize: '0.72rem', fontWeight: 700 }}>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.2px', color: 'var(--deep)', margin: 0 }}>{order.orderNum}</h2>
+              <span className="a-badge" style={{ background: sc.bg, color: sc.color }}>
                 {STATUS_LABELS[order.status || 'pending'] || order.status}
               </span>
             </div>
@@ -116,11 +117,11 @@ export default function AdminOrderModal({
                       <div style={{ fontWeight: 800, color: 'var(--deep)', fontSize: '0.9rem' }}>{item.name}</div>
                       {product && <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', fontWeight: 600 }}>{product.series} · {product.size}</div>}
                       {product?.type === 'preventa' && (
-                        <span style={{ background: '#FFF0C8', color: '#8A6200', borderRadius: '6px', padding: '0.1rem 0.5rem', fontSize: '0.68rem', fontWeight: 700 }}>PREVENTA</span>
+                        <span style={{ background: '#FFF6DC', color: '#8A6200', borderRadius: '6px', padding: '0.1rem 0.5rem', fontSize: '0.68rem', fontWeight: 700 }}>PREVENTA</span>
                       )}
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontWeight: 900, color: 'var(--deep)', fontSize: '0.9rem' }}>${item.price.toFixed(2)}</div>
+                      <div style={{ fontWeight: 900, color: 'var(--deep)', fontSize: '0.9rem' }}>{formatARS(item.price)}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', fontWeight: 600 }}>× {item.qty}</div>
                     </div>
                   </div>
@@ -131,19 +132,19 @@ export default function AdminOrderModal({
 
           {/* Payment summary */}
           <Section title="Resumen del pago" icon={CreditCard}>
-            <Row label="Subtotal" value={`$${subtotal.toFixed(2)}`} />
+            <Row label="Subtotal" value={`${formatARS(subtotal)}`} />
             {order.discountAmount && order.discountAmount > 0 ? (
-              <Row label={`Descuento${order.discountCode ? ` (${order.discountCode})` : ''}`} value={`-$${order.discountAmount.toFixed(2)}`} />
+              <Row label={`Descuento${order.discountCode ? ` (${order.discountCode})` : ''}`} value={`-${formatARS(order.discountAmount)}`} />
             ) : null}
             {order.shippingCost !== undefined && (
               <Row
                 label={order.shippingLabel ? `Envío (${order.shippingLabel})` : 'Envío'}
-                value={order.shippingCost > 0 ? `$${order.shippingCost.toFixed(2)}` : 'Gratis'}
+                value={order.shippingCost > 0 ? `${formatARS(order.shippingCost)}` : 'Gratis'}
               />
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.65rem 0', fontSize: '1rem', marginTop: '0.25rem' }}>
               <span style={{ fontWeight: 800, color: 'var(--deep)' }}>Total</span>
-              <span style={{ fontWeight: 900, color: 'var(--deep)', fontSize: '1.2rem' }}>${order.total.toFixed(2)}</span>
+              <span style={{ fontWeight: 900, color: 'var(--deep)', fontSize: '1.2rem' }}>{formatARS(order.total)}</span>
             </div>
           </Section>
 

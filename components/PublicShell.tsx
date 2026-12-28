@@ -2,18 +2,21 @@
 import { usePathname } from 'next/navigation'
 import Navbar from './Navbar'
 import Footer from './Footer'
+import WhatsAppIcon from './WhatsAppIcon'
+import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const isAdmin = pathname.startsWith('/admin')
-
-  if (isAdmin) return <>{children}</>
+  if (pathname.startsWith('/admin')) return <>{children}</>
 
   return (
-    <>
+    <div className="s-site">
       <Navbar />
       <main>{children}</main>
       <Footer />
-    </>
+      <a className="s-fab" href={waLink(WA_GENERAL_MESSAGE)} target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp">
+        <WhatsAppIcon size={28} />
+      </a>
+    </div>
   )
 }

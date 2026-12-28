@@ -1,0 +1,81 @@
+'use client'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { X, Package } from 'lucide-react'
+import WhatsAppIcon from '@/components/WhatsAppIcon'
+import { Product } from '@/types'
+import { formatARS, formatSize } from '@/lib/format'
+import { waLink } from '@/lib/whatsapp'
+
+interface Props {
+  product: Product
+  finalPrice: number
+  deposit: number
+  message: string
+  onClose: () => void
+  onFail: (message: string) => void
+}
+
+/** "Pedí tu figura": modal en desktop, bottom sheet en mobile. Resume el pedido y abre WhatsApp. */
+export default function OrderModal({ product, finalPrice, deposit, message, onClose, onFail }: Props) {
+  const router = useRouter()
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [onClose])
+
+  const send = () => {
+    let w: Window | null = null
+    try { w = window.open(waLink(message), '_blank') } catch { w = null }
+    if (!w) { onFail(message); return }
+    try { w.opener = null } catch { /* noop */ }
+    router.push('/pedido-enviado')
+  }
+
+  const img = product.images?.[0] || product.image
+
+  return (
+    <div className="p-overlay" onClick={onClose}>
+      <div className="p-sheet" role="dialog" aria-modal="true" aria-labelledby="p-sheet-title" onClick={e => e.stopPropagation()}>
+        <span className="p-sheet-handle" aria-hidden />
+        <div className="p-sheet-head">
+          <h2 id="p-sheet-title">Pedí tu figura</h2>
+          <button type="button" className="p-sheet-x" onClick={onClose} aria-label="Cerrar"><X size={16} /></button>
+        </div>
+
+        <div className="p-sum">
+          <div className="p-sum-th" style={!img ? { background: product.bg } : undefined}>
+            {img ? <img src={img} alt="" /> : <Package size={20} />}
+          </div>
+          <div>
+            <div className="p-sum-name">{product.name}</div>
+            <div className="p-sum-meta">{product.series} · {formatSize(product.size)} · 100% resina</div>
+          </div>
+        </div>
+
+        <div className="p-price p-price-sm">
+          <div className="p-price-main">{formatARS(finalPrice)}</div>
+          <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
+          <div className="p-split">
+            <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
+            <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
+          </div>
+        </div>
+
+        <ol className="p-explain">
+          <li><b>1</b><span>Con la <strong>seña</strong> reservás tu lugar y <strong>empezamos a fabricar</strong>.</span></li>
+          <li><b>2</b><span>El <strong>resto</strong> lo pagás <strong>cuando la figura está terminada</strong>.</span></li>
+        </ol>
+
+        <button type="button" className="s-btn s-btn-wa s-btn-lg s-btn-block" onClick={send}>
+          <WhatsAppIcon size={18} /> Pedir por WhatsApp
+        </button>
+        <p className="p-note">Al tocar el botón se abre WhatsApp con un mensaje listo que incluye esta figura. El precio se <strong>confirma por WhatsApp</strong> antes de pagar.</p>
+      </div>
+    </div>
+  )
+}

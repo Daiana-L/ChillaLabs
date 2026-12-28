@@ -46,7 +46,7 @@ export default function RegistroPage() {
     const result = await register(name.trim(), email.trim(), phone.trim(), password)
     setLoading(false)
     if (result === true) {
-      showToast('¡Cuenta creada! Bienvenida a ChillaLabs 🎉')
+      showToast('¡Cuenta creada! Bienvenida a ChillaLabs')
       router.replace('/cuenta')
     } else if (result === 'exists') {
       setError('Ya existe una cuenta con ese email. ¿Querés iniciar sesión?')

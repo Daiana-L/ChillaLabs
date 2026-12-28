@@ -1,15 +1,18 @@
 'use client'
+import { formatARS } from '@/lib/format'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ShoppingCart, Minus, Plus, X, Tag, CheckCircle, XCircle, ArrowRight, CreditCard } from 'lucide-react'
 import { useCart } from '@/lib/CartContext'
+import { useStore } from '@/lib/StoreContext'
 import { useToast } from '@/lib/ToastContext'
 import { CubeSVGSmall } from '@/lib/cubeSVG'
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, cartCount, cartTotal, discountApplied, discountCode, discountPercent, applyDiscount, removeDiscount } = useCart()
   const { showToast } = useToast()
+  const { usdToArs } = useStore()
   const router = useRouter()
   const [codeInput, setCodeInput] = useState('')
   const [codeError, setCodeError] = useState(false)
@@ -17,7 +20,7 @@ export default function CartPage() {
 
   const subtotal = cart.reduce((s, i) => s + i.product.price * i.quantity, 0)
   const discountAmount = discountApplied ? subtotal * 0.15 : 0
-  const shipping = 4.99
+  const shipping = usdToArs(4.99)
   const total = subtotal - discountAmount + shipping
 
   const handleApplyCode = () => {
@@ -81,7 +84,7 @@ export default function CartPage() {
                 <Plus size={14} />
               </button>
             </div>
-            <div className="cart-item-price">${(item.product.price * item.quantity).toFixed(2)}</div>
+            <div className="cart-item-price">{formatARS((item.product.price * item.quantity))}</div>
             <button className="cart-remove" onClick={() => removeFromCart(item.product.id)} title="Eliminar">
               <X size={16} />
             </button>
@@ -124,15 +127,15 @@ export default function CartPage() {
           </div>
         )}
 
-        <div className="summary-row"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
+        <div className="summary-row"><span>Subtotal</span><span>{formatARS(subtotal)}</span></div>
         {discountApplied && (
           <div className="summary-row" style={{color:'#2A8A50'}}>
             <span>Descuento ({discountCode} −15%)</span>
-            <span>−${discountAmount.toFixed(2)}</span>
+            <span>−{formatARS(discountAmount)}</span>
           </div>
         )}
-        <div className="summary-row"><span>Envío estimado</span><span>${shipping.toFixed(2)}</span></div>
-        <div className="summary-row total"><span>Total</span><span>${total.toFixed(2)}</span></div>
+        <div className="summary-row"><span>Envío estimado</span><span>{formatARS(shipping)}</span></div>
+        <div className="summary-row total"><span>Total</span><span>{formatARS(total)}</span></div>
 
         <button
           className="btn-primary"

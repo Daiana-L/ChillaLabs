@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Check, Upload } from 'lucide-react'
+import AdminHeader from '@/components/admin/AdminHeader'
 import { getAllProducts, addProduct, updateProduct, deleteProduct } from '@/lib/adminProducts'
 import { Product } from '@/types'
 
@@ -16,17 +17,24 @@ export default function AdminProductsPage() {
   const [editId, setEditId] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [priceText, setPriceText] = useState('')
+  const [uploadError, setUploadError] = useState('')
 
   const load = () => getAllProducts().then(setProducts)
   useEffect(() => { load() }, [])
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('nuevo') === '1') { setForm(EMPTY); setPriceText(''); setModal('new') }
+  }, [])
 
-  const openNew = () => { setForm(EMPTY); setModal('new') }
+  const openNew = () => { setForm(EMPTY); setPriceText(''); setModal('new') }
   const openEdit = (p: Product) => {
     setEditId(p.id)
+    setPriceText(String(p.price))
     setForm({ name: p.name, series: p.series, price: p.price, type: p.type, category: p.category, size: p.size, bg: p.bg, image: p.image || '', desc: p.desc || '', wait: p.wait || '' })
     setModal('edit')
   }
-  const closeModal = () => { setModal(null); setEditId(null); setForm(EMPTY) }
+  const closeModal = () => { setModal(null); setEditId(null); setForm(EMPTY); setUploadError('') }
 
   const handleSave = async () => {
     if (!form.name || !form.price) return
@@ -36,13 +44,31 @@ export default function AdminProductsPage() {
     await load(); closeModal(); setSaving(false)
   }
 
+  const handleUpload = async (file: File | undefined) => {
+    if (!file) return
+    setUploadError('')
+    setUploading(true)
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const res = await fetch('/api/admin/upload', { method: 'POST', body, credentials: 'include' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'No se pudo subir la imagen')
+      setForm(f => ({ ...f, image: data.url }))
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : 'No se pudo subir la imagen')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   const handleDelete = async (id: number) => {
     await deleteProduct(id); setConfirmDelete(null); load()
   }
 
   const field = (key: keyof typeof form, label: string, type = 'text', opts?: string[]) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-      <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</label>
+    <div className="a-field">
+      <label>{label}</label>
       {opts ? (
         <select className="form-input" value={form[key] as string} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}>
           {opts.map(o => <option key={o} value={o}>{o}</option>)}
@@ -60,101 +86,119 @@ export default function AdminProductsPage() {
   )
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--deep)' }}>Productos</h1>
-          <p style={{ color: 'var(--text-light)', fontSize: '0.875rem' }}>{products.length} productos en total</p>
-        </div>
-        <button className="btn-primary" onClick={openNew} style={{ padding: '0.6rem 1.25rem', fontSize: '0.875rem' }}>
-          <Plus size={16} /> Nuevo producto
-        </button>
-      </div>
+    <>
+      <AdminHeader title="Figuras" subtitle={`${products.length} figuras en total`}>
+        <button className="a-btn" onClick={openNew}><Plus size={16} /> Nueva figura</button>
+      </AdminHeader>
 
-      <div style={{ background: 'white', borderRadius: '14px', boxShadow: '0 2px 12px rgba(99,80,129,0.08)', overflow: 'hidden', border: '1px solid var(--pale)' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid var(--pale)', background: '#FAFAFA' }}>
-              {['Nombre', 'Serie', 'Precio', 'Tipo', 'Categoría', 'Tamaño', 'Acciones'].map(h => (
-                <th key={h} style={{ padding: '0.85rem 1rem', textAlign: 'left', fontWeight: 700, color: 'var(--text-light)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((p, i) => (
-              <tr key={p.id} style={{ borderBottom: i < products.length - 1 ? '1px solid var(--pale)' : 'none' }}>
-                <td style={{ padding: '0.85rem 1rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    {p.image && <img src={p.image} alt={p.name} style={{ width: '36px', height: '36px', objectFit: 'cover', borderRadius: '8px', background: p.bg }} />}
-                    <span style={{ fontWeight: 700, color: 'var(--text)' }}>{p.name}</span>
-                  </div>
-                </td>
-                <td style={{ padding: '0.85rem 1rem', color: 'var(--text-light)' }}>{p.series}</td>
-                <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--deep)' }}>${p.price.toFixed(2)}</td>
-                <td style={{ padding: '0.85rem 1rem' }}>
-                  <span style={{
-                    padding: '0.2rem 0.65rem', borderRadius: '100px', fontSize: '0.72rem', fontWeight: 700,
-                    background: p.type === 'stock' ? '#D4F8E8' : '#FFF0C8',
-                    color: p.type === 'stock' ? '#167A45' : '#8A6200',
-                  }}>{p.type === 'stock' ? 'En Stock' : 'Preventa'}</span>
-                </td>
-                <td style={{ padding: '0.85rem 1rem', color: 'var(--text-light)' }}>{p.category}</td>
-                <td style={{ padding: '0.85rem 1rem', color: 'var(--text-light)' }}>{p.size}</td>
-                <td style={{ padding: '0.85rem 1rem' }}>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button onClick={() => openEdit(p)} style={{ padding: '0.35rem 0.65rem', borderRadius: '8px', border: '1px solid var(--light)', background: 'white', cursor: 'pointer', color: 'var(--mid)' }}>
-                      <Pencil size={14} />
-                    </button>
-                    {confirmDelete === p.id ? (
-                      <div style={{ display: 'flex', gap: '0.35rem' }}>
-                        <button onClick={() => handleDelete(p.id)} style={{ padding: '0.35rem 0.65rem', borderRadius: '8px', border: 'none', background: '#C0392B', cursor: 'pointer', color: 'white' }}><Check size={14} /></button>
-                        <button onClick={() => setConfirmDelete(null)} style={{ padding: '0.35rem 0.65rem', borderRadius: '8px', border: '1px solid var(--light)', background: 'white', cursor: 'pointer', color: 'var(--text-light)' }}><X size={14} /></button>
-                      </div>
-                    ) : (
-                      <button onClick={() => setConfirmDelete(p.id)} style={{ padding: '0.35rem 0.65rem', borderRadius: '8px', border: '1px solid #FCC', background: 'white', cursor: 'pointer', color: '#C0392B' }}>
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </div>
-                </td>
+      <div className="a-table-wrap">
+        <div className="a-table-scroll">
+          <table className="a-table">
+            <thead>
+              <tr>
+                {['Figura', 'Serie', 'Precio (USD)', 'Categoría', 'Tamaño', 'Acciones'].map(h => <th key={h}>{h}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {products.map(p => (
+                <tr key={p.id}>
+                  <td>
+                    <div className="a-cell">
+                      {p.image && <img className="a-thumb" src={p.image} alt={p.name} style={{ background: p.bg }} />}
+                      <span className="strong" style={{ color: 'var(--deep)', fontWeight: 800 }}>{p.name}</span>
+                    </div>
+                  </td>
+                  <td>{p.series}</td>
+                  <td className="strong">US$ {p.price.toFixed(2)}</td>
+                  <td>{p.category}</td>
+                  <td>{p.size}</td>
+                  <td>
+                    <div className="a-row-actions">
+                      <button className="a-icon-btn" onClick={() => openEdit(p)} aria-label={`Editar ${p.name}`}><Pencil size={14} /></button>
+                      {confirmDelete === p.id ? (
+                        <>
+                          <button className="a-icon-btn danger solid" onClick={() => handleDelete(p.id)} aria-label="Confirmar borrado"><Check size={14} /></button>
+                          <button className="a-icon-btn" onClick={() => setConfirmDelete(null)} aria-label="Cancelar"><X size={14} /></button>
+                        </>
+                      ) : (
+                        <button className="a-icon-btn danger" onClick={() => setConfirmDelete(p.id)} aria-label={`Borrar ${p.name}`}><Trash2 size={14} /></button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {products.length === 0 && <tr><td colSpan={6} className="a-empty">Todavía no hay figuras.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {modal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: 'white', borderRadius: '20px', padding: '2rem', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--deep)' }}>
-                {modal === 'new' ? 'Nuevo producto' : 'Editar producto'}
-              </h2>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-light)' }}><X size={20} /></button>
+        <div className="a-modal-back">
+          <div className="a-modal">
+            <div className="a-modal-head">
+              <h2>{modal === 'new' ? 'Nueva figura' : 'Editar figura'}</h2>
+              <button className="a-modal-x" onClick={closeModal} aria-label="Cerrar"><X size={20} /></button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+            <div className="a-form-grid">
               {field('name', 'Nombre')}
               {field('series', 'Serie / Franquicia')}
-              {field('price', 'Precio', 'number')}
+              <div className="a-field">
+                <label>Precio (USD)</label>
+                <input
+                  className="form-input"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={priceText}
+                  placeholder="Ej: 24.99"
+                  onChange={e => {
+                    const v = e.target.value.replace(',', '.')
+                    if (!/^\d*\.?\d{0,2}$/.test(v)) return
+                    setPriceText(v)
+                    setForm(f => ({ ...f, price: parseFloat(v) || 0 }))
+                  }}
+                />
+              </div>
               {field('size', 'Tamaño')}
-              {field('type', 'Tipo', 'text', ['stock', 'preventa'])}
               {field('category', 'Categoría', 'text', ['Anime', 'Videojuegos', 'Originales'])}
               {field('bg', 'Color de fondo (hex)')}
-              {field('image', 'Ruta de imagen (/foto.png)')}
-              {form.type === 'preventa' && field('wait', 'Tiempo de espera')}
-              <div style={{ gridColumn: '1 / -1' }}>
+              <div className="a-field full">
+                <label>Imagen</label>
+                <div className="a-img-row">
+                  <div className="a-img-box" style={{ background: form.bg }}>
+                    {form.image && <img src={form.image} alt="" />}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label className="a-btn-outline a-btn-sm" style={{ cursor: uploading ? 'wait' : 'pointer', width: 'fit-content' }}>
+                      <Upload size={14} /> {uploading ? 'Subiendo...' : form.image ? 'Cambiar imagen' : 'Elegir archivo'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        disabled={uploading}
+                        style={{ display: 'none' }}
+                        onChange={e => { handleUpload(e.target.files?.[0]); e.target.value = '' }}
+                      />
+                    </label>
+                    <span className="a-help">PNG, JPG, WEBP o GIF · máx. 4 MB</span>
+                    {uploadError && <span className="a-help err" style={{ fontWeight: 700 }}>{uploadError}</span>}
+                  </div>
+                </div>
+              </div>
+              {field('wait', 'Plazo estimado (ej: 3–4 semanas)')}
+              <div className="full">
                 {field('desc', 'Descripción')}
               </div>
             </div>
-            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', justifyContent: 'flex-end' }}>
-              <button onClick={closeModal} className="btn-outline" style={{ padding: '0.6rem 1.25rem', fontSize: '0.875rem' }}>Cancelar</button>
-              <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ padding: '0.6rem 1.25rem', fontSize: '0.875rem' }}>
+            <div className="a-modal-actions">
+              <button onClick={closeModal} className="a-btn-outline">Cancelar</button>
+              <button onClick={handleSave} disabled={saving || uploading} className="a-btn">
                 <Check size={16} /> {saving ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

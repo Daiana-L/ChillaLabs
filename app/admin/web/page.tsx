@@ -1,0 +1,378 @@
+'use client'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { ArrowUp, ArrowDown, Trash2, Eye, EyeOff, ChevronDown, ChevronRight, Plus, Save, ExternalLink, Check as CheckIcon } from 'lucide-react'
+import {
+  SiteContent, Section, SECTION_LABELS, ICON_NAMES, IconName, newSection, uid,
+} from '@/lib/site'
+import ImageField from '@/components/admin/ImageField'
+import ButtonsEditor from '@/components/admin/ButtonsEditor'
+import AdminHeader from '@/components/admin/AdminHeader'
+import SaveError from '@/components/admin/SaveError'
+
+const Text = ({ label, value, onChange, area = false, ph }: { label: string; value?: string; onChange: (v: string) => void; area?: boolean; ph?: string }) => (
+  <div className="ed-field">
+    <label>{label}</label>
+    {area
+      ? <textarea className="form-input" rows={4} value={value || ''} placeholder={ph} onChange={e => onChange(e.target.value)} />
+      : <input className="form-input" value={value || ''} placeholder={ph} onChange={e => onChange(e.target.value)} />}
+  </div>
+)
+const Check = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
+  <label className="ed-check"><input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} /> {label}</label>
+)
+
+function Reorder({ i, n, list, set }: { i: number; n: number; list: unknown[]; set: (a: unknown[]) => void }) {
+  const swap = (d: number) => { const a = [...list]; [a[i], a[i + d]] = [a[i + d], a[i]]; set(a) }
+  return (
+    <span>
+      <button type="button" className="ed-icon" disabled={i === 0} onClick={() => swap(-1)}><ArrowUp size={14} /></button>
+      <button type="button" className="ed-icon" disabled={i === n - 1} onClick={() => swap(1)}><ArrowDown size={14} /></button>
+      <button type="button" className="ed-icon danger" onClick={() => set(list.filter((_, k) => k !== i))}><Trash2 size={14} /></button>
+    </span>
+  )
+}
+
+function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) => void }) {
+  const p = set as (patch: Record<string, unknown>) => void
+  switch (s.type) {
+    case 'hero': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Descripción" value={s.text} area onChange={v => p({ text: v })} />
+      <ImageField label="Imagen (si no hay, usa la primera figura del catálogo)" value={s.image} onChange={v => p({ image: v })} />
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+      <div className="ed-field"><label>Datos destacados (debajo de los botones)</label>
+        {s.highlights.map((h, i) => (
+          <div className="ed-row" key={i}>
+            <input className="form-input" value={h.title} placeholder="Título" onChange={e => p({ highlights: s.highlights.map((x, k) => k === i ? { ...x, title: e.target.value } : x) })} />
+            <input className="form-input" value={h.text} placeholder="Texto" onChange={e => p({ highlights: s.highlights.map((x, k) => k === i ? { ...x, text: e.target.value } : x) })} />
+            <button type="button" className="ed-btn ghost danger" onClick={() => p({ highlights: s.highlights.filter((_, k) => k !== i) })}><Trash2 size={13} /></button>
+          </div>
+        ))}
+        <button type="button" className="ed-btn" style={{ width: 'fit-content' }} onClick={() => p({ highlights: [...s.highlights, { title: '', text: '' }] })}><Plus size={14} /> Agregar dato</button>
+      </div>
+    </>)
+    case 'banner': return (<>
+      <ImageField label="Imagen de fondo" value={s.image} onChange={v => p({ image: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Texto" value={s.text} area onChange={v => p({ text: v })} />
+      <div className="ed-field"><label>Alineación del texto</label>
+        <select className="form-input" value={s.align} onChange={e => p({ align: e.target.value })}>
+          <option value="left">A la izquierda</option><option value="center">Centrado</option>
+        </select>
+      </div>
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+    </>)
+    case 'carousel': return (<>
+      <Check label="Pasar las diapositivas automáticamente" value={s.autoplay} onChange={v => p({ autoplay: v })} />
+      {s.slides.map((sl, i) => {
+        const setSl = (patch: Record<string, unknown>) => p({ slides: s.slides.map((x, k) => k === i ? { ...x, ...patch } : x) })
+        return (
+          <div className="ed-sub" key={sl.id}>
+            <div className="ed-sub-head">
+              <strong>Diapositiva {i + 1}</strong>
+              <Reorder i={i} n={s.slides.length} list={s.slides} set={a => p({ slides: a })} />
+            </div>
+            <ImageField label="Imagen" value={sl.image} onChange={v => setSl({ image: v })} />
+            <Text label="Título" value={sl.title} onChange={v => setSl({ title: v })} />
+            <Text label="Texto" value={sl.text} onChange={v => setSl({ text: v })} />
+            <ButtonsEditor value={sl.buttons} onChange={v => setSl({ buttons: v })} />
+          </div>
+        )
+      })}
+      <button type="button" className="ed-btn" style={{ width: 'fit-content' }} onClick={() => p({ slides: [...s.slides, { id: uid(), title: '', text: '', buttons: [] }] })}><Plus size={14} /> Agregar diapositiva</button>
+    </>)
+    case 'imageText': return (<>
+      <ImageField label="Foto" value={s.image} onChange={v => p({ image: v })} />
+      <div className="ed-field"><label>Posición de la foto</label>
+        <select className="form-input" value={s.imageSide} onChange={e => p({ imageSide: e.target.value })}>
+          <option value="left">A la izquierda</option><option value="right">A la derecha</option>
+        </select>
+      </div>
+      <Check label="Fondo lila suave" value={s.tinted} onChange={v => p({ tinted: v })} />
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Texto" value={s.text} area onChange={v => p({ text: v })} />
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+    </>)
+    case 'products': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Subtítulo" value={s.subtitle} onChange={v => p({ subtitle: v })} />
+      <div className="ed-field"><label>Cantidad de figuras a mostrar</label>
+        <select className="form-input" value={s.limit} onChange={e => p({ limit: Number(e.target.value) })}>
+          {[2, 3, 4, 6, 8, 12].map(n => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </div>
+      <div className="ed-field"><label>Estilo</label>
+        <select className="form-input" value={s.variant || 'default'} onChange={e => p({ variant: e.target.value as 'default' | 'shelf' })}>
+          <option value="default">Clásico (título centrado)</option>
+          <option value="shelf">Vitrina (dentro de una tarjeta, con “Ver todos”)</option>
+        </select>
+      </div>
+      {s.variant === 'shelf' && (
+        <div className="ed-field"><label>Encabezado de la vitrina</label>
+          <select className="form-input" value={s.align || 'left'} onChange={e => p({ align: e.target.value as 'left' | 'right' })}>
+            <option value="left">Alineado a la izquierda</option>
+            <option value="right">Alineado a la derecha</option>
+          </select>
+        </div>
+      )}
+      <Text label="Solo de la categoría (opcional)" value={s.category || ''} onChange={v => p({ category: v })} />
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+      <p className="ed-hint">Muestra las primeras figuras que cargaste en Productos. Si completás la categoría (por ejemplo “Videojuegos”) solo muestra esas.</p>
+    </>)
+    case 'steps': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Subtítulo" value={s.subtitle} onChange={v => p({ subtitle: v })} />
+      <Check label="Fondo lila suave" value={s.tinted} onChange={v => p({ tinted: v })} />
+      {s.items.map((it, i) => {
+        const setIt = (patch: Record<string, unknown>) => p({ items: s.items.map((x, k) => k === i ? { ...x, ...patch } : x) })
+        return (
+          <div className="ed-sub" key={i}>
+            <div className="ed-sub-head">
+              <strong>Tarjeta {i + 1}</strong>
+              <Reorder i={i} n={s.items.length} list={s.items} set={a => p({ items: a })} />
+            </div>
+            <div className="ed-row">
+              <div className="ed-field"><label>Ícono</label>
+                <select className="form-input" value={it.icon} onChange={e => setIt({ icon: e.target.value as IconName })}>
+                  {ICON_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
+              <Text label="Título" value={it.title} onChange={v => setIt({ title: v })} />
+            </div>
+            <Text label="Texto" value={it.text} area onChange={v => setIt({ text: v })} />
+          </div>
+        )
+      })}
+      <button type="button" className="ed-btn" style={{ width: 'fit-content' }} onClick={() => p({ items: [...s.items, { icon: 'star', title: '', text: '' }] })}><Plus size={14} /> Agregar tarjeta</button>
+    </>)
+    case 'gallery': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Subtítulo" value={s.subtitle} onChange={v => p({ subtitle: v })} />
+      <p className="ed-hint">Collage sin recortes: cada foto conserva su proporción (mejor si son verticales). Conviene cargar 6 o 7 fotos; en el celular se muestran las primeras 6.</p>
+      {s.items.map((it, i) => {
+        const setIt = (patch: Record<string, unknown>) => p({ items: s.items.map((x, k) => k === i ? { ...x, ...patch } : x) })
+        return (
+          <div className="ed-sub" key={it.id}>
+            <div className="ed-sub-head">
+              <strong>Foto {i + 1}</strong>
+              <Reorder i={i} n={s.items.length} list={s.items} set={a => p({ items: a })} />
+            </div>
+            <ImageField label="Foto del pedido" value={it.image} onChange={v => setIt({ image: v })} />
+            <Text label="Descripción corta (opcional)" value={it.caption} onChange={v => setIt({ caption: v })} />
+          </div>
+        )
+      })}
+      <button type="button" className="ed-btn" style={{ width: 'fit-content' }} onClick={() => p({ items: [...s.items, { id: uid(), caption: '' }] })}><Plus size={14} /> Agregar foto</button>
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+    </>)
+    case 'instagram': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Descripción" value={s.text} area onChange={v => p({ text: v })} />
+      <ImageField label="Foto" value={s.image} onChange={v => p({ image: v })} />
+      <Text label="Usuario (como se muestra)" value={s.handle} onChange={v => p({ handle: v })} />
+      <Text label="Link de Instagram" value={s.url} onChange={v => p({ url: v })} />
+      <Text label="Texto del botón" value={s.buttonLabel} onChange={v => p({ buttonLabel: v })} />
+      {s.points.map((t, i) => (
+        <Text key={i} label={`Punto ${i + 1}`} value={t} onChange={v => p({ points: s.points.map((x, k) => k === i ? v : x) })} />
+      ))}
+    </>)
+    case 'cta': return (<>
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Texto" value={s.text} area onChange={v => p({ text: v })} />
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+    </>)
+    case 'text': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Texto" value={s.text} area onChange={v => p({ text: v })} />
+      <Check label="Centrar el texto" value={s.center} onChange={v => p({ center: v })} />
+    </>)
+  }
+}
+
+type Tab = 'banner' | 'logo' | 'botones' | 'carrusel' | 'fotos' | 'otras'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'banner', label: 'Banner principal' },
+  { id: 'logo', label: 'Logo' },
+  { id: 'botones', label: 'Botones' },
+  { id: 'carrusel', label: 'Carrusel' },
+  { id: 'fotos', label: 'Secciones foto + texto' },
+  { id: 'otras', label: 'Otras secciones' },
+]
+const tabOf = (t: Section['type']): Tab =>
+  t === 'hero' || t === 'banner' ? 'banner' : t === 'carousel' ? 'carrusel' : t === 'imageText' || t === 'gallery' || t === 'instagram' ? 'fotos' : 'otras'
+
+function BannerPreview({ s }: { s?: Section }) {
+  const title = s && 'title' in s && s.title ? s.title : 'Figuras únicas en resina'
+  const btn = s && 'buttons' in s && s.buttons[0]?.label ? s.buttons[0].label : 'Ver el catálogo'
+  const img = s && 'image' in s ? s.image : undefined
+  return (
+    <div className={`a-preview${img ? ' has-img' : ''}`} style={img ? { backgroundImage: `url(${img})` } : undefined} aria-label="Vista previa del banner">
+      <div>
+        <h3>{title}</h3>
+        <span className="pb">{btn}</span>
+      </div>
+      {!img && (
+        <div className="a-preview-art" aria-hidden="true">
+          <img className="e1" src="/brand/admin/prev-ellipse-1.svg" alt="" />
+          <img className="e2" src="/brand/admin/prev-ellipse-2.png" alt="" />
+          <img className="e3" src="/brand/admin/prev-ellipse-3.svg" alt="" />
+          <img className="masc" src="/brand/mascota-mark.png" alt="" />
+          <img className="cu cu1" src="/brand/admin/prev-cubo-1.svg" alt="" />
+          <img className="cu cu2" src="/brand/admin/prev-cubo-2.svg" alt="" />
+          <img className="cu cu3" src="/brand/admin/prev-cubo-3.svg" alt="" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function AdminWebPage() {
+  const [content, setContent] = useState<SiteContent | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [dirty, setDirty] = useState(false)
+  const [adding, setAdding] = useState<Section['type']>('banner')
+  const [tab, setTab] = useState<Tab>('banner')
+
+  const load = () => fetch('/api/admin/site', { credentials: 'include' }).then(r => (r.ok ? r.json() : null)).then(c => { if (c) setContent(c) })
+  useEffect(() => { load() }, [])
+  useEffect(() => {
+    const h = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault() }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [dirty])
+
+  if (!content) return <div style={{ color: 'var(--text-light)' }}>Cargando...</div>
+
+  const edit = (fn: (c: SiteContent) => SiteContent) => { setContent(c => (c ? fn(c) : c)); setDirty(true); setSaved(false); setSaveError(null) }
+  const setSettings = (patch: Partial<SiteContent['settings']>) => edit(c => ({ ...c, settings: { ...c.settings, ...patch } }))
+  const patchSection = (id: string, patch: Partial<Section>) =>
+    edit(c => ({ ...c, home: c.home.map(s => (s.id === id ? ({ ...s, ...patch } as Section) : s)) }))
+  const move = (i: number, d: number) => edit(c => { const a = [...c.home]; [a[i], a[i + d]] = [a[i + d], a[i]]; return { ...c, home: a } })
+
+  const save = async () => {
+    setSaving(true); setSaveError(null); setSaved(false)
+    try {
+      const res = await fetch('/api/admin/site', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(content) })
+      if (res.status === 401) return
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(res.status === 400 ? data.error : '')
+      setDirty(false); setSaved(true)
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : '')
+    } finally { setSaving(false) }
+  }
+  const discard = () => { setDirty(false); setSaveError(null); setSaved(false); load() }
+
+  const title = (s: Section) => ('title' in s && s.title) || (s.type === 'carousel' ? `${s.slides.length} diapositivas` : '(sin título)')
+  const ann = content.settings.announcement
+  const count = (t: Tab) => content.home.filter(s => tabOf(s.type) === t).length
+  const withButtons = content.home.filter(s => 'buttons' in s)
+
+  const renderSection = (s: Section) => {
+    const i = content.home.findIndex(x => x.id === s.id)
+    return (
+      <div className={`ed-section${s.visible ? '' : ' hidden'}`} key={s.id}>
+        <div className="ed-section-head" onClick={() => setOpen(open === s.id ? null : s.id)}>
+          {open === s.id ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="ed-type">{SECTION_LABELS[s.type]}{!s.visible && ' · oculta'}</div>
+            <div className="ed-title">{title(s)}</div>
+          </div>
+          <span onClick={e => e.stopPropagation()} style={{ display: 'flex', gap: '0.15rem' }}>
+            <button type="button" className="ed-icon" title={s.visible ? 'Ocultar' : 'Mostrar'} onClick={() => patchSection(s.id, { visible: !s.visible })}>{s.visible ? <Eye size={15} /> : <EyeOff size={15} />}</button>
+            <button type="button" className="ed-icon" title="Subir" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={15} /></button>
+            <button type="button" className="ed-icon" title="Bajar" disabled={i === content.home.length - 1} onClick={() => move(i, 1)}><ArrowDown size={15} /></button>
+            <button type="button" className="ed-icon danger" title="Eliminar" onClick={() => { if (confirm('¿Eliminar esta sección?')) edit(c => ({ ...c, home: c.home.filter(x => x.id !== s.id) })) }}><Trash2 size={15} /></button>
+          </span>
+        </div>
+        {open === s.id && <div className="ed-section-body"><SectionForm s={s} set={patch => patchSection(s.id, patch)} /></div>}
+      </div>
+    )
+  }
+
+  const sectionsOf = (t: Tab) => content.home.filter(s => tabOf(s.type) === t)
+  const heading = TABS.find(t => t.id === tab)!.label
+
+  return (
+    <>
+      <AdminHeader title="Editar la web" subtitle="Banner, logo, botones, carruseles y secciones">
+        <Link href="/" target="_blank" className="a-btn-outline a-btn-sm"><ExternalLink size={14} /> Ver sitio</Link>
+        {dirty && <button className="a-btn-outline a-btn-sm" onClick={discard}>Descartar</button>}
+        <button className="a-btn" onClick={save} disabled={saving || !dirty}>{saving ? 'Guardando...' : 'Guardar cambios'}</button>
+      </AdminHeader>
+
+      {saveError !== null && <SaveError message={saveError || undefined} retrying={saving} onRetry={save} onDiscard={discard} />}
+      {saved && <div className="a-alert ok" role="status"><CheckIcon size={18} /><div><b>Cambios guardados</b><p>Ya se ven en la web.</p></div></div>}
+
+      <div className="a-cols">
+        <nav className="a-menu" aria-label="Qué querés editar">
+          {TABS.map(t => (
+            <button key={t.id} type="button" className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'true' : undefined}>
+              {t.label}
+              {['banner', 'carrusel', 'fotos', 'otras'].includes(t.id) && <span className="n">{count(t.id)}</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="a-editor">
+          <div className="a-card">
+            <h2>{heading}</h2>
+
+            {tab === 'banner' && <BannerPreview s={sectionsOf('banner')[0]} />}
+
+            {tab === 'logo' && (<>
+              <ImageField label="Logo" value={content.settings.logoUrl} onChange={v => setSettings({ logoUrl: v })} />
+              <Text label="Nombre junto al logo" value={content.settings.siteName} onChange={v => setSettings({ siteName: v })} />
+              <Text label="Texto del pie de página" value={content.settings.footerText} area onChange={v => setSettings({ footerText: v })} />
+              <div className="ed-sub">
+                <Check label="Mostrar barra de anuncio arriba de todo" value={ann.enabled} onChange={v => setSettings({ announcement: { ...ann, enabled: v } })} />
+                <div className="ed-row">
+                  <Text label="Texto del anuncio" value={ann.text} ph="Ej: Pedidos abiertos para enero" onChange={v => setSettings({ announcement: { ...ann, text: v } })} />
+                  <Text label="Enlace (opcional)" value={ann.href} ph="/catalogo" onChange={v => setSettings({ announcement: { ...ann, href: v } })} />
+                </div>
+              </div>
+            </>)}
+
+            {tab === 'botones' && (withButtons.length === 0
+              ? <p className="ed-hint">Ninguna sección tiene botones todavía.</p>
+              : withButtons.map(s => (
+                <div className="ed-sub" key={s.id}>
+                  <div className="ed-sub-head"><strong>{SECTION_LABELS[s.type]} · {title(s)}</strong></div>
+                  <ButtonsEditor value={(s as Section & { buttons: import('@/lib/site').ActionButton[] }).buttons} onChange={v => patchSection(s.id, { buttons: v } as Partial<Section>)} label="Botones de la sección" />
+                </div>
+              )))}
+
+            {(tab === 'banner' || tab === 'carrusel' || tab === 'fotos' || tab === 'otras') && (<>
+              {sectionsOf(tab).length === 0 && <p className="ed-hint">Todavía no hay secciones de este tipo. Agregá una abajo.</p>}
+              {sectionsOf(tab).map(renderSection)}
+            </>)}
+          </div>
+
+          <div className="a-card">
+            <h2>Agregar sección</h2>
+            <div className="ed-add" style={{ marginTop: 0 }}>
+              <select className="form-input" style={{ maxWidth: 280 }} value={adding} onChange={e => setAdding(e.target.value as Section['type'])} aria-label="Tipo de sección">
+                {(Object.keys(SECTION_LABELS) as Section['type'][]).map(t => <option key={t} value={t}>{SECTION_LABELS[t]}</option>)}
+              </select>
+              <button type="button" className="a-btn a-btn-sm"
+                onClick={() => { const s = newSection(adding); edit(c => ({ ...c, home: [...c.home, s] })); setOpen(s.id); setTab(tabOf(s.type)) }}>
+                <Plus size={16} /> Agregar sección
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
