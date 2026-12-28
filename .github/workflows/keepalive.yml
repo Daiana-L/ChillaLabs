@@ -1,0 +1,13 @@
+# Mantiene despierto el proyecto de Supabase (plan gratis: se pausa tras ~7 días sin actividad).
+# Hace una consulta real a la base (/api/products) una vez por día. Respaldo del cron de Vercel.
+name: keepalive-supabase
+on:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar el catálogo (toca la base)
+        run: curl -fsS --retry 3 --retry-delay 10 "https://chilla-labs.vercel.app/api/products?fallback=1" -o /dev/null -w "HTTP %{http_code}\n"
