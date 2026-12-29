@@ -6,6 +6,7 @@ import ErrorAlert from '@/components/admin/ErrorAlert'
 import { getAllProducts, addProduct, updateProduct, deleteProduct, setProductActive } from '@/lib/adminProducts'
 import { formatARS, formatUSD } from '@/lib/format'
 import { MAX_IMAGES } from '@/lib/productImages'
+import { compressImage, MAX_RAW_BYTES } from '@/lib/compressImage'
 import { Product } from '@/types'
 
 type Form = Omit<Product, 'id'>
@@ -90,7 +91,8 @@ export default function AdminProductsPage() {
     const added: string[] = []
     for (const file of list.slice(0, room)) {
       try {
-        const body = new FormData(); body.append('file', file)
+        if (file.size > MAX_RAW_BYTES) throw new Error('pesa más de 25 MB')
+        const body = new FormData(); body.append('file', await compressImage(file))
         const res = await fetch('/api/admin/upload', { method: 'POST', body, credentials: 'include' })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(data.error || 'No se pudo subir')
@@ -279,7 +281,7 @@ export default function AdminProductsPage() {
                     </label>
                   )}
                 </div>
-                <span className="a-help">Podés elegir varias a la vez · PNG, JPG, WEBP o GIF · máx. 4 MB cada una · la primera es la que se ve en el catálogo.</span>
+                <span className="a-help">Podés elegir varias a la vez · PNG, JPG, WEBP o GIF · se optimizan solas para que pesen poco · la primera es la que se ve en el catálogo.</span>
               </div>
               <div className="a-field full"><label>Descripción</label>
                 <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />
