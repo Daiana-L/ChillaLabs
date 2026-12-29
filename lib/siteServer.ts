@@ -14,7 +14,7 @@ async function ensureBucket() {
 
 // Cada guardado crea un archivo nuevo (<carpeta>/<timestamp>.json) y se lee siempre el más reciente.
 // Así se evita que el CDN de Storage devuelva una versión vieja de un archivo sobrescrito.
-async function readJson<T>(folder: string): Promise<T | null> {
+export async function readJson<T>(folder: string): Promise<T | null> {
   try {
     await ensureBucket()
     const { data: files } = await supabaseAdmin.storage.from(BUCKET)
@@ -29,15 +29,15 @@ async function readJson<T>(folder: string): Promise<T | null> {
   }
 }
 
-async function writeJson(folder: string, value: unknown) {
+export async function writeJson(folder: string, value: unknown, keep = 5) {
   await ensureBucket()
   const bucket = supabaseAdmin.storage.from(BUCKET)
   const { error } = await bucket.upload(`${folder}/${Date.now()}.json`,
     new Blob([JSON.stringify(value)], { type: 'application/json' }), { contentType: 'application/json' })
   if (error) throw new Error(error.message)
-  // conservar solo las últimas 5 versiones
-  const { data: files } = await bucket.list(folder, { limit: 100, sortBy: { column: 'name', order: 'desc' } })
-  const old = (files ?? []).slice(5).map(f => `${folder}/${f.name}`)
+  // conservar solo las últimas `keep` versiones
+  const { data: files } = await bucket.list(folder, { limit: 200, sortBy: { column: 'name', order: 'desc' } })
+  const old = (files ?? []).slice(keep).map(f => `${folder}/${f.name}`)
   if (old.length) await bucket.remove(old)
 }
 

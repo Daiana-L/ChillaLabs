@@ -1,46 +1,71 @@
 'use client'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, Box, Globe, Percent, LogOut, ShoppingBag, Clock } from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { LayoutDashboard, Box, Ticket, LogOut, ClipboardList, PanelsTopLeft, Megaphone, ExternalLink, Menu, X } from 'lucide-react'
 
-const LINKS = [
-  { href: '/admin', label: 'Resumen', icon: LayoutDashboard },
-  { href: '/admin/products', label: 'Figuras', icon: Box },
-  { href: '/admin/web', label: 'Editar la web', icon: Globe },
-  { href: '/admin/descuentos', label: 'Descuentos', icon: Percent },
-  { href: '/admin/orders', label: 'Pedidos', icon: ShoppingBag },
-  { href: '/admin/preorders', label: 'Preventas', icon: Clock },
+type Item = { href: string; label: string; icon: typeof Box; match: (path: string, tab: string | null) => boolean }
+
+const GROUPS: { title: string; items: Item[] }[] = [
+  { title: 'Ventas', items: [
+    { href: '/admin', label: 'Resumen', icon: LayoutDashboard, match: p => p === '/admin' },
+    { href: '/admin/orders', label: 'Pedidos', icon: ClipboardList, match: p => p.startsWith('/admin/orders') },
+  ] },
+  { title: 'Catálogo', items: [
+    { href: '/admin/products', label: 'Figuras', icon: Box, match: p => p.startsWith('/admin/products') },
+    { href: '/admin/descuentos', label: 'Descuentos', icon: Ticket, match: p => p.startsWith('/admin/descuentos') },
+  ] },
+  { title: 'Sitio web', items: [
+    { href: '/admin/web', label: 'Banner y secciones', icon: PanelsTopLeft, match: (p, t) => p.startsWith('/admin/web') && t !== 'logo' },
+    { href: '/admin/web?tab=logo', label: 'Logo, anuncio y pie', icon: Megaphone, match: (p, t) => p.startsWith('/admin/web') && t === 'logo' },
+  ] },
 ]
 
-export default function AdminSidebar() {
+function SidebarInner() {
   const pathname = usePathname()
+  const tab = useSearchParams().get('tab')
   const router = useRouter()
+  const [open, setOpen] = useState(false)
+
   const handleLogout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' })
     router.push('/admin/login')
   }
 
   return (
-    <aside className="a-side">
-      <Link href="/admin" className="a-side-logo" aria-label="ChillaLabs – Resumen">
-        <img src="/brand/mascota-mark.png" alt="" />
-        <b>Chilla<span>Labs</span></b>
-      </Link>
-      <div className="a-side-gap" />
-      <nav className="a-nav">
-        {LINKS.map(({ href, label, icon: Icon }) => {
-          const active = href === '/admin' ? pathname === '/admin' : pathname.startsWith(href)
-          return (
-            <Link key={href} href={href} className={`a-nav-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
-              <Icon /> {label}
-            </Link>
-          )
-        })}
-      </nav>
-      <div className="a-nav-flex" />
-      <button type="button" className="a-nav-item a-nav-out" onClick={handleLogout}>
-        <LogOut /> Salir
-      </button>
+    <aside className={`a-side${open ? ' open' : ''}`}>
+      <div className="a-side-top">
+        <Link href="/admin" className="a-side-logo" aria-label="ChillaLabs – Resumen">
+          <span className="a-side-mark"><img src="/brand/mascota-mark.png" alt="" /></span>
+          <span><b>Chilla<i>Labs</i></b><small>Panel de administración</small></span>
+        </Link>
+        <button type="button" className="a-side-toggle" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? 'Cerrar menú' : 'Abrir menú'}>
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      <div className="a-side-body" role="navigation" aria-label="Panel">
+        {GROUPS.map(g => (
+          <div className="a-nav-group" key={g.title}>
+            <div className="a-nav-title">{g.title}</div>
+            {g.items.map(({ href, label, icon: Icon, match }) => {
+              const active = match(pathname, tab)
+              return (
+                <Link key={href} href={href} onClick={() => setOpen(false)} className={`a-nav-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+                  <Icon /> <span>{label}</span>
+                </Link>
+              )
+            })}
+          </div>
+        ))}
+        <div className="a-nav-flex" />
+        <a href="/" target="_blank" rel="noreferrer" className="a-nav-item a-nav-ext"><ExternalLink /> <span>Ver la tienda</span></a>
+        <button type="button" className="a-nav-item a-nav-out" onClick={handleLogout}><LogOut /> <span>Salir</span></button>
+      </div>
     </aside>
   )
+}
+
+export default function AdminSidebar() {
+  return <Suspense fallback={<aside className="a-side" />}><SidebarInner /></Suspense>
 }

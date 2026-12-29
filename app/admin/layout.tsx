@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import AdminSidebar from '@/components/AdminSidebar'
 import SessionExpired from '@/components/admin/SessionExpired'
@@ -35,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="a-shell">
       <AdminSidebar />
-      <main className="a-main">{children}</main>
+      <main className="a-main"><Suspense fallback={null}>{children}</Suspense></main>
     </div>
   )
 }
