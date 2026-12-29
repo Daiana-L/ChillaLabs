@@ -1,17 +1,18 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import { getAllProducts, addProduct, updateProduct, deleteProduct, setProductActive } from '@/lib/adminProducts'
 import { formatARS, formatUSD } from '@/lib/format'
+import { MAX_IMAGES } from '@/lib/productImages'
 import { Product } from '@/types'
 
 type Form = Omit<Product, 'id'>
 
 const EMPTY: Form = {
   name: '', series: '', price: 0, type: 'preventa', category: 'Anime',
-  size: '', bg: '#F0E6FF', image: '', desc: '', wait: '3 a 4 semanas', stock: 0, active: true,
+  size: '', bg: '#F0E6FF', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true,
 }
 const CATEGORIES = ['Anime', 'Videojuegos', 'Originales']
 
@@ -54,7 +55,7 @@ export default function AdminProductsPage() {
 
   const toForm = (p: Product): Form => ({
     name: p.name, series: p.series, price: p.price, originalPrice: p.originalPrice, type: p.type, category: p.category, size: p.size,
-    bg: p.bg, image: p.image || '', desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false,
+    bg: p.bg, images: p.images?.length ? p.images : p.image ? [p.image] : [], desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false,
   })
   const openNew = () => { setForm(EMPTY); setPriceText(''); setOrigText(''); setEditId(null); setFormError(''); setModal('new') }
   const openEdit = (p: Product) => { setEditId(p.id); setForm(toForm(p)); setPriceText(String(p.price)); setOrigText(p.originalPrice ? String(p.originalPrice) : ''); setFormError(''); setModal('edit') }
@@ -79,18 +80,30 @@ export default function AdminProductsPage() {
     } finally { setSaving(false) }
   }
 
-  const handleUpload = async (file: File | undefined) => {
-    if (!file) return
+  const handleUpload = async (files: FileList | null) => {
+    const list = Array.from(files ?? [])
+    if (!list.length) return
+    const room = MAX_IMAGES - (form.images?.length ?? 0)
+    if (room <= 0) return setFormError(`Podés subir hasta ${MAX_IMAGES} fotos por figura.`)
     setFormError(''); setUploading(true)
-    try {
-      const body = new FormData(); body.append('file', file)
-      const res = await fetch('/api/admin/upload', { method: 'POST', body, credentials: 'include' })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'No se pudo subir la imagen')
-      setForm(f => ({ ...f, image: data.url }))
-    } catch (e) { setFormError(e instanceof Error ? e.message : 'No se pudo subir la imagen') }
-    finally { setUploading(false) }
+    const errors: string[] = []
+    const added: string[] = []
+    for (const file of list.slice(0, room)) {
+      try {
+        const body = new FormData(); body.append('file', file)
+        const res = await fetch('/api/admin/upload', { method: 'POST', body, credentials: 'include' })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || 'No se pudo subir')
+        added.push(data.url)
+      } catch (e) { errors.push(`${file.name}: ${e instanceof Error ? e.message : 'no se pudo subir'}`) }
+    }
+    if (added.length) setForm(f => ({ ...f, images: [...(f.images ?? []), ...added] }))
+    if (list.length > room) errors.push(`Solo entran ${MAX_IMAGES} fotos: se ignoraron ${list.length - room}.`)
+    if (errors.length) setFormError(errors.join(' · '))
+    setUploading(false)
   }
+  const removeImage = (i: number) => setForm(f => ({ ...f, images: (f.images ?? []).filter((_, k) => k !== i) }))
+  const makeMain = (i: number) => setForm(f => { const l = [...(f.images ?? [])]; const [x] = l.splice(i, 1); return { ...f, images: [x, ...l] } })
 
   const toggle = async (p: Product) => {
     const next = p.active === false
@@ -246,18 +259,27 @@ export default function AdminProductsPage() {
                 ? <div className="a-field"><label>Unidades en stock</label><input className="a-input" inputMode="numeric" value={form.stock ?? 0} onChange={e => setForm(f => ({ ...f, stock: Number(e.target.value.replace(/\D/g, '')) || 0 }))} /></div>
                 : <div className="a-field"><label>Plazo estimado</label><input className="a-input" value={form.wait} onChange={e => setForm(f => ({ ...f, wait: e.target.value }))} placeholder="Ej: 3 a 4 semanas" /></div>}
               <div className="a-field full">
-                <label>Foto</label>
-                <div className="a-img-row">
-                  <div className="a-img-box" style={{ background: form.bg }}>{form.image && <img src={form.image} alt="" />}</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <label className="a-btn-outline a-btn-sm" style={{ cursor: uploading ? 'wait' : 'pointer', width: 'fit-content' }}>
-                      <Upload size={15} /> {uploading ? 'Subiendo…' : form.image ? 'Cambiar foto' : 'Elegir foto'}
-                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} style={{ display: 'none' }}
-                        onChange={e => { handleUpload(e.target.files?.[0]); e.target.value = '' }} />
+                <label>Fotos ({form.images?.length ?? 0} de {MAX_IMAGES})</label>
+                <div className="a-gallery">
+                  {(form.images ?? []).map((u, i) => (
+                    <div className={`a-gal-item${i === 0 ? ' main' : ''}`} key={u + i} style={{ background: form.bg }}>
+                      <img src={u} alt={`Foto ${i + 1}`} />
+                      {i === 0 && <span className="a-gal-tag">Principal</span>}
+                      <div className="a-gal-acts">
+                        {i !== 0 && <button type="button" onClick={() => makeMain(i)} title="Usar como foto principal" aria-label={`Usar la foto ${i + 1} como principal`}><Star size={14} /></button>}
+                        <button type="button" onClick={() => removeImage(i)} title="Quitar foto" aria-label={`Quitar la foto ${i + 1}`}><X size={14} /></button>
+                      </div>
+                    </div>
+                  ))}
+                  {(form.images?.length ?? 0) < MAX_IMAGES && (
+                    <label className={`a-gal-add${uploading ? ' busy' : ''}`}>
+                      <Upload size={20} /><span>{uploading ? 'Subiendo…' : 'Agregar fotos'}</span>
+                      <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} style={{ display: 'none' }}
+                        onChange={e => { handleUpload(e.target.files); e.target.value = '' }} />
                     </label>
-                    <span className="a-help">PNG, JPG, WEBP o GIF · máx. 4 MB</span>
-                  </div>
+                  )}
                 </div>
+                <span className="a-help">Podés elegir varias a la vez · PNG, JPG, WEBP o GIF · máx. 4 MB cada una · la primera es la que se ve en el catálogo.</span>
               </div>
               <div className="a-field full"><label>Descripción</label>
                 <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />
