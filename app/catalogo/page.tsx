@@ -1,28 +1,40 @@
 'use client'
 import { useMemo, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { Search, X, ArrowUpDown } from 'lucide-react'
+import type { Product } from '@/types'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from '@/components/ProductCard'
 import StateIllustration from '@/components/StateIllustration'
 import WhatsAppIcon from '@/components/WhatsAppIcon'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
 
+type Kind = 'all' | 'preventa' | 'stock'
+type Sort = 'new' | 'asc' | 'desc'
+const BASE_CATEGORIES = ['Anime', 'Videojuegos']
+const KINDS: { id: Kind; label: string }[] = [{ id: 'all', label: 'Todas' }, { id: 'preventa', label: 'A pedido' }, { id: 'stock', label: 'En stock' }]
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
 export default function CatalogoPage() {
   const { products, loading, error, refetch } = useStore()
   const [filter, setFilter] = useState('Todas')
+  const [kind, setKind] = useState<Kind>('all')
+  const [sort, setSort] = useState<Sort>('new')
   const [query, setQuery] = useState('')
-  const categories = ['Todas', ...Array.from(new Set(products.map(p => p.category).filter(Boolean)))]
+  // Anime y Videojuegos siempre se ofrecen (aunque todavía no haya figuras de una); se suman las otras categorías que existan.
+  const categories = ['Todas', ...Array.from(new Set([...BASE_CATEGORIES, ...products.map(p => p.category).filter(Boolean)]))]
+  const price = (p: Product) => p.priceUsd ?? p.price
 
   const list = useMemo(() => {
     const q = norm(query)
-    return products.filter(p =>
+    const l = products.filter(p =>
       (filter === 'Todas' || p.category === filter) &&
+      (kind === 'all' || (kind === 'stock' ? p.type === 'stock' : p.type !== 'stock')) &&
       (!q || norm(p.name).includes(q) || norm(p.series || '').includes(q)))
-  }, [products, filter, query])
+    return [...l].sort((a, b) => sort === 'asc' ? price(a) - price(b) : sort === 'desc' ? price(b) - price(a) : b.id - a.id)
+  }, [products, filter, kind, sort, query])
 
-  const clearAll = () => { setQuery(''); setFilter('Todas') }
+  const filtering = filter !== 'Todas' || kind !== 'all' || !!query.trim()
+  const clearAll = () => { setQuery(''); setFilter('Todas'); setKind('all') }
   const q = query.trim()
   const newFigureMsg = q ? `${WA_GENERAL_MESSAGE} ${q}` : WA_GENERAL_MESSAGE
 
@@ -46,6 +58,37 @@ export default function CatalogoPage() {
           </label>
         </div>
       </section>
+
+      {products.length > 0 && (
+        <section className="p-body p-filterbar">
+            <div className="p-filters">
+              <div className="p-chips" role="group" aria-label="Categorías">
+                {categories.map(c => (
+                  <button key={c} type="button" className={`p-chip${filter === c ? ' on' : ''}`} aria-pressed={filter === c} onClick={() => setFilter(c)}>{c}</button>
+                ))}
+              </div>
+              <div className="p-filters-row">
+                <div className="p-seg" role="group" aria-label="Tipo de figura">
+                  {KINDS.map(k => (
+                    <button key={k.id} type="button" className={kind === k.id ? 'on' : ''} aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>
+                  ))}
+                </div>
+                <label className="p-sort">
+                  <ArrowUpDown size={16} aria-hidden />
+                  <select value={sort} onChange={e => setSort(e.target.value as Sort)} aria-label="Ordenar por">
+                    <option value="new">Más nuevas</option>
+                    <option value="asc">Menor precio</option>
+                    <option value="desc">Mayor precio</option>
+                  </select>
+                </label>
+              </div>
+              <div className="p-count" aria-live="polite">
+                <span>{list.length} {list.length === 1 ? 'figura' : 'figuras'}</span>
+                {filtering && <button type="button" onClick={clearAll}>Limpiar filtros</button>}
+              </div>
+            </div>
+        </section>
+      )}
 
       {showError && (
         <section className="p-state">
@@ -73,8 +116,8 @@ export default function CatalogoPage() {
       {showNoResults && (
         <section className="p-state">
           <StateIllustration variant="search" />
-          <h2 className="p-state-title">No encontramos esa figura</h2>
-          <p className="p-state-text">Probá con otro nombre o serie. Si no está en el catálogo, la podemos hacer igual.</p>
+          <h2 className="p-state-title">{q ? 'No encontramos esa figura' : 'Todavía no hay figuras acá'}</h2>
+          <p className="p-state-text">{q ? 'Probá con otro nombre o serie. Si no está en el catálogo, la podemos hacer igual.' : 'Probá con otro filtro. Si buscás algo en especial, la hacemos a pedido.'}</p>
           <div className="p-state-actions">
             <a href={waLink(newFigureMsg)} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa"><WhatsAppIcon size={16} /> Pedir una figura nueva</a>
             <button type="button" className="s-btn s-btn-outline" onClick={clearAll}>Ver todo el catálogo</button>
@@ -82,15 +125,8 @@ export default function CatalogoPage() {
         </section>
       )}
 
-      {(loading || list.length > 0) && (
+      {(loading || products.length > 0) && (
         <section className="p-body">
-          {categories.length > 2 && (
-            <div className="p-chips" role="tablist" aria-label="Categorías">
-              {categories.map(c => (
-                <button key={c} type="button" className={`p-chip${filter === c ? ' on' : ''}`} onClick={() => setFilter(c)}>{c}</button>
-              ))}
-            </div>
-          )}
           {list.length > 0 && <div className="s-grid p-grid">{list.map(p => <ProductCard key={p.id} product={p} />)}</div>}
           {loading && list.length === 0 && <div style={{ minHeight: '40vh' }} />}
         </section>
