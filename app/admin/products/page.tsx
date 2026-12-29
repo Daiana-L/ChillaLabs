@@ -1,6 +1,6 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import { getAllProducts, addProduct, updateProduct, deleteProduct, setProductActive } from '@/lib/adminProducts'
@@ -105,6 +105,14 @@ export default function AdminProductsPage() {
     setUploading(false)
   }
   const removeImage = (i: number) => setForm(f => ({ ...f, images: (f.images ?? []).filter((_, k) => k !== i) }))
+  const moveImage = (from: number, to: number) => setForm(f => {
+    const l = [...(f.images ?? [])]
+    if (to < 0 || to >= l.length || from === to) return f
+    const [x] = l.splice(from, 1); l.splice(to, 0, x)
+    return { ...f, images: l }
+  })
+  const [dragIdx, setDragIdx] = useState<number | null>(null)
+  const dragFrom = useRef<number | null>(null)
   const makeMain = (i: number) => setForm(f => { const l = [...(f.images ?? [])]; const [x] = l.splice(i, 1); return { ...f, images: [x, ...l] } })
 
   const toggle = async (p: Product) => {
@@ -263,13 +271,19 @@ export default function AdminProductsPage() {
               <div className="a-field full">
                 <label>Fotos ({form.images?.length ?? 0} de {MAX_IMAGES})</label>
                 <div className="a-gallery">
-                  {(form.images ?? []).map((u, i) => (
-                    <div className={`a-gal-item${i === 0 ? ' main' : ''}`} key={u + i} style={{ background: form.bg }}>
-                      <img src={u} alt={`Foto ${i + 1}`} />
-                      {i === 0 && <span className="a-gal-tag">Principal</span>}
-                      <div className="a-gal-acts">
+                  {(form.images ?? []).map((u, i, all) => (
+                    <div className={`a-gal-item${i === 0 ? ' main' : ''}${dragIdx === i ? ' drag' : ''}`} key={u + i} style={{ background: form.bg }}
+                      draggable onDragStart={e => { dragFrom.current = i; setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)) }} onDragEnd={() => { dragFrom.current = null; setDragIdx(null) }}
+                      onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (dragFrom.current !== null) moveImage(dragFrom.current, i); dragFrom.current = null; setDragIdx(null) }}>
+                      <img src={u} alt={`Foto ${i + 1}`} draggable={false} />
+                      <span className="a-gal-tag">{i === 0 ? 'Principal' : i + 1}</span>
+                      <div className="a-gal-top">
                         {i !== 0 && <button type="button" onClick={() => makeMain(i)} title="Usar como foto principal" aria-label={`Usar la foto ${i + 1} como principal`}><Star size={14} /></button>}
-                        <button type="button" onClick={() => removeImage(i)} title="Quitar foto" aria-label={`Quitar la foto ${i + 1}`}><X size={14} /></button>
+                        <button type="button" className="del" onClick={() => removeImage(i)} title="Quitar foto" aria-label={`Quitar la foto ${i + 1}`}><X size={14} /></button>
+                      </div>
+                      <div className="a-gal-move">
+                        <button type="button" disabled={i === 0} onClick={() => moveImage(i, i - 1)} title="Mover antes" aria-label={`Mover la foto ${i + 1} una posición antes`}><ChevronLeft size={16} /></button>
+                        <button type="button" disabled={i === all.length - 1} onClick={() => moveImage(i, i + 1)} title="Mover después" aria-label={`Mover la foto ${i + 1} una posición después`}><ChevronRight size={16} /></button>
                       </div>
                     </div>
                   ))}
@@ -281,7 +295,7 @@ export default function AdminProductsPage() {
                     </label>
                   )}
                 </div>
-                <span className="a-help">Podés elegir varias a la vez · PNG, JPG, WEBP o GIF · se optimizan solas para que pesen poco · la primera es la que se ve en el catálogo.</span>
+                <span className="a-help">Arrastrá las fotos o usá las flechas para ordenarlas · la primera es la que se ve en el catálogo · se optimizan solas para que pesen poco.</span>
               </div>
               <div className="a-field full"><label>Descripción</label>
                 <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />

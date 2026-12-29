@@ -6,6 +6,7 @@ import WhatsAppIcon from '@/components/WhatsAppIcon'
 import { Product } from '@/types'
 import { formatARS, formatSize } from '@/lib/format'
 import { waLink } from '@/lib/whatsapp'
+import { listPriceOf, offPercent } from '@/lib/pricing'
 
 interface Props {
   product: Product
@@ -37,6 +38,7 @@ export default function OrderModal({ product, finalPrice, deposit, message, onCl
   }
 
   const img = product.images?.[0] || product.image
+  const was = finalPrice < product.price ? product.price : listPriceOf(product)
 
   return (
     <div className="p-overlay" onClick={onClose}>
@@ -58,7 +60,11 @@ export default function OrderModal({ product, finalPrice, deposit, message, onCl
         </div>
 
         <div className="p-price p-price-sm">
-          <div className="p-price-main">{formatARS(finalPrice)}</div>
+          <div className="p-price-main">
+            {was && <span className="p-price-old">{formatARS(was)}</span>}
+            {formatARS(finalPrice)}
+            {was && <span className="p-price-tag">{offPercent(was, finalPrice)}% OFF</span>}
+          </div>
           <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
           <div className="p-split">
             <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>

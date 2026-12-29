@@ -231,3 +231,8 @@
 .s-cta, .i-cta { background-image: radial-gradient(ellipse 62% 78% at 50% 50%, rgba(99, 80, 130, .97) 0%, rgba(99, 80, 130, .93) 58%, rgba(99, 80, 130, .55) 100%), url('/brand/patterns/pattern-dark.svg'); }
 .s-footer { background-image: linear-gradient(90deg, rgba(63, 49, 88, .95) 0%, rgba(63, 49, 88, .9) 70%, rgba(63, 49, 88, .75) 100%), url('/brand/patterns/pattern-dark.svg'); }
 .s-hero { background-image: linear-gradient(90deg, rgba(240, 230, 255, .96) 0%, rgba(238, 227, 255, .92) 52%, rgba(236, 224, 255, .6) 100%), url('/brand/patterns/pattern-light.svg'), linear-gradient(170deg, #F0E6FF 0%, #E8D8FF 73%); }
+
+/* Precio anterior (tachado) en las tarjetas */
+.s-card-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45rem; }
+.s-card-old { font-size: .8rem; font-weight: 700; color: var(--text-light); text-decoration: line-through; }
+.s-card-off { font-size: .68rem; font-weight: 800; letter-spacing: .04em; color: var(--success); background: var(--mint-soft); border-radius: 100px; padding: 2px 8px; align-self: center; }
