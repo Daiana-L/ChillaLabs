@@ -19,4 +19,6 @@ export const DEMO_PRODUCTS: Product[] = [
 ]
 // Dos figuras con "precio anterior" para ver el tachado en el catálogo y la ficha.
 for (const [id, was] of [[101, 260], [104, 230]] as const) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) p.originalPrice = was * RATE }
+// Una figura "en stock" para ver el filtro y la etiqueta en la vista previa local.
+for (const id of [106]) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) { p.type = 'stock'; p.stock = 2 } }
 export const DEMO_RATE = RATE
