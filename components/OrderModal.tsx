@@ -7,6 +7,7 @@ import { Product } from '@/types'
 import { formatARS, formatSize } from '@/lib/format'
 import { waLink } from '@/lib/whatsapp'
 import { listPriceOf, offPercent } from '@/lib/pricing'
+import { customBg } from '@/lib/productBg'
 
 interface Props {
   product: Product
@@ -50,7 +51,7 @@ export default function OrderModal({ product, finalPrice, deposit, message, onCl
         </div>
 
         <div className="p-sum">
-          <div className="p-sum-th" style={!img ? { background: product.bg } : undefined}>
+          <div className="p-sum-th" style={customBg(product.bg) ? { background: customBg(product.bg) } : !img && product.bg ? { background: product.bg } : undefined}>
             {img ? <img src={img} alt="" /> : <Package size={20} />}
           </div>
           <div>

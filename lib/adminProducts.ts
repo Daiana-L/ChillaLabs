@@ -11,7 +11,7 @@ function dbToProduct(row: Record<string, unknown>): Product {
     type: row.type as 'stock' | 'preventa',
     series: row.series as string,
     size: row.size as string,
-    bg: (row.bg as string) || '#F5EBFD',
+    bg: (row.bg as string) || '',
     image: decodeImages(row.image as string)[0],
     images: decodeImages(row.image as string),
     description: (row.description as string) || undefined,

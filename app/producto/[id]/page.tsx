@@ -12,6 +12,7 @@ import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
 import { listPriceOf, offPercent } from '@/lib/pricing'
+import { customBg } from '@/lib/productBg'
 import { waLink, waProductMessage } from '@/lib/whatsapp'
 
 const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nuevo.'
@@ -124,7 +125,7 @@ export default function ProductoPage() {
 
         <div className="p-detail">
           <div className="p-gallery">
-            <div className="p-photo" style={!gallery.length ? { background: product.bg } : undefined}>
+            <div className="p-photo" style={customBg(product.bg) ? { background: customBg(product.bg) } : !gallery.length && product.bg ? { background: product.bg } : undefined}>
               {gallery.length ? (
                 <button type="button" className="p-photo-open" onClick={() => setZoom(true)} aria-label="Ampliar foto">
                   <img src={gallery[idx]} alt={product.name} />

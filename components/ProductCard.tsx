@@ -4,12 +4,13 @@ import { Product } from '@/types'
 import { formatARS, formatSize } from '@/lib/format'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { frameStyle } from '@/lib/coverFrame'
+import { customBg } from '@/lib/productBg'
 
 export default function ProductCard({ product, className, ...rest }: { product: Product; className?: string; [k: string]: unknown }) {
   const was = listPriceOf(product)
   return (
     <Link href={`/producto/${product.id}`} className={`s-card${className ? ` ${className}` : ''}`} {...rest}>
-      <div className="s-card-img" style={product.bg && !product.image ? { background: product.bg } : undefined}>
+      <div className="s-card-img" style={customBg(product.bg) || (!product.image && product.bg) ? { background: customBg(product.bg) ?? product.bg } : undefined}>
         {product.image
           ? <img src={product.image} alt={product.name} loading="lazy" style={frameStyle(product.cover)} />
           : <Package size={44} strokeWidth={1.5} />}

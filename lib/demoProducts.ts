@@ -21,4 +21,6 @@ export const DEMO_PRODUCTS: Product[] = [
 for (const [id, was] of [[101, 260], [104, 230]] as const) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) p.originalPrice = was * RATE }
 // Una figura "en stock" para ver el filtro y la etiqueta en la vista previa local.
 for (const id of [106]) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) { p.type = 'stock'; p.stock = 2 } }
+// Colores de fondo de foto de ejemplo (el resto queda en "Automático").
+for (const [id, bg] of [[101, '#FDEBE1'], [104, '#2A2238']] as const) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) p.bg = bg }
 export const DEMO_RATE = RATE
