@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X, ArrowUpDown } from 'lucide-react'
 import type { Product } from '@/types'
 import { useStore } from '@/lib/StoreContext'
@@ -7,6 +7,7 @@ import ProductCard from '@/components/ProductCard'
 import StateIllustration from '@/components/StateIllustration'
 import WhatsAppIcon from '@/components/WhatsAppIcon'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
+import { track } from '@/lib/track'
 
 type Kind = 'all' | 'preventa' | 'stock'
 type Sort = 'new' | 'asc' | 'desc'
@@ -32,6 +33,19 @@ export default function CatalogoPage() {
       (!q || norm(p.name).includes(q) || norm(p.series || '').includes(q)))
     return [...l].sort((a, b) => sort === 'asc' ? price(a) - price(b) : sort === 'desc' ? price(b) - price(a) : b.id - a.id)
   }, [products, filter, kind, sort, query])
+
+  // Analítica: qué filtran / ordenan / buscan (se ignora la primera carga)
+  const firstRun = useRef(true)
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return }
+    track('catalogo_filtro', { filtro_categoria: filter, filtro_tipo: kind, filtro_orden: sort })
+  }, [filter, kind, sort])
+  useEffect(() => {
+    const t = query.trim()
+    if (t.length < 3) return
+    const id = setTimeout(() => track('catalogo_busqueda', { busqueda: t.slice(0, 40) }), 1200)
+    return () => clearTimeout(id)
+  }, [query])
 
   const filtering = filter !== 'Todas' || kind !== 'all' || !!query.trim()
   const clearAll = () => { setQuery(''); setFilter('Todas'); setKind('all') }
