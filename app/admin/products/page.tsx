@@ -8,6 +8,7 @@ import { splitFrame, withFrame, frameStyle } from '@/lib/coverFrame'
 import { getAllProducts, addProduct, updateProduct, deleteProduct, setProductActive } from '@/lib/adminProducts'
 import { formatARS, formatUSD } from '@/lib/format'
 import { MAX_IMAGES } from '@/lib/productImages'
+import { customBg, AUTO_BG_PICKER, BG_PRESETS } from '@/lib/productBg'
 import { compressImage, MAX_RAW_BYTES } from '@/lib/compressImage'
 import { Product } from '@/types'
 
@@ -15,7 +16,7 @@ type Form = Omit<Product, 'id'>
 
 const EMPTY: Form = {
   name: '', series: '', price: 0, type: 'preventa', category: 'Anime',
-  size: '', bg: '#F0E6FF', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true,
+  size: '', bg: '', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true,
 }
 const CATEGORIES = ['Anime', 'Videojuegos', 'Originales']
 
@@ -275,7 +276,7 @@ export default function AdminProductsPage() {
                 <label>Fotos ({form.images?.length ?? 0} de {MAX_IMAGES})</label>
                 <div className="a-gallery">
                   {(form.images ?? []).map((u, i, all) => (
-                    <div className={`a-gal-item${i === 0 ? ' main' : ''}${dragIdx === i ? ' drag' : ''}`} key={u + i} style={{ background: form.bg }}
+                    <div className={`a-gal-item${i === 0 ? ' main' : ''}${dragIdx === i ? ' drag' : ''}`} key={u + i} style={{ background: customBg(form.bg) ?? 'var(--pale)' }}
                       draggable onDragStart={e => { dragFrom.current = i; setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)) }} onDragEnd={() => { dragFrom.current = null; setDragIdx(null) }}
                       onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (dragFrom.current !== null) moveImage(dragFrom.current, i); dragFrom.current = null; setDragIdx(null) }}>
                       <img src={u} alt={`Foto ${i + 1}`} draggable={false} />
@@ -303,8 +304,8 @@ export default function AdminProductsPage() {
                   return (
                     <div className="a-cover-row">
                       <div className="a-cover-thumbs" aria-hidden>
-                        <div className="a-cover-thumb web" style={{ background: form.bg }}><img src={cover.src} alt="" style={frameStyle(cover.frame)} /></div>
-                        <div className="a-cover-thumb mob" style={{ background: form.bg }}><img src={cover.src} alt="" style={frameStyle(cover.frame)} /></div>
+                        <div className="a-cover-thumb web" style={{ background: customBg(form.bg) ?? 'var(--pale)' }}><img src={cover.src} alt="" style={frameStyle(cover.frame)} /></div>
+                        <div className="a-cover-thumb mob" style={{ background: customBg(form.bg) ?? 'var(--pale)' }}><img src={cover.src} alt="" style={frameStyle(cover.frame)} /></div>
                       </div>
                       <div className="a-cover-info">
                         <b>Portada del catálogo</b>
@@ -319,8 +320,16 @@ export default function AdminProductsPage() {
               <div className="a-field full"><label>Descripción</label>
                 <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />
               </div>
-              <div className="a-field"><label>Color de fondo de la tarjeta</label>
-                <input type="color" className="a-color" value={/^#[0-9a-f]{6}$/i.test(form.bg) ? form.bg : '#F0E6FF'} onChange={e => setForm(f => ({ ...f, bg: e.target.value }))} aria-label="Color de fondo" />
+              <div className="a-field full"><label>Color de fondo de la foto</label>
+                <div className="a-bg-row">
+                  <button type="button" className={`a-bg-auto${customBg(form.bg) ? '' : ' on'}`} aria-pressed={!customBg(form.bg)} onClick={() => setForm(f => ({ ...f, bg: '' }))}>Automático</button>
+                  {BG_PRESETS.map(c => (
+                    <button key={c.color} type="button" className={`a-bg-sw${customBg(form.bg)?.toLowerCase() === c.color.toLowerCase() ? ' on' : ''}`} style={{ background: c.color }}
+                      title={c.name} aria-label={`Fondo ${c.name}`} aria-pressed={customBg(form.bg)?.toLowerCase() === c.color.toLowerCase()} onClick={() => setForm(f => ({ ...f, bg: c.color }))} />
+                  ))}
+                  <input type="color" className="a-color" value={customBg(form.bg) ?? AUTO_BG_PICKER} onChange={e => setForm(f => ({ ...f, bg: e.target.value }))} aria-label="Elegir otro color de fondo" title="Otro color" />
+                </div>
+                <span className="a-help">Es el color que se ve <b>detrás de la figura</b> cuando la foto no ocupa todo el espacio (fotos verticales o con fondo transparente). En «Automático» se usa el degradado de la web.</span>
               </div>
               <label className="a-field a-switch-row"><span><b>Visible en la tienda</b><small>Si la apagás, queda guardada pero nadie la ve.</small></span>
                 <input type="checkbox" className="a-switch" checked={form.active !== false} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />
