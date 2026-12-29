@@ -84,7 +84,7 @@ export default function CatalogoPage() {
               </div>
               <div className="p-count" aria-live="polite">
                 <span>{list.length} {list.length === 1 ? 'figura' : 'figuras'}</span>
-                {filtering && <button type="button" onClick={clearAll}>Limpiar filtros</button>}
+                {filtering && <button type="button" onClick={clearAll}>Limpiar<span className="p-count-long"> filtros</span></button>}
               </div>
             </div>
         </section>
