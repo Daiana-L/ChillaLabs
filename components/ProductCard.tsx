@@ -3,6 +3,7 @@ import { Package, ArrowRight } from 'lucide-react'
 import { Product } from '@/types'
 import { formatARS, formatSize } from '@/lib/format'
 import { listPriceOf, offPercent } from '@/lib/pricing'
+import { frameStyle } from '@/lib/coverFrame'
 
 export default function ProductCard({ product }: { product: Product }) {
   const was = listPriceOf(product)
@@ -10,7 +11,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <Link href={`/producto/${product.id}`} className="s-card">
       <div className="s-card-img" style={product.bg && !product.image ? { background: product.bg } : undefined}>
         {product.image
-          ? <img src={product.image} alt={product.name} loading="lazy" />
+          ? <img src={product.image} alt={product.name} loading="lazy" style={frameStyle(product.cover)} />
           : <Package size={44} strokeWidth={1.5} />}
       </div>
       <span className="s-badge"><i />A PEDIDO</span>

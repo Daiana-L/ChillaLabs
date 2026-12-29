@@ -1,8 +1,10 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight, Crop } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
+import CoverEditor from '@/components/admin/CoverEditor'
+import { splitFrame, withFrame, frameStyle } from '@/lib/coverFrame'
 import { getAllProducts, addProduct, updateProduct, deleteProduct, setProductActive } from '@/lib/adminProducts'
 import { formatARS, formatUSD } from '@/lib/format'
 import { MAX_IMAGES } from '@/lib/productImages'
@@ -112,6 +114,7 @@ export default function AdminProductsPage() {
     return { ...f, images: l }
   })
   const [dragIdx, setDragIdx] = useState<number | null>(null)
+  const [framing, setFraming] = useState(false)
   const dragFrom = useRef<number | null>(null)
   const makeMain = (i: number) => setForm(f => { const l = [...(f.images ?? [])]; const [x] = l.splice(i, 1); return { ...f, images: [x, ...l] } })
 
@@ -295,6 +298,22 @@ export default function AdminProductsPage() {
                     </label>
                   )}
                 </div>
+                {(form.images?.length ?? 0) > 0 && (() => {
+                  const cover = splitFrame(form.images![0])
+                  return (
+                    <div className="a-cover-row">
+                      <div className="a-cover-thumbs" aria-hidden>
+                        <div className="a-cover-thumb web" style={{ background: form.bg }}><img src={cover.src} alt="" style={frameStyle(cover.frame)} /></div>
+                        <div className="a-cover-thumb mob" style={{ background: form.bg }}><img src={cover.src} alt="" style={frameStyle(cover.frame)} /></div>
+                      </div>
+                      <div className="a-cover-info">
+                        <b>Portada del catálogo</b>
+                        <span>{cover.frame ? 'Encuadre personalizado.' : 'Encuadre automático: si la foto se ve cortada o muy lejos, ajustala.'}</span>
+                        <button type="button" className="a-btn-outline" onClick={() => setFraming(true)}><Crop size={15} /> Encuadrar portada</button>
+                      </div>
+                    </div>
+                  )
+                })()}
                 <span className="a-help">Arrastrá las fotos o usá las flechas para ordenarlas · la primera es la que se ve en el catálogo · se optimizan solas para que pesen poco.</span>
               </div>
               <div className="a-field full"><label>Descripción</label>
@@ -307,6 +326,11 @@ export default function AdminProductsPage() {
                 <input type="checkbox" className="a-switch" checked={form.active !== false} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />
               </label>
             </div>
+            {framing && form.images?.[0] && (
+              <CoverEditor src={splitFrame(form.images[0]).src} frame={splitFrame(form.images[0]).frame} bg={form.bg}
+                onClose={() => setFraming(false)}
+                onApply={fr => { setForm(f => { const l = [...(f.images ?? [])]; if (l[0]) l[0] = withFrame(l[0], fr); return { ...f, images: l } }); setFraming(false) }} />
+            )}
             <div className="a-modal-actions">
               <button onClick={closeModal} className="a-btn-outline">Cancelar</button>
               <button onClick={handleSave} disabled={saving || uploading} className="a-btn"><Check size={16} /> {saving ? 'Guardando…' : 'Guardar'}</button>

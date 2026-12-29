@@ -705,3 +705,7 @@
   .i-cta { margin: 1.75rem 0 1.75rem; }
   .s-section:has(.s-cta) { padding-top: 1.75rem; padding-bottom: 2.25rem; }
 }
+
+/* Portada encuadrada desde el panel: el zoom elegido se mantiene y el hover lo agranda un poco más */
+.s-card-img img { transform: scale(var(--cz, 1)); }
+.s-card:hover .s-card-img img { transform: scale(calc(var(--cz, 1) * 1.04)); }

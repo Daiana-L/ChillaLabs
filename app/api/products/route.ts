@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { getDolarOficial } from '@/lib/dolar'
 import { decodeImages } from '@/lib/productImages'
+import { splitFrame } from '@/lib/coverFrame'
 
 // Productos públicos: se guardan en USD y se publican en ARS al dólar oficial.
 export async function GET(req: Request) {
@@ -17,7 +18,9 @@ export async function GET(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   const products = data.map(row => {
-   const imgs = decodeImages(row.image)
+   const raw = decodeImages(row.image)
+   const imgs = raw.map(u => splitFrame(u).src)
+   const cover = raw[0] ? splitFrame(raw[0]).frame : undefined
    return {
     id: row.id,
     name: row.name,
@@ -28,6 +31,7 @@ export async function GET(req: Request) {
     bg: row.bg || '#F5EBFD',
     image: imgs[0] || undefined,
     images: imgs.length > 1 ? imgs : undefined,
+    cover,
     description: row.description || undefined,
     desc: row.description || undefined,
     wait: row.wait || undefined,
