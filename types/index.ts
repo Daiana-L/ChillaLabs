@@ -19,6 +19,7 @@ export interface Product {
   desc?: string
   image?: string
   images?: string[]          // galería opcional (si falta se usa image)
+  cover?: { x: number; y: number; z: number } // encuadre de la portada en las tarjetas (ver lib/coverFrame)
   active?: boolean           // solo panel admin: false = oculta en la tienda
   createdAt?: string         // solo panel admin
   priceUnavailable?: boolean // sin cotización USD→ARS: price = 0, se muestra priceUsd
