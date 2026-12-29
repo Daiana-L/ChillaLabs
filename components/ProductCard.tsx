@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { Package, ArrowRight } from 'lucide-react'
 import { Product } from '@/types'
 import { formatARS, formatSize } from '@/lib/format'
+import { listPriceOf, offPercent } from '@/lib/pricing'
 
 export default function ProductCard({ product }: { product: Product }) {
+  const was = listPriceOf(product)
   return (
     <Link href={`/producto/${product.id}`} className="s-card">
       <div className="s-card-img" style={product.bg && !product.image ? { background: product.bg } : undefined}>
@@ -24,7 +26,10 @@ export default function ProductCard({ product }: { product: Product }) {
               </>
             ) : (
               <>
-                <div className="s-card-price">{formatARS(product.price)}</div>
+                <div className="s-card-prices">
+                  <div className="s-card-price">{formatARS(product.price)}</div>
+                  {was && <><s className="s-card-old" aria-label={`Antes ${formatARS(was)}`}>{formatARS(was)}</s><span className="s-card-off">{offPercent(was, product.price)}% OFF</span></>}
+                </div>
                 <div className="s-card-seña">Seña 50% · {formatARS(Math.round(product.price / 2))}</div>
               </>
             )}

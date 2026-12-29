@@ -412,14 +412,28 @@ textarea.a-input { min-height: 84px; resize: vertical; }
 @media (max-width: 560px) { .a-toolbar { grid-template-columns: 1fr; } }
 
 /* Galería de fotos de una figura */
-.a-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
-.a-gal-item { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 2px solid var(--light); }
+.a-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.a-gal-item { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 2px solid var(--light); cursor: grab; }
 .a-gal-item.main { border-color: var(--deep); }
+.a-gal-item.drag { opacity: .45; }
 .a-gal-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.a-gal-tag { position: absolute; left: 6px; top: 6px; padding: 3px 8px; border-radius: 100px; background: var(--deep); color: #fff; font: 800 11px/14px 'Nunito', sans-serif; }
-.a-gal-acts { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; }
-.a-gal-acts button { width: 30px; height: 30px; border-radius: 9px; border: 0; background: rgba(255,255,255,.95); color: var(--deep); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-.a-gal-acts button:last-child { color: var(--a-error); }
+.a-gal-tag { position: absolute; left: 6px; top: 6px; min-width: 24px; padding: 3px 9px; border-radius: 100px; background: rgba(61,46,90,.88); color: #fff; font: 800 11px/14px 'Nunito', sans-serif; text-align: center; }
+.a-gal-item.main .a-gal-tag { background: var(--deep); }
+.a-gal-top { position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; }
+.a-gal-move { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; }
+.a-gal-top button, .a-gal-move button { width: 30px; height: 30px; border-radius: 9px; border: 0; background: rgba(255,255,255,.95); color: var(--deep); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.a-gal-top button.del { color: var(--a-error); }
+.a-gal-move button:disabled { opacity: .35; cursor: default; }
 .a-gal-add { aspect-ratio: 1; border-radius: 14px; border: 2px dashed var(--light); background: var(--pale); color: var(--deep); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 800 13px/16px 'Nunito', sans-serif; text-align: center; cursor: pointer; padding: 8px; }
 .a-gal-add:hover { border-color: var(--mid); }
 .a-gal-add.busy { cursor: wait; opacity: .7; }
+
+/* Modales: la barra de desplazamiento no tapa las esquinas redondeadas */
+.a-modal { scrollbar-width: thin; scrollbar-color: var(--light) transparent; }
+@supports selector(::-webkit-scrollbar) {
+  .a-modal { scrollbar-width: auto; scrollbar-color: auto; }
+  .a-modal::-webkit-scrollbar { width: 14px; }
+  .a-modal::-webkit-scrollbar-track { background: transparent; margin: 24px 0; }
+  .a-modal::-webkit-scrollbar-thumb { background: var(--light); border-radius: 100px; border: 4px solid var(--a-white); }
+  .a-modal::-webkit-scrollbar-thumb:hover { background: var(--mid); }
+}

@@ -11,6 +11,7 @@ import OrderModal from '@/components/OrderModal'
 import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
+import { listPriceOf, offPercent } from '@/lib/pricing'
 import { waLink, waProductMessage } from '@/lib/whatsapp'
 
 const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nuevo.'
@@ -105,6 +106,8 @@ export default function ProductoPage() {
   const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4)
   const finalPrice = discount ? Math.round(product.price * (1 - discount.percent / 100)) : product.price
   const deposit = Math.round(finalPrice / 2)
+  // precio tachado: con código se tacha el precio de lista; si no, el "precio anterior" cargado en el panel
+  const was = discount ? product.price : listPriceOf(product)
   const message = () => waProductMessage(product, productUrl(), discount ?? undefined)
   const multi = gallery.length > 1
   const go = (d: number) => setIdx(i => (i + d + gallery.length) % gallery.length)
@@ -156,9 +159,9 @@ export default function ProductoPage() {
             </div>
             <div className="p-price">
               <div className="p-price-main">
-                {discount && <span className="p-price-old">{formatARS(product.price)}</span>}
+                {was && <span className="p-price-old">{formatARS(was)}</span>}
                 {formatARS(finalPrice)}
-                {discount && <span className="p-price-tag">{discount.percent}% OFF</span>}
+                {was && <span className="p-price-tag">{discount ? discount.percent : offPercent(was, finalPrice)}% OFF</span>}
               </div>
               <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
               <div className="p-split">

@@ -17,4 +17,6 @@ export const DEMO_PRODUCTS: Product[] = [
   mk(105, 'Hollow Knight', 'Team Cherry', 'Videojuegos', '/preventa-2.png', 210, '18', '4 a 5 semanas'),
   mk(106, 'Snorlax', 'Pokémon', 'Videojuegos', '/preventa-3.png', 135, '11', '2 a 3 semanas'),
 ]
+// Dos figuras con "precio anterior" para ver el tachado en el catálogo y la ficha.
+for (const [id, was] of [[101, 260], [104, 230]] as const) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) p.originalPrice = was * RATE }
 export const DEMO_RATE = RATE
