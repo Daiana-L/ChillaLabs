@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { getDolarOficial } from '@/lib/dolar'
+import { decodeImages } from '@/lib/productImages'
 
 // Productos públicos: se guardan en USD y se publican en ARS al dólar oficial.
 export async function GET(req: Request) {
@@ -15,7 +16,9 @@ export async function GET(req: Request) {
     .from('products').select('*').eq('active', true).order('id')
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const products = data.map(row => ({
+  const products = data.map(row => {
+   const imgs = decodeImages(row.image)
+   return {
     id: row.id,
     name: row.name,
     series: row.series,
@@ -23,7 +26,8 @@ export async function GET(req: Request) {
     type: row.type,
     size: row.size,
     bg: row.bg || '#F5EBFD',
-    image: row.image || undefined,
+    image: imgs[0] || undefined,
+    images: imgs.length > 1 ? imgs : undefined,
     description: row.description || undefined,
     desc: row.description || undefined,
     wait: row.wait || undefined,
@@ -32,7 +36,8 @@ export async function GET(req: Request) {
     price: dolar ? Math.round(Number(row.price) * dolar.rate) : 0,
     priceUnavailable: dolar ? undefined : true,
     originalPrice: row.original_price && dolar ? Math.round(Number(row.original_price) * dolar.rate) : undefined,
-  }))
+   }
+  })
 
   return NextResponse.json({ rate: dolar?.rate ?? null, updatedAt: dolar?.updatedAt ?? null, products })
 }

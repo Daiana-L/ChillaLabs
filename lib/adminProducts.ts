@@ -1,4 +1,5 @@
 import { Product } from '@/types'
+import { decodeImages } from '@/lib/productImages'
 
 function dbToProduct(row: Record<string, unknown>): Product {
   return {
@@ -11,7 +12,8 @@ function dbToProduct(row: Record<string, unknown>): Product {
     series: row.series as string,
     size: row.size as string,
     bg: (row.bg as string) || '#F5EBFD',
-    image: (row.image as string) || undefined,
+    image: decodeImages(row.image as string)[0],
+    images: decodeImages(row.image as string),
     description: (row.description as string) || undefined,
     desc: (row.description as string) || undefined,
     wait: (row.wait as string) || undefined,
