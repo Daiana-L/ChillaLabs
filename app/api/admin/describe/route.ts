@@ -6,18 +6,29 @@ import { verifyAdminCookie } from '@/lib/adminAuth'
 // Necesita la variable ANTHROPIC_API_KEY (local: .env.local · producción: Vercel).
 export const maxDuration = 60
 
+// Se puede cambiar el modelo con ANTHROPIC_MODEL (ej: claude-haiku-5-5 para gastar menos).
+const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-6'
+
 const SYSTEM = `Escribís descripciones de productos para ChillaLabs, una tienda argentina de figuras coleccionables de anime y videojuegos hechas en resina, pintadas a mano (pincel y aerógrafo) y fabricadas a pedido. Se envían a todo el país en caja protectora ChillaBox.
 
-Escribí en español rioplatense (voseo natural), cálido y claro, sin exagerar.
+Escribí en español rioplatense (voseo natural), cálido y claro, sin exagerar. Devolvé EXACTAMENTE dos párrafos separados por una línea en blanco, sin títulos, listas, emojis ni comillas:
 
-Reglas:
-- Entre 60 y 110 palabras, en un solo párrafo, sin títulos, listas, emojis ni comillas.
-- Nombrá el personaje y la serie de forma natural, una o dos veces, porque la gente los busca en Google.
-- Mencioná que es una figura en resina, pintada a mano y hecha a pedido en Argentina.
-- Cerrá con una frase breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp (por ejemplo: «¿Querés otro personaje? También hacemos figuras personalizadas.»), sin repetirla textual en todas.
-- Sobre el personaje, decí solo lo que sepas con seguridad (quién es, de qué serie, qué lo caracteriza). Si no lo reconocés o no estás seguro, no inventes: escribí una descripción más general centrada en la figura y la pose o detalles que te dieron.
+PÁRRAFO 1 — texto para Google (máximo 150 caracteres contando espacios, una o dos frases):
+- Tiene que entenderse solo, como resultado de búsqueda.
+- Incluí el nombre del personaje, la serie o juego, y "figura en resina pintada a mano" o similar.
+- Incluí "Argentina" o "a pedido".
+- No cierres con puntos suspensivos ni lo dejes cortado.
+
+PÁRRAFO 2 — sobre el personaje y la figura (60 a 100 palabras):
+- Contá quién es el personaje y qué lo hace especial (su historia, su papel en la serie o juego, qué lo caracteriza), y por qué queda bien como figura de colección.
+- Mencioná que la figura es de resina, pintada a mano y hecha a pedido en Argentina.
+- Cerrá con una frase breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp, sin repetirla textual en todas.
+
+Reglas de contenido:
+- Sobre el personaje, decí solo lo que sepas con seguridad. Si no lo reconocés o no estás seguro, no inventes: escribí algo más general centrado en la figura y en los datos que te dieron.
+- Evitá spoilers importantes de la historia.
 - Usá solo los datos que te pasan (tamaño, notas). No inventes medidas, materiales, accesorios, precios, plazos ni stock.
-- Devolvé únicamente el texto de la descripción.`
+- Devolvé únicamente los dos párrafos.`
 
 type Body = { name?: string; series?: string; category?: string; size?: string; notes?: string }
 
@@ -49,10 +60,10 @@ export async function POST(req: NextRequest) {
   try {
     const client = new Anthropic()
     const res = await client.beta.messages.create({
-      model: 'claude-opus-5-6',
+      model: MODEL,
       max_tokens: 4000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      // Los modelos Haiku no tienen respaldo del lado del servidor.
+      ...(MODEL.includes('haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
       output_config: { effort: 'low' },
       system: SYSTEM,
       messages: [{ role: 'user', content: `Escribí la descripción de esta figura:\n\n${datos}` }],
@@ -60,7 +71,7 @@ export async function POST(req: NextRequest) {
     if (res.stop_reason === 'refusal') {
       return NextResponse.json({ error: 'La IA no pudo generar este texto. Escribilo a mano o probá con otras palabras.' }, { status: 422 })
     }
-    const text = res.content.flatMap(b => (b.type === 'text' ? [b.text] : [])).join('').trim()
+    const text = res.content.flatMap(b => (b.type === 'text' ? [b.text] : [])).join('').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim()
     if (!text) return NextResponse.json({ error: 'La IA no devolvió texto. Probá de nuevo.' }, { status: 502 })
     return NextResponse.json({ description: text })
   } catch (e) {

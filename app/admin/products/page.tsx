@@ -11,6 +11,7 @@ import { MAX_IMAGES } from '@/lib/productImages'
 import { customBg, AUTO_BG_PICKER, BG_PRESETS } from '@/lib/productBg'
 import { compressImage, MAX_RAW_BYTES } from '@/lib/compressImage'
 import { cuotasOf } from '@/lib/cuotas'
+import { descParagraphs, GOOGLE_MAX } from '@/lib/productDesc'
 import { Product } from '@/types'
 
 type Form = Omit<Product, 'id'>
@@ -347,9 +348,15 @@ export default function AdminProductsPage() {
                     <Sparkles size={15} /> {describing ? 'Escribiendo…' : form.desc?.trim() ? 'Mejorar con IA' : 'Generar con IA'}
                   </button>
                 </div>
-                <textarea className="a-input" rows={5} value={form.desc} onChange={e => { setForm(f => ({ ...f, desc: e.target.value })); if (descError) setDescError('') }} placeholder="Detalles de la figura, materiales, acabado…" />
+                <textarea className="a-input" rows={8} value={form.desc} onChange={e => { setForm(f => ({ ...f, desc: e.target.value })); if (descError) setDescError('') }} placeholder="Detalles de la figura, materiales, acabado…" />
                 {descError && <span className="a-help" style={{ color: 'var(--a-error)' }} role="alert">{descError}</span>}
-                <span className="a-help">La IA usa el nombre, la serie y el tamaño. Si ya escribiste algo, lo toma como notas y lo reescribe. Revisá siempre el texto antes de guardar: puede equivocarse con personajes poco conocidos.</span>
+{(() => {
+                  const g = descParagraphs(form.desc)[0]?.length ?? 0
+                  return <span className={`a-help a-gcount${g > GOOGLE_MAX ? ' over' : ''}`}>
+                    Texto para Google (primer párrafo): <b>{g}/{GOOGLE_MAX}</b> caracteres{g > GOOGLE_MAX ? ' · se va a cortar en Google, acortalo' : ''}. El resto de los párrafos cuenta sobre el personaje y se ve en la página de la figura.
+                  </span>
+                })()}
+                <span className="a-help">La IA escribe los dos párrafos con el nombre, la serie y el tamaño. Si ya escribiste algo, lo toma como notas y lo reescribe. Revisá siempre el texto antes de guardar: puede equivocarse con personajes poco conocidos.</span>
               </div>
               <div className="a-field full"><label>Color de fondo de la foto</label>
                 <div className="a-bg-row">
