@@ -16,10 +16,8 @@
   .s-hero {
     isolation: isolate; padding: 3.5rem 0 4rem; color: var(--text);
     background-image:
-      radial-gradient(700px 500px at 76% 44%, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, 0) 64%),
-      radial-gradient(560px 420px at 102% -4%, rgba(190, 160, 245, .55) 0%, rgba(190, 160, 245, 0) 62%),
-      radial-gradient(520px 380px at 2% 108%, rgba(226, 160, 240, .34) 0%, rgba(226, 160, 240, 0) 66%),
-      linear-gradient(118deg, #F8F1FF 0%, #EDE0FF 50%, #DFCBFA 100%);
+      radial-gradient(640px 480px at 76% 46%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 66%),
+      linear-gradient(118deg, #F7F0FF 0%, #EEE2FF 55%, #E6D6FC 100%);
     background-size: auto; background-repeat: no-repeat;
   }
   .s-hero::before {
@@ -50,22 +48,23 @@
   .s-hero-visual { max-width: 430px; overflow: visible; translate: 0 calc(var(--sy, 0) * -.045px); }
   .s-hero-glow, .s-hero-seal { display: grid; }
   .s-hero-glow { display: block; position: absolute; inset: -14%; border-radius: 50%; z-index: 0; pointer-events: none;
-    background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(214, 190, 250, .55) 42%, rgba(214, 190, 250, 0) 68%); animation: fx-float 7s ease-in-out infinite; }
-  .s-hero-ring { inset: 8%; background: radial-gradient(circle at 50% 56%, #fff 0%, #FBF7FF 60%, rgba(251, 247, 255, 0) 76%); box-shadow: 0 18px 60px rgba(152, 128, 187, .38), 0 0 0 10px rgba(255, 255, 255, .45); }
+    background: none; }
+  .s-hero-ring { inset: 8%; background: radial-gradient(circle at 50% 56%, #fff 0%, #FBF7FF 60%, rgba(251, 247, 255, 0) 76%); box-shadow: none; }
   .s-hero-ring2 { border: 1.5px dashed rgba(152, 128, 187, .55); animation: fx-spin 70s linear infinite; }
-  .s-hero-visual img.logo { filter: drop-shadow(0 20px 28px rgba(99, 80, 129, .26)); }
+  .s-hero-visual img.logo { filter: none; }
   .s-hero-seal {
     place-items: center; position: absolute; z-index: 3; right: 1%; bottom: 3%; width: 118px; height: 118px; border-radius: 50%;
     background: rgba(255, 255, 255, .82); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 14px 30px rgba(99, 80, 129, .22); translate: 0 calc(var(--sy, 0) * -.1px);
+    box-shadow: none; translate: 0 calc(var(--sy, 0) * -.1px);
   }
   .s-hero-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: fx-spin 22s linear infinite; }
   .s-hero-seal text { font-size: 9.4px; font-weight: 800; letter-spacing: 1.5px; fill: var(--deep); font-family: 'Nunito', sans-serif; }
   .s-hero-seal img { width: 34px; height: 34px; filter: brightness(.66) saturate(1.5); }
+  .s-hero .s-btn, .s-hero .s-chip, .s-hero-visual .s-cube { box-shadow: none; filter: none; }
   .s-hero-chip {
     display: inline-flex; align-items: center; gap: 8px; position: absolute; z-index: 3; padding: 9px 16px 9px 11px; border-radius: 100px;
     background: rgba(255, 255, 255, .85); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    color: var(--deep); font-size: .875rem; font-weight: 800; white-space: nowrap; box-shadow: 0 12px 28px rgba(99, 80, 129, .2);
+    color: var(--deep); font-size: .875rem; font-weight: 800; white-space: nowrap; box-shadow: none;
     animation: fx-float 6s ease-in-out infinite;
   }
   .s-hero-chip img { width: 20px; height: 20px; filter: brightness(.66) saturate(1.5); }
@@ -76,12 +75,6 @@
 
   /* ── Fondos con volumen: brillos de color + el patrón de la marca solo en los bordes ── */
   .s-section { position: relative; isolation: isolate; overflow: clip; }
-  .s-section::before {
-    content: ''; position: absolute; z-index: -1; width: 640px; height: 640px; border-radius: 50%; pointer-events: none; top: -180px; right: -200px;
-    background: radial-gradient(circle, rgba(204, 182, 234, .48) 0%, rgba(204, 182, 234, 0) 68%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 62%, transparent 100%);
-  }
-  .s-section:nth-of-type(even)::before { right: auto; left: -220px; background: radial-gradient(circle, rgba(232, 168, 240, .30) 0%, rgba(232, 168, 240, 0) 68%); }
   .s-section::after {
     content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .5;
     background: url('/brand/patterns/pattern-light.svg') 0 0 / 460px 460px;
@@ -89,8 +82,7 @@
             mask-image: linear-gradient(90deg, #000 0, transparent 13%, transparent 87%, #000 100%);
   }
   .s-section.tint { border-radius: 56px 56px 0 0; margin-top: -2.5rem; padding-top: 4.5rem; background: linear-gradient(180deg, #fff 0%, #FBF8FF 100%); box-shadow: 0 -18px 40px rgba(99, 80, 129, .07); }
-  .s-section.tint::before { background: radial-gradient(circle, rgba(204, 182, 234, .35) 0%, rgba(204, 182, 234, 0) 68%); }
-  .s-section:has(.s-cta)::before, .s-section:has(.s-cta)::after { display: none; }
+  .s-section:has(.s-cta)::after { display: none; }
   .s-step::before { background: linear-gradient(90deg, #8E6BCB, #5A4584 55%, #D48AE6); }
   .s-section-head .s-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
   .s-section-head .s-eyebrow::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #9880BB, #D48AE6); }
@@ -107,7 +99,7 @@
       radial-gradient(30% 70% at 62% 0%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 70%),
       linear-gradient(135deg, #5E4890 0%, #3E2F63 100%);
     background-size: auto; background-repeat: no-repeat;
-    box-shadow: 0 22px 50px rgba(59, 45, 92, .32), inset 0 1px 0 rgba(255, 255, 255, .18);
+    box-shadow: none;
   }
   .s-shelf::before {
     content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .55;
@@ -121,7 +113,7 @@
     -webkit-mask-image: radial-gradient(circle, #000 0, transparent 70%); mask-image: radial-gradient(circle, #000 0, transparent 70%);
   }
   .s-shelf-right::after { right: auto; left: -90px; }
-  .s-shelf-row { border-radius: 22px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(4px); }
+  .s-shelf-row { border-radius: 22px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
   .s-shelf-right { grid-template-columns: minmax(0, 1fr) 280px; }
   .s-shelf-right .s-shelf-head { order: 2; }
   .s-shelf-head, .s-shelf-right .s-shelf-head {
@@ -153,17 +145,19 @@
   .s-gallery-sec .s-collage { grid-column: 2; grid-row: 1 / span 2; }
   .s-gallery-sec .s-sec-btn { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
   .s-gallery-sec .s-sec-btn > div { justify-content: flex-start !important; }
+  .s-gallery-sec { padding-bottom: 1.25rem; }
+  .s-ig-sec { padding-top: 0; padding-bottom: 3.75rem; }
 
   /* ── Bandas violetas (CTA): degradé con brillos, anillos de luz, patrón de la marca en los bordes y la mascota asomando ── */
   .s-cta, .i-cta {
     position: relative; overflow: hidden; isolation: isolate;
     background-image:
-      url('/brand/mascota-aro.png'), url('/brand/icon-gem.svg'), url('/brand/icon-sparkle.svg'),
+      url('/brand/icon-gem.svg'), url('/brand/icon-sparkle.svg'),
       radial-gradient(55% 130% at 12% 0%, rgba(176, 140, 240, .50) 0%, rgba(176, 140, 240, 0) 65%),
       radial-gradient(42% 120% at 100% 100%, rgba(226, 150, 240, .30) 0%, rgba(226, 150, 240, 0) 70%),
       linear-gradient(135deg, #6B5291 0%, #4A386B 100%);
-    background-repeat: no-repeat; background-size: 190px auto, 52px 52px, 30px 30px, auto, auto, auto;
-    background-position: right 5% bottom -22px, left 7% top 26%, left 15% top 74%, 0 0, 0 0, 0 0;
+    background-repeat: no-repeat; background-size: 52px 52px, 30px 30px, auto, auto, auto;
+    background-position: left 7% top 26%, left 15% top 74%, 0 0, 0 0, 0 0;
     box-shadow: 0 22px 50px rgba(59, 45, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .18);
   }
   .s-cta::before, .i-cta::before {
@@ -176,7 +170,7 @@
     background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .14) 0 1.5px, rgba(255, 255, 255, 0) 1.5px 30px);
     -webkit-mask-image: radial-gradient(circle, #000 0, transparent 70%); mask-image: radial-gradient(circle, #000 0, transparent 70%);
   }
-  .i-cta { background-size: 150px auto, 46px 46px, 26px 26px, auto, auto, auto; background-position: left 50% bottom -18px, left 43% top 16%, left 47% top 72%, 0 0, 0 0, 0 0; }
+  .i-cta { background-size: 46px 46px, 26px 26px, auto, auto, auto; background-position: left 47% top 22%, left 53% top 68%, 0 0, 0 0, 0 0; }
   .i-cta::before { -webkit-mask-image: linear-gradient(270deg, #000 0, transparent 18%); mask-image: linear-gradient(270deg, #000 0, transparent 18%); }
 
   /* ── Footer: degradé profundo, patrón solo en los bordes, mascota de marca y esquinas redondeadas ── */
