@@ -221,3 +221,35 @@
   .i-cta { max-width: min(1152px, calc(100% - 3rem)); margin: 2.25rem auto 2.5rem; border-radius: 28px; }
   .i-cta-in { max-width: none; padding: 2.4rem 3rem; }
 }
+
+/* ── Detalle del producto en escritorio: textos más compactos ─────────── */
+@media (min-width: 1025px) {
+  .p-detail { gap: 2.5rem; padding: .9rem 0 2.5rem; }
+  .p-info { gap: 11px; }
+  .p-series { font-size: .64rem; }
+  .p-title h1 { font-size: clamp(1.45rem, 2.1vw, 1.8rem); line-height: 1.15; }
+  .p-price { padding: 11px 12px 13px; border-radius: 16px; }
+  .p-price-main { font-size: 1.45rem; padding: 2px 4px 8px; }
+  .p-price-old { font-size: .85rem; }
+  .p-price-tag { font-size: .62rem; padding: 2px 8px; }
+  .p-price-pay { font-size: .6rem; padding: 7px 4px 7px; }
+  .p-split > div { padding: 8px 12px; border-radius: 11px; }
+  .p-split span { font-size: .66rem; }
+  .p-split strong { font-size: 1rem; }
+  .p-split em { font-size: .5rem; }
+  .p-specs > div { padding: 7px 12px; }
+  .p-specs span { font-size: .56rem; }
+  .p-specs strong { font-size: .78rem; }
+  .p-desc { font-size: .86rem; line-height: 1.5; }
+  .p-cta .s-btn { padding: .7rem 1.4rem; font-size: .92rem; }
+  .p-about { gap: 12px; margin-top: 16px; }
+  .p-about section { padding: 13px 16px; border-radius: 16px; }
+  .p-about h3 { font-size: .9rem; margin-bottom: 6px; }
+  .p-about p { font-size: .84rem; line-height: 1.5; }
+  .p-steps { gap: 8px; }
+  .p-steps li { font-size: .84rem; line-height: 1.45; gap: 9px; }
+  .p-steps b { flex: 0 0 20px; height: 20px; border-radius: 10px; font-size: .7rem; }
+  .p-note { font-size: .68rem; }
+  .p-related { padding: 1.75rem 0 2.5rem; }
+  .p-related h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+}
