@@ -22,6 +22,28 @@ export interface HeroSection extends Base {
   image?: string
   buttons: ActionButton[]
   highlights: { title: string; text: string }[]
+  /** Segundo banner: rota con la portada (si no está guardado, se usa el de por defecto). */
+  promo?: HeroPromo
+}
+export interface HeroPromo {
+  enabled: boolean
+  eyebrow: string; title: string; text: string
+  options: { title: string; text: string }[]
+  buttons: ActionButton[]
+}
+export const DEFAULT_HERO_PROMO: HeroPromo = {
+  enabled: true,
+  eyebrow: 'Pagá como te quede cómodo',
+  title: 'Pedí tu figura\nen 1 o 2 pagos',
+  text: 'Pagás todo junto, o con una **seña del 50 %** para empezar y el resto cuando tu figura está terminada.',
+  options: [
+    { title: '1 pago', text: 'Abonás el total y empezamos tu figura.' },
+    { title: '2 pagos', text: '50 % de seña para empezar y el resto al terminar.' },
+  ],
+  buttons: [
+    { label: 'Pedir por WhatsApp', kind: 'whatsapp', message: '', style: 'whatsapp' },
+    { label: 'Cómo pedir', kind: 'link', href: '/como-pedir', style: 'outline' },
+  ],
 }
 export interface BannerSection extends Base {
   type: 'banner'

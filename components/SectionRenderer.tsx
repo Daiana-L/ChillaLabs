@@ -7,7 +7,7 @@ import {
   ShieldCheck, Sparkles, Clock, CheckCircle, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Section, ActionButton as Btn, IconName } from '@/lib/site'
+import { Section, ActionButton as Btn, IconName, DEFAULT_HERO_PROMO } from '@/lib/site'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from './ProductCard'
 import { SkeletonCards } from './Skeletons'
@@ -45,6 +45,31 @@ function Head({ eyebrow, title, subtitle, center }: { eyebrow?: string; title?: 
       {eyebrow && <span className="s-eyebrow">{eyebrow}</span>}
       {title && <h2 className="s-h2">{title}</h2>}
       {subtitle && <p className="s-lead">{subtitle}</p>}
+    </div>
+  )
+}
+
+/** Portada con varios banners que rotan solos (se frena con el mouse o el dedo, y no rota si pediste menos movimiento). */
+function HeroSlides({ slides }: { slides: React.ReactNode[] }) {
+  const [idx, setIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const touch = useState<{ x: number } | null>(null)
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => { if (!document.hidden) setIdx(i => (i + 1) % slides.length) }, 7000)
+    return () => clearInterval(t)
+  }, [paused, slides.length])
+  const go = (n: number) => setIdx((n + slides.length) % slides.length)
+  return (
+    <div className="s-hs" role="region" aria-roledescription="carrusel" aria-label="Novedades"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}
+      onTouchStart={e => { touch[1]({ x: e.touches[0].clientX }); setPaused(true) }}
+      onTouchEnd={e => { const s = touch[0]; if (s) { const dx = e.changedTouches[0].clientX - s.x; if (Math.abs(dx) > 45) go(idx + (dx < 0 ? 1 : -1)) } touch[1](null); setPaused(false) }}>
+      {slides.map((s, i) => <div key={i} className="s-hs-slide" inert={i !== idx || undefined} aria-hidden={i !== idx || undefined}>{s}</div>)}
+      <div className="s-hs-dots">
+        {slides.map((_, i) => <button key={i} type="button" className={i === idx ? 'on' : ''} aria-label={`Ver banner ${i + 1}`} aria-current={i === idx || undefined} onClick={() => go(i)} />)}
+      </div>
     </div>
   )
 }
@@ -226,8 +251,9 @@ export default function SectionRenderer({ section }: { section: Section }) {
   switch (section.type) {
     case 'hero': {
       const [l1, ...rest] = section.title.split('\n')
-      return (
-        <>
+      const promo = section.promo ?? DEFAULT_HERO_PROMO
+      const [p1, ...pRest] = promo.title.split('\n')
+      const heroSlide = (
         <section className="s-hero">
           <div className="s-wrap s-hero-grid">
             <div className="s-hero-copy">
@@ -265,6 +291,30 @@ export default function SectionRenderer({ section }: { section: Section }) {
             </div>
           </div>
         </section>
+      )
+      const promoSlide = (
+        <section className="s-hero s-promo">
+          <div className="s-wrap s-hero-grid">
+            <div className="s-hero-copy">
+              {promo.eyebrow && <span className="s-chip"><i />{promo.eyebrow}</span>}
+              <h2 className="s-h1"><span>{p1}</span>{pRest.length > 0 && <span className="s-h1-2">{pRest.join(' ')}</span>}</h2>
+              {promo.text && <p className="s-lead">{rich(promo.text)}</p>}
+              <Buttons list={promo.buttons} large />
+            </div>
+            <div className="s-promo-cards">
+              {promo.options.map((o, i) => (
+                <div className="s-promo-card" key={i}>
+                  <span className={`s-promo-n n${i % 2}`} aria-hidden>{i + 1}</span>
+                  <div><h3>{o.title}</h3><p>{o.text}</p></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+      return (
+        <>
+        {promo.enabled ? <HeroSlides slides={[heroSlide, promoSlide]} /> : heroSlide}
         <div className="s-trust">
           {[0, 1].map(n => (
             <div className="s-trust-track" key={n} aria-hidden={n === 1 ? true : undefined}>

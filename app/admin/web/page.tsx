@@ -9,6 +9,7 @@ import {
 import ImageField from '@/components/admin/ImageField'
 import { cuotasOf } from '@/lib/cuotas'
 import { seriesOf, slugify } from '@/lib/series'
+import { DEFAULT_HERO_PROMO, HeroPromo } from '@/lib/site'
 import { formatARS } from '@/lib/format'
 import ButtonsEditor from '@/components/admin/ButtonsEditor'
 import AdminHeader from '@/components/admin/AdminHeader'
@@ -65,6 +66,28 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
       <Text label="Descripción" value={s.text} area onChange={v => p({ text: v })} />
       <ImageField label="Imagen (si no hay, usa la primera figura del catálogo)" value={s.image} onChange={v => p({ image: v })} />
       <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+      {(() => {
+        const pr: HeroPromo = s.promo ?? DEFAULT_HERO_PROMO
+        const setPr = (patch: Partial<HeroPromo>) => p({ promo: { ...pr, ...patch } })
+        return (
+          <div className="ed-sub">
+            <div className="ed-sub-head"><strong>Segundo banner (rota con la portada)</strong></div>
+            <Check label="Mostrar el segundo banner de pagos" value={pr.enabled} onChange={v => setPr({ enabled: v })} />
+            {pr.enabled && (<>
+              <Text label="Texto chico de arriba" value={pr.eyebrow} onChange={v => setPr({ eyebrow: v })} />
+              <Text label="Título (una línea nueva = segunda línea de color)" value={pr.title} area onChange={v => setPr({ title: v })} />
+              <Text label="Descripción (**así** se pone en negrita)" value={pr.text} area onChange={v => setPr({ text: v })} />
+              {pr.options.map((o, i) => (
+                <div className="ed-row" key={i}>
+                  <input className="form-input" value={o.title} placeholder="Título" onChange={e => setPr({ options: pr.options.map((x, k) => k === i ? { ...x, title: e.target.value } : x) })} />
+                  <input className="form-input" value={o.text} placeholder="Texto" onChange={e => setPr({ options: pr.options.map((x, k) => k === i ? { ...x, text: e.target.value } : x) })} />
+                </div>
+              ))}
+              <ButtonsEditor value={pr.buttons} onChange={v => setPr({ buttons: v })} />
+            </>)}
+          </div>
+        )
+      })()}
       <div className="ed-field"><label>Datos destacados (debajo de los botones)</label>
         {s.highlights.map((h, i) => (
           <div className="ed-row" key={i}>
