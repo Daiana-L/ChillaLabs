@@ -151,7 +151,7 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
                   </li>
                 ))}
               </ul>
-              {link && <a className="s-cc-more" href={link.href || '/catalogo'}>{link.label || 'Ver todos'} <ChevronRight size={18} /></a>}
+              {link && <a className="s-cc-more" href={!link.href || link.href === '/catalogo' ? '/catalogo?pago=cuotas' : link.href}>{link.label || 'Ver todos'} <ChevronRight size={18} /></a>}
             </div>
           </div>
         </div>

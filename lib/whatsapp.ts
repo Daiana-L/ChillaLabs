@@ -12,6 +12,6 @@ export const WA_GENERAL_MESSAGE =
 export function waProductMessage(p: { name: string; series: string; size: string }, url: string, discount?: { code: string; percent: number }, cuotas?: { count: number; each: number; total: number }): string {
   const base = `Hola ChillaLabs! Quiero encargar esta figura: ${p.name} (${p.series}), ${formatSize(p.size)}.`
   const code = discount ? `\nTengo un código de descuento: ${discount.code} (${discount.percent}% off)` : ''
-  const pago = cuotas ? `\nQuiero pagar todo en ${cuotas.count} cuotas con tarjeta de crédito Visa o Mastercard (${cuotas.count} x ${formatARS(cuotas.each)} = ${formatARS(cuotas.total)}).` : ''
+  const pago = cuotas ? `\nQuiero pagar todo en ${cuotas.count} cuotas con tarjeta de crédito Visa o Mastercard, con QR: ${cuotas.count} cuotas de ${formatARS(cuotas.each)} (total ${formatARS(cuotas.total)}).` : ''
   return `${base}${code}${pago}\n${url}`
 }

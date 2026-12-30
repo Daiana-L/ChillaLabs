@@ -839,3 +839,27 @@
   .s-cc-list li:nth-child(n+4) { display: none; }
 }
 @media (max-width: 380px) { .s-cc-info small { font-size: .875rem; } .s-cc-amt strong { font-size: 1.125rem; } }
+
+/* ═══ Cuotas: bloque de precio en la ficha / modal, chip del catálogo y tarjetas en modo cuotas ═══ */
+.p-price-cuotas { padding: 12px; }
+.p-cuotas { display: flex; flex-direction: column; gap: 8px; }
+.p-cuotas-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: #E6F6EE; color: #14452F; font-size: .9375rem; font-weight: 800; border-radius: 100px; padding: 5px 12px; }
+.p-cuotas-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--deep); color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(77, 46, 140, .22); }
+.p-cuotas-main span { font-weight: 800; font-size: 1.0625rem; }
+.p-cuotas-main strong { font-size: 1.75rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+.p-cuotas-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px; font-size: 1rem; font-weight: 700; color: var(--muted, #6E5F8A); }
+.p-cuotas-sub strong { color: var(--text); font-weight: 800; white-space: nowrap; }
+.p-cuotas-how { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0 6px; font-size: .9375rem; line-height: 1.4; color: var(--text); }
+.p-cuotas-how svg { flex: none; margin-top: 2px; color: var(--deep); }
+.p-cuotas-back { align-self: flex-start; background: none; border: 0; padding: 6px; margin: 0 0 0 -2px; font: inherit; font-size: .9375rem; font-weight: 700; color: var(--mid); text-decoration: underline; cursor: pointer; }
+.p-chip-cuotas { display: inline-flex; align-items: center; gap: 6px; }
+.p-chip-cuotas:not(.on) { color: #14452F; background: #E6F6EE; border-color: #BFE6D2; }
+.s-card-cuo-lab { font-size: .875rem; font-weight: 700; color: #1F7A55; }
+
+/* Catálogo mobile: que entren todos los chips (incluido "3 cuotas") sin cortarse */
+@media (max-width: 420px) {
+  .p-filters .p-chips { gap: 5px; }
+  .p-filters .p-chip { padding: 0 9px; font-size: .875rem; }
+  .p-filters .p-chip-cuotas svg { display: none; }
+}
+@media (max-width: 380px) { .p-filters .p-chips { flex-wrap: wrap; overflow: visible; } }

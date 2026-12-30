@@ -173,7 +173,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       eyebrow: 'Tarjeta de crédito', title: 'Llevátela en 3 cuotas',
       subtitle: 'Con Visa o Mastercard, pagando con QR. Empiezo a fabricar tu figura apenas se acredita.',
       limit: 4,
-      buttons: [{ label: 'Ver todos', kind: 'link', href: '/catalogo', style: 'outline' }],
+      buttons: [{ label: 'Ver todos', kind: 'link', href: '/catalogo?pago=cuotas', style: 'outline' }],
     },
     {
       id: 'videojuegos', type: 'products', visible: true, variant: 'shelf', category: 'Videojuegos',

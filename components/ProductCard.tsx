@@ -5,11 +5,12 @@ import { formatARS, formatSize } from '@/lib/format'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
+import type { CuotasInfo } from '@/lib/cuotas'
 
-export default function ProductCard({ product, className, ...rest }: { product: Product; className?: string; [k: string]: unknown }) {
+export default function ProductCard({ product, className, cuotas, ...rest }: { product: Product; className?: string; cuotas?: CuotasInfo | null; [k: string]: unknown }) {
   const was = listPriceOf(product)
   return (
-    <Link href={`/producto/${product.id}`} className={`s-card${className ? ` ${className}` : ''}`} {...rest}>
+    <Link href={cuotas ? `/producto/${product.id}?pago=cuotas` : `/producto/${product.id}`} className={`s-card${className ? ` ${className}` : ''}`} {...rest}>
       <div className="s-card-img" style={customBg(product.bg) || (!product.image && product.bg) ? { background: customBg(product.bg) ?? product.bg } : undefined}>
         {product.image
           ? <img src={product.image} alt={product.name} loading="lazy" style={frameStyle(product.cover)} />
@@ -21,7 +22,13 @@ export default function ProductCard({ product, className, ...rest }: { product: 
         <div className="s-card-series">{product.series}</div>
         <div className="s-card-row">
           <div>
-            {product.priceUnavailable ? (
+            {cuotas && !product.priceUnavailable ? (
+              <>
+                <div className="s-card-cuo-lab">{cuotas.count} cuotas de</div>
+                <div className="s-card-prices"><div className="s-card-price">{formatARS(cuotas.each)}</div></div>
+                <div className="s-card-seña">Total {formatARS(cuotas.total)}</div>
+              </>
+            ) : product.priceUnavailable ? (
               <>
                 <div className="s-card-price">USD {product.priceUsd}</div>
                 <div className="s-card-seña">Consultá el precio en pesos</div>

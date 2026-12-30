@@ -1,4 +1,5 @@
 'use client'
+import { CreditCard, QrCode } from 'lucide-react'
 import { formatARS } from '@/lib/format'
 import type { CuotasInfo } from '@/lib/cuotas'
 
@@ -21,6 +22,19 @@ export function PayChoice({ deposit, rest, cuotas, mode, onMode }: ChoiceProps) 
           <span><strong>En {cuotas.count} cuotas</strong><small>{cuotas.count} de {formatARS(cuotas.each)} (total {formatARS(cuotas.total)}) con tarjeta de crédito Visa o Mastercard</small></span>
         </button>
       )}
+    </div>
+  )
+}
+
+/** Precio cuando se elige pagar en cuotas: reemplaza al bloque de seña + resto (no se mezclan). */
+export function CuotasCard({ cuotas, onBack }: { cuotas: CuotasInfo; onBack?: () => void }) {
+  return (
+    <div className="p-cuotas">
+      <span className="p-cuotas-tag"><CreditCard size={16} aria-hidden /> Pagás en {cuotas.count} cuotas con tarjeta</span>
+      <div className="p-cuotas-main"><span>{cuotas.count} cuotas de</span><strong>{formatARS(cuotas.each)}</strong></div>
+      <div className="p-cuotas-sub"><span>Total en cuotas</span><strong>{formatARS(cuotas.total)}</strong></div>
+      <p className="p-cuotas-how"><QrCode size={16} aria-hidden /><span>Tarjeta de crédito <b>Visa</b> o <b>Mastercard</b>, pagando con <b>QR</b>.</span></p>
+      {onBack && <button type="button" className="p-cuotas-back" onClick={onBack}>Prefiero pagar con seña</button>}
     </div>
   )
 }

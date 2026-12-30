@@ -9,7 +9,7 @@ import { waLink } from '@/lib/whatsapp'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { customBg } from '@/lib/productBg'
 import { track } from '@/lib/track'
-import { PayChoice, PayMode } from '@/components/PayOptions'
+import { PayChoice, CuotasCard, type PayMode } from '@/components/PayOptions'
 import type { CuotasInfo } from '@/lib/cuotas'
 
 interface Props {
@@ -67,6 +67,9 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
           </div>
         </div>
 
+        {cuotas && payMode === 'cuotas' ? (
+          <div className="p-price p-price-sm p-price-cuotas"><CuotasCard cuotas={cuotas} onBack={() => onPayMode('split')} /></div>
+        ) : (
         <div className="p-price p-price-sm">
           <div className="p-price-main">
             {was && <span className="p-price-old">{formatARS(was)}</span>}
@@ -84,10 +87,12 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
           </>)}
         </div>
 
+        )}
+
         <ol className="p-explain">
           {cuotas && payMode === 'cuotas' ? (<>
             <li><b>1</b><span>Te paso por WhatsApp el <strong>QR de pago</strong> para abonar <strong>todo en {cuotas.count} cuotas</strong> con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong>.</span></li>
-            <li><b>2</b><span>Cuando se acredita, <strong>empezamos a fabricar</strong> tu figura. No hay resto que pagar.</span></li>
+            <li><b>2</b><span>Cuando se acredita, <strong>empezamos a fabricar</strong> tu figura.</span></li>
           </>) : (<>
             <li><b>1</b><span>Con la <strong>seña</strong> reservás tu lugar y <strong>empezamos a fabricar</strong>.</span></li>
             <li><b>2</b><span>El <strong>resto</strong> lo pagás <strong>cuando la figura está terminada</strong>.</span></li>
