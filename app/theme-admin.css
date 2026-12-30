@@ -477,6 +477,7 @@ textarea.a-input { min-height: 84px; resize: vertical; }
 .a-bg-row .a-color { width: 46px; height: 36px; }
 
 /* Descripción con IA */
+.a-desc-head > label { font: 800 13px/16px 'Nunito', sans-serif; letter-spacing: .1px; color: var(--text); }
 .a-desc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .a-ai-btn { padding: 6px 16px; font-size: 13px; line-height: 18px; }
 .a-ai-btn:disabled { opacity: .6; cursor: progress; }
