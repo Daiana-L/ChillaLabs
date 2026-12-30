@@ -8,6 +8,7 @@ import {
 } from '@/lib/site'
 import ImageField from '@/components/admin/ImageField'
 import { cuotasOf } from '@/lib/cuotas'
+import { seriesOf, slugify } from '@/lib/series'
 import { formatARS } from '@/lib/format'
 import ButtonsEditor from '@/components/admin/ButtonsEditor'
 import AdminHeader from '@/components/admin/AdminHeader'
@@ -50,6 +51,13 @@ function Reorder({ i, n, list, set }: { i: number; n: number; list: unknown[]; s
 
 function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) => void }) {
   const p = set as (patch: Record<string, unknown>) => void
+  // Series que ya existen en las figuras publicadas, para elegirlas de una lista.
+  const [series, setSeries] = useState<string[]>([])
+  useEffect(() => {
+    if (s.type !== 'products') return
+    fetch('/api/products?fallback=1').then(r => (r.ok ? r.json() : null))
+      .then(d => setSeries(seriesOf(d?.products ?? []).map(x => x.name))).catch(() => {})
+  }, [s.type])
   switch (s.type) {
     case 'hero': return (<>
       <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
@@ -136,8 +144,15 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
         </div>
       )}
       <Text label="Solo de la categoría (opcional)" value={s.category || ''} onChange={v => p({ category: v })} />
+      <div className="ed-field"><label>Solo de una serie o juego (opcional)</label>
+        <input className="form-input" list={`series-${s.id}`} value={s.series || ''} placeholder="Ej: Hollow Knight" onChange={e => p({ series: e.target.value })} />
+        <datalist id={`series-${s.id}`}>{series.map(n => <option key={n} value={n} />)}</datalist>
+      </div>
+      {s.series?.trim() && (series.some(n => slugify(n) === slugify(s.series as string))
+        ? <p className="ed-hint">Esta serie tiene su propia página: <b>/serie/{slugify(s.series)}</b>. Podés usarla en el botón «Ver todos» (tipo enlace).</p>
+        : <p className="ed-hint">Todavía no hay figuras publicadas de esa serie, así que la sección quedará vacía y no se va a mostrar.</p>)}
       <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
-      <p className="ed-hint">Muestra las primeras figuras que cargaste en Productos. Si completás la categoría (por ejemplo “Videojuegos”) solo muestra esas.</p>
+      <p className="ed-hint">Muestra las primeras figuras que cargaste en Productos. Podés filtrar por categoría (por ejemplo “Videojuegos”), por serie (por ejemplo “Hollow Knight”) o por las dos.</p>
     </>)
     case 'steps': return (<>
       <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />

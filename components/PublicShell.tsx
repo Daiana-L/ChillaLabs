@@ -20,6 +20,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       <Footer />
       <a className="s-fab" href={waLink(WA_GENERAL_MESSAGE)} target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp">
         <WhatsAppIcon size={28} />
+        <span className="s-fab-t">Escribinos</span>
       </a>
     </div>
   )

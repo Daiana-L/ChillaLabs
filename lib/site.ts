@@ -47,6 +47,7 @@ export interface ProductsSection extends Base {
   limit: number
   variant?: 'default' | 'shelf' | 'cuotas'   // 'shelf' = vitrina dentro de una tarjeta; 'cuotas' = tarjeta violeta con el valor de cada cuota
   category?: string               // si se completa, solo muestra figuras de esa categoría
+  series?: string                 // si se completa, solo muestra figuras de esa serie o juego
   align?: 'left' | 'right'        // en la vitrina: encabezado a la izquierda (por defecto) o a la derecha
   buttons: ActionButton[]
 }

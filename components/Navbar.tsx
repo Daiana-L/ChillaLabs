@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Home, LayoutGrid, HelpCircle, User, Mail, ChevronRight } from 'lucide-react'
+import { Menu, X, Home, LayoutGrid, HelpCircle, User, Mail, ChevronRight, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import WhatsAppIcon from './WhatsAppIcon'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
@@ -11,6 +11,7 @@ import { useSite } from '@/lib/SiteContext'
 const MENU: { href: string; label: string; sub: string; Icon: LucideIcon }[] = [
   { href: '/', label: 'Inicio', sub: 'Volver a la portada', Icon: Home },
   { href: '/catalogo', label: 'Catálogo', sub: 'Todas las figuras', Icon: LayoutGrid },
+  { href: '/personalizada', label: 'Figura personalizada', sub: 'Contanos tu idea', Icon: Sparkles },
   { href: '/como-pedir', label: 'Cómo pedir', sub: 'Pasos, seña y plazos', Icon: HelpCircle },
   { href: '/sobre-mi', label: 'Sobre mí', sub: 'Quién hace las figuras', Icon: User },
   { href: '/contacto', label: 'Contacto', sub: 'WhatsApp e Instagram', Icon: Mail },

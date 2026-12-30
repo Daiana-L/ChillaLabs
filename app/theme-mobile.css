@@ -129,8 +129,9 @@
   .s-footer-bottom { font-size: 0.875rem; }
 
   /* WhatsApp flotante más discreto */
-  .s-fab { width: 58px; height: 58px; right: 0.9rem; bottom: 0.9rem; }
-  .s-fab svg { width: 30px; height: 30px; }
+  .s-fab { width: auto; height: 54px; padding: 0 20px 0 15px; gap: 9px; border-radius: 999px; right: 0.9rem; bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
+  .s-fab svg { width: 28px; height: 28px; }
+  .s-fab-t { display: inline; font-size: .9375rem; font-weight: 800; letter-spacing: -.1px; }
 
   /* Remanentes: copy a 16px; etiquetas en mayúsculas a 14px */
   .s-section-head .s-lead, .s-hero-points div, .s-trust span, .i-alert strong, .i-alert p, .i-step h3, .i-hero-tag span, .p-sum-meta, .p-price-pay { font-size: 1rem; }
