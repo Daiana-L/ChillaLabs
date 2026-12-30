@@ -6,8 +6,9 @@ import { verifyAdminCookie } from '@/lib/adminAuth'
 // Necesita la variable ANTHROPIC_API_KEY (local: .env.local · producción: Vercel).
 export const maxDuration = 60
 
-// Se puede cambiar el modelo con ANTHROPIC_MODEL (ej: claude-haiku-5-5 para gastar menos).
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-6'
+// Sonnet: buen equilibrio entre calidad y costo (menos de 1 centavo de dólar por descripción).
+// Se puede cambiar con ANTHROPIC_MODEL (ej: claude-haiku-5-5 para gastar menos, claude-opus-5-6 para más calidad).
+const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-6'
 
 const SYSTEM = `Escribís descripciones de productos para ChillaLabs, una tienda argentina de figuras coleccionables de anime y videojuegos hechas en resina, pintadas a mano (pincel y aerógrafo) y fabricadas a pedido. Se envían a todo el país en caja protectora ChillaBox.
 
