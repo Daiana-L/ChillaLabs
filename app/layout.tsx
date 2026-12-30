@@ -27,6 +27,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: ['figuras de anime', 'figuras de videojuegos', 'figuras en resina', 'figuras personalizadas', 'figuras pintadas a mano', 'figuras de colección', 'Argentina'],
+  alternates: { canonical: '/' },   // las demás páginas definen el suyo
   openGraph: {
     type: 'website', locale: 'es_AR', siteName: SITE_NAME,
     title: 'ChillaLabs | Figuras de anime y videojuegos en resina, hechas a mano',
