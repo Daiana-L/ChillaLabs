@@ -14,7 +14,7 @@
 
   /* ── Hero: claro y de marca. Patrón de ratoncitos solo detrás del mascota, sello giratorio y etiquetas flotantes ── */
   .s-hero {
-    isolation: isolate; padding: 3.5rem 0 4rem; color: var(--text);
+    isolation: isolate; padding: 1.4rem 0 1.6rem; color: var(--text);
     background-image:
       radial-gradient(640px 480px at 76% 46%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 66%),
       linear-gradient(118deg, #F8F2FF 0%, #F3EAFF 100%);
@@ -31,21 +31,21 @@
   .s-hero-grid { position: relative; z-index: 1; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 2rem; align-items: center; }
   .s-hero .s-chip { background: rgba(255, 255, 255, .78); border: 1px solid var(--light); color: var(--deep); box-shadow: 0 6px 16px rgba(99, 80, 129, .1); }
   .s-hero .s-chip i { background: #9A6FE0; box-shadow: 0 0 0 4px rgba(154, 111, 224, .22); }
-  .s-hero .s-h1 { color: #4B3A73; font-size: clamp(2.2rem, 3.3vw, 2.85rem); line-height: 1.1; letter-spacing: -.025em; }
+  .s-hero .s-h1 { color: #4B3A73; font-size: clamp(1.6rem, 2.3vw, 2rem); line-height: 1.14; letter-spacing: -.025em; }
   .s-hero .s-h1, .s-hero .s-h1 span, .s-hero .s-h1 .s-h1-2 { text-shadow: none; }
   .s-hero .s-h1-2 {
     background: linear-gradient(95deg, #6B4BB5 0%, #9A6FE0 48%, #CC7BDA 100%) 0 50% / 200% 100%; -webkit-background-clip: text; background-clip: text;
     color: transparent; -webkit-text-fill-color: transparent; animation: fx-shine 8s linear infinite alternate;
   }
-  .s-hero .s-lead { color: #5E4E7E; font-size: 1.125rem; max-width: 500px; }
+  .s-hero .s-lead { color: #5E4E7E; font-size: .875rem; line-height: 1.5; max-width: 440px; }
   .s-hero .s-lead, .s-hero .s-lead *, .s-hero .s-chip, .s-hero-points div, .s-hero-points strong { text-shadow: none; }
   .s-hero .s-btn-primary:hover { transform: translateY(-2px); }
-  .s-hero-points { gap: 0; border-top: 0; padding-top: 0; margin-top: 1.9rem; }
-  .s-hero-points div { padding: 0 1.7rem; border-left: 2px solid rgba(99, 80, 129, .22); color: #6B5B8C; font-size: .875rem; }
+  .s-hero-points { gap: 0; border-top: 0; padding-top: 0; margin-top: 1rem; }
+  .s-hero-points div { padding: 0 1.7rem; border-left: 2px solid rgba(99, 80, 129, .22); color: #6B5B8C; font-size: .75rem; }
   .s-hero-points div:first-child { padding-left: 0; border-left: 0; }
-  .s-hero-points strong { color: var(--deep); font-size: 1.5rem; }
+  .s-hero-points strong { color: var(--deep); font-size: 1.05rem; }
 
-  .s-hero-visual { max-width: 430px; overflow: visible; translate: 0 calc(var(--sy, 0) * -.045px); }
+  .s-hero-visual { max-width: 300px; overflow: visible; translate: 0 calc(var(--sy, 0) * -.045px); }
   .s-hero-glow, .s-hero-seal { display: grid; }
   .s-hero-glow { display: block; position: absolute; inset: -14%; border-radius: 50%; z-index: 0; pointer-events: none;
     background: none; }
@@ -53,7 +53,7 @@
   .s-hero-ring2 { border: 1.5px dashed rgba(152, 128, 187, .55); animation: fx-spin 70s linear infinite; }
   .s-hero-visual img.logo { filter: none; }
   .s-hero-seal {
-    place-items: center; position: absolute; z-index: 3; right: 1%; bottom: 3%; width: 118px; height: 118px; border-radius: 50%;
+    place-items: center; position: absolute; z-index: 3; right: 1%; bottom: 3%; width: 88px; height: 88px; border-radius: 50%;
     background: rgba(255, 255, 255, .82); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     box-shadow: none; translate: 0 calc(var(--sy, 0) * -.1px);
   }
@@ -61,16 +61,19 @@
   .s-hero-seal text { font-size: 9.4px; font-weight: 800; letter-spacing: 1.5px; fill: var(--deep); font-family: 'Nunito', sans-serif; }
   .s-hero-seal img { width: 34px; height: 34px; filter: brightness(.66) saturate(1.5); }
   .s-hero .s-btn, .s-hero .s-chip, .s-hero-visual .s-cube { box-shadow: none; filter: none; }
+  .s-hero-actions .s-btn { padding: .6rem 1.2rem; font-size: .9rem; }
+  .s-hero .s-chip { font-size: .75rem; padding: 5px 12px; }
+  .s-hero-copy { gap: .85rem; }
   .s-hero-chip {
-    display: inline-flex; align-items: center; gap: 8px; position: absolute; z-index: 3; padding: 9px 16px 9px 11px; border-radius: 100px;
+    display: inline-flex; align-items: center; gap: 8px; position: absolute; z-index: 3; padding: 7px 13px 7px 9px; border-radius: 100px;
     background: rgba(255, 255, 255, .85); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    color: var(--deep); font-size: .875rem; font-weight: 800; white-space: nowrap; box-shadow: none;
+    color: var(--deep); font-size: .72rem; font-weight: 800; white-space: nowrap; box-shadow: none;
     animation: fx-float 6s ease-in-out infinite;
   }
-  .s-hero-chip img { width: 20px; height: 20px; filter: brightness(.66) saturate(1.5); }
-  .s-hero-chip.hc1 { top: 14%; left: -10%; translate: 0 calc(var(--sy, 0) * -.09px); }
-  .s-hero-chip.hc2 { top: 36%; right: -8%; animation-delay: -2s; translate: 0 calc(var(--sy, 0) * -.13px); }
-  .s-hero-chip.hc3 { bottom: 14%; left: -6%; animation-delay: -4s; translate: 0 calc(var(--sy, 0) * -.07px); }
+  .s-hero-chip img { width: 17px; height: 17px; filter: brightness(.66) saturate(1.5); }
+  .s-hero-chip.hc1 { top: 10%; left: -22%; translate: 0 calc(var(--sy, 0) * -.09px); }
+  .s-hero-chip.hc2 { top: 34%; right: -24%; animation-delay: -2s; translate: 0 calc(var(--sy, 0) * -.13px); }
+  .s-hero-chip.hc3 { bottom: 12%; left: -18%; animation-delay: -4s; translate: 0 calc(var(--sy, 0) * -.07px); }
   .s-trust { background: linear-gradient(90deg, #5B4979, #6F5A93 50%, #5B4979); box-shadow: none; }
 
   /* ── Fondos con volumen: brillos de color + el patrón de la marca solo en los bordes ── */
