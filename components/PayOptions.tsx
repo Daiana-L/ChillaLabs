@@ -13,7 +13,7 @@ export default function PayOptions({ deposit, rest, cuotas, mode, onMode }: Prop
     <div className="p-pay">
       {cuotas && (
         <div className="p-pay-tabs" role="tablist" aria-label="Forma de pago">
-          <button type="button" role="tab" aria-selected={m === 'split'} className={m === 'split' ? 'on' : ''} onClick={() => onMode('split')}>Seña + resto</button>
+          <button type="button" role="tab" aria-selected={m === 'split'} className={m === 'split' ? 'on' : ''} onClick={() => onMode('split')}>2 pagos</button>
           <button type="button" role="tab" aria-selected={m === 'cuotas'} className={m === 'cuotas' ? 'on' : ''} onClick={() => onMode('cuotas')}>{cuotas.count} cuotas</button>
         </div>
       )}
@@ -26,6 +26,7 @@ export default function PayOptions({ deposit, rest, cuotas, mode, onMode }: Prop
         <div className="p-pay-body">
           <div className="p-pay-main"><span>{cuotas.count} cuotas de</span><strong>{formatARS(cuotas.each)}</strong></div>
           <div className="p-pay-sub"><span>Total · pagás todo ahora</span><strong>{formatARS(cuotas.total)}</strong></div>
+          <p className="p-pay-note">Con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong></p>
         </div>
       )}
     </div>

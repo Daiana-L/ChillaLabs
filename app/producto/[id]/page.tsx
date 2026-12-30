@@ -225,7 +225,7 @@ export default function ProductoPage() {
               <section>
                 <h3>Cómo se paga</h3>
                 <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>
-                {cuotas && <p>Con <strong>tarjeta de crédito</strong> podés pagar <strong>todo en {cuotas.count} cuotas</strong>: se abona el total de una vez con un <strong>QR</strong>, sin seña ni resto.</p>}
+                {cuotas && <p>Con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong> podés pagar <strong>todo en {cuotas.count} cuotas</strong>: se abona el total de una vez con un <strong>QR</strong>, sin seña ni resto.</p>}
               </section>
             </div>
             <p className="p-note">

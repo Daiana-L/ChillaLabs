@@ -363,7 +363,7 @@ export default function AdminWebPage() {
                 </div>
               </div>
               <div className="ed-sub">
-                <Check label="Ofrecer pago completo en 3 cuotas con tarjeta (Nave)" value={cu.enabled} onChange={v => setSettings({ cuotas: { ...cu, enabled: v } })} />
+                <Check label="Ofrecer pago completo en 3 cuotas con tarjeta de crédito Visa / Mastercard (Nave)" value={cu.enabled} onChange={v => setSettings({ cuotas: { ...cu, enabled: v } })} />
                 <RateField value={cu.rate} onChange={n => setSettings({ cuotas: { ...cu, rate: n } })} />
                 <p className="ed-hint">Se suma al precio para que a vos te llegue completo: precio ÷ (1 − tasa). Ejemplo con esta tasa: una figura de {formatARS(225000)} se cobra {cuEj ? `${formatARS(cuEj.total)} (3 cuotas de ${formatARS(cuEj.each)})` : '—'}.</p>
               </div>

@@ -78,7 +78,7 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
 
         <ol className="p-explain">
           {cuotas && payMode === 'cuotas' ? (<>
-            <li><b>1</b><span>Te paso por WhatsApp el <strong>QR de pago</strong> para abonar <strong>todo en {cuotas.count} cuotas</strong> con tarjeta.</span></li>
+            <li><b>1</b><span>Te paso por WhatsApp el <strong>QR de pago</strong> para abonar <strong>todo en {cuotas.count} cuotas</strong> con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong>.</span></li>
             <li><b>2</b><span>Cuando se acredita, <strong>empezamos a fabricar</strong> tu figura. No hay resto que pagar.</span></li>
           </>) : (<>
             <li><b>1</b><span>Con la <strong>seña</strong> reservás tu lugar y <strong>empezamos a fabricar</strong>.</span></li>
