@@ -21,14 +21,15 @@ PÁRRAFO 1 — texto para Google (máximo 150 caracteres contando espacios, una 
 - Incluí "Argentina" o "a pedido".
 - No cierres con puntos suspensivos ni lo dejes cortado.
 
-PÁRRAFO 2 — sobre el personaje (entre 40 y 70 palabras, nunca más):
-- Contá quién es el personaje y qué lo hace especial (su papel en la serie o juego, qué lo caracteriza), en pocas frases, y por qué queda bien en una colección.
+PÁRRAFO 2 — sobre el personaje (entre 25 y 45 palabras, 2 o 3 frases cortas, nunca más):
+- Contá quién es el personaje y qué lo hace especial (su papel en la serie o juego, qué lo caracteriza). Andá directo al dato, sin adornos ni frases de relleno.
 - NO repitas que la figura es de resina, pintada a mano o hecha a pedido: eso ya está en el párrafo 1 y se ven juntos en la página.
 - Cerrá con una frase muy breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp, sin repetirla textual en todas.
 
 Reglas de contenido:
 - Sobre el personaje, decí solo lo que sepas con seguridad. Si no lo reconocés o no estás seguro, no inventes: escribí algo más general centrado en la figura y en los datos que te dieron.
 - Evitá spoilers importantes de la historia.
+- No traduzcas ni inventes nombres propios (lugares, objetos, hechizos, ataques): usá el nombre original o, si no estás seguro, no lo nombres.
 - Usá solo los datos que te pasan (tamaño, notas). No inventes medidas, materiales, accesorios, precios, plazos ni stock.
 - Devolvé únicamente los dos párrafos.`
 
