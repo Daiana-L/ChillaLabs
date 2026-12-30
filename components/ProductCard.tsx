@@ -16,7 +16,7 @@ export default function ProductCard({ product, className, cuotas, ...rest }: { p
           ? <img src={product.image} alt={product.name} loading="lazy" style={frameStyle(product.cover)} />
           : <Package size={44} strokeWidth={1.5} />}
       </div>
-      <span className="s-badge"><i />{product.type === 'stock' ? 'EN STOCK' : 'A PEDIDO'}</span>
+      {product.type === 'stock' && <span className="s-badge"><i />EN STOCK</span>}
       <div className="s-card-body">
         <div className="s-card-name">{product.name}</div>
         <div className="s-card-series">{product.series}</div>
