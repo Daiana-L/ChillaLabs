@@ -43,3 +43,40 @@ html:not(.fx) .s-section-head .s-h2::after, .s-section-head[data-in] .s-h2::afte
 
 /* Extras del hero: solo escritorio */
 @media (max-width: 1024px) { .s-hero-glow, .s-hero-seal, .s-hero-chip { display: none; } }
+
+/* ═══ Esqueletos de carga (shimmer) ═══ */
+.sk { position: relative; overflow: hidden; background: #EFE6FB; border-radius: 8px; }
+.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.7) 50%, rgba(255,255,255,0) 100%); animation: sk-shimmer 1.35s ease-in-out infinite; }
+@keyframes sk-shimmer { to { transform: translateX(100%); } }
+.sk-line { height: 12px; border-radius: 6px; }
+.sk-line.sm { height: 9px; } .sk-line.lg { height: 18px; } .sk-line.xl { height: 26px; border-radius: 8px; }
+.sk-line.w20 { width: 20%; } .sk-line.w25 { width: 25%; } .sk-line.w35 { width: 35%; } .sk-line.w40 { width: 40%; }
+.sk-line.w45 { width: 45%; } .sk-line.w60 { width: 60%; } .sk-line.w70 { width: 70%; }
+.sk-dot { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+
+.sk-card { display: flex; flex-direction: column; border-radius: 20px; background: #fff; box-shadow: var(--shadow-s); overflow: hidden; }
+.sk-card-img { aspect-ratio: 250 / 205; border-radius: 0; background: #F1E8FC; }
+.sk-card-body { padding: .85rem 1rem 1rem; display: flex; flex-direction: column; gap: 9px; }
+.sk-card-row { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
+.sk-head { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 1.75rem; }
+
+/* detalle de producto */
+.sk-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 2.75rem; padding: 1.1rem 0 3rem; align-items: start; }
+.sk-detail-photo { aspect-ratio: 54 / 43; border-radius: 24px; }
+.sk-detail-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.sk-detail-thumb { aspect-ratio: 1; border-radius: 12px; }
+.sk-detail-info { display: flex; flex-direction: column; gap: 14px; }
+.sk-detail-price { height: 150px; border-radius: 18px; }
+.sk-detail-input { height: 46px; border-radius: 14px; }
+.sk-detail-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sk-detail-spec { height: 52px; border-radius: 12px; }
+.sk-detail-btn { height: 48px; border-radius: 100px; }
+@media (max-width: 900px) { .sk-detail { grid-template-columns: 1fr; gap: 1rem; } }
+
+/* foto de tarjeta: mientras la imagen carga se ve el brillo en vez de un hueco liso */
+.s-card-img:not([style*="background"]) { background: linear-gradient(100deg, #F1E8FC 30%, #F9F4FF 50%, #F1E8FC 70%) 0 0 / 220% 100%; animation: sk-bg 1.6s linear infinite; }
+@keyframes sk-bg { to { background-position: -220% 0; } }
+.s-card-img:has(img[src]) { animation-play-state: running; }
+
+@media (prefers-reduced-motion: reduce) { .sk::after, .s-card-img { animation: none !important; } }

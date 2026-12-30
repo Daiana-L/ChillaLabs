@@ -4,6 +4,7 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import WhatsAppIcon from './WhatsAppIcon'
 import ScrollFx from './ScrollFx'
+import ScrollTop from './ScrollTop'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
   return (
     <div className="s-site">
       <ScrollFx />
+      <ScrollTop />
       <Navbar />
       <main>{children}</main>
       <Footer />
