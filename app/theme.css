@@ -267,7 +267,7 @@
 .s-promo-bar i { font-style: normal; flex: 1; padding: 0 10px; color: #fff; background: linear-gradient(90deg, #B79BDD, var(--deep)); }
 .s-promo-bar b { flex: 1; padding: 0 10px; color: var(--deep); background: #E8D8FF; }
 /* La de 3 cuotas se ve como una tarjeta de crédito */
-.k-cuotas { color: #fff; border-color: transparent; background: linear-gradient(120deg, #5C4780 0%, #8B6CB8 60%, #B79BDD 100%); }
+.k-cuotas { color: #fff; border-color: transparent; background: linear-gradient(120deg, #5C4780 0%, #8B6CB8 60%, #B79BDD 100%) border-box; }
 .k-cuotas::after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, .13); }
 .k-cuotas .s-promo-ic { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
 .k-cuotas h3 { color: #fff; }
@@ -306,6 +306,7 @@
   .s-promo-ic svg { width: 16px; height: 16px; }
   .s-promo-card h3 { font-size: .86rem; white-space: nowrap; }
   .s-promo-card p, .s-promo-bar, .s-promo-brand { display: none; }
+  .k-cuotas::after { display: none; }
   .s-promo .s-hero-points { display: none; }
 }
 @media (max-width: 760px) {
@@ -336,8 +337,8 @@
   .s-social-pts li svg { color: var(--mid); }
 }
 @media (max-width: 900px) {
-  .s-hs .s-hero-visual.s-social-visual { max-width: 176px; margin-bottom: 20px; }
-  .s-hs .s-social .s-chip { margin-top: 4px; }
+  .s-hs .s-hero-visual.s-social-visual { max-width: 176px; margin-bottom: 10px; }
+  .s-hs .s-social .s-chip { display: none; }
   .s-hs .s-social-photo { width: auto; height: 100%; aspect-ratio: 4 / 5; border-radius: 26px; border-width: 5px; rotate: 3deg; }
   .s-hs .s-social-photo img { object-position: 62% 24%; }
   .s-hs .s-social-handle { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 4; left: -22%; bottom: 6%; padding: 6px 11px 6px 8px; border-radius: 999px; background: #fff; border: 1px solid rgba(204, 182, 234, .6); color: var(--deep); font-size: .7rem; font-weight: 800; box-shadow: 0 6px 16px rgba(99, 80, 130, .18); }
@@ -345,4 +346,15 @@
 }
 @media (max-width: 760px) {
   .s-social .s-hero-actions .s-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Tercer banner: el título va en una sola línea (la segunda parte conserva el color) */
+.s-hero.s-social .s-h1 { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; gap: .25em; white-space: nowrap; }
+
+@media (max-width: 900px) { .s-hero.s-social .s-h1 { justify-content: center; } }
+@media (max-width: 380px) {
+  .s-promo-cards.on-copy { gap: 5px; }
+  .s-promo-card { gap: 5px; padding: 8px 6px; }
+  .s-promo-ic { width: 25px; height: 25px; }
+  .s-promo-card h3 { font-size: .8rem; }
 }
