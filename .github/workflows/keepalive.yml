@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Consultar el catálogo (toca la base)
-        run: curl -fsS --retry 3 --retry-delay 10 "https://chilla-labs.vercel.app/api/products?fallback=1" -o /dev/null -w "HTTP %{http_code}\n"
+        run: curl -fsS --retry 3 --retry-delay 10 "https://www.chillalabs.com.ar/api/products?fallback=1" -o /dev/null -w "HTTP %{http_code}\n"
