@@ -1,6 +1,7 @@
 'use client'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search, X, ArrowUpDown } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Search, X, ArrowUpDown, CreditCard } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
 import type { Product } from '@/types'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from '@/components/ProductCard'
@@ -8,6 +9,8 @@ import StateIllustration from '@/components/StateIllustration'
 import WhatsAppIcon from '@/components/WhatsAppIcon'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
 import { track } from '@/lib/track'
+import { useSite } from '@/lib/SiteContext'
+import { cuotasOf } from '@/lib/cuotas'
 
 type Kind = 'all' | 'preventa' | 'stock'
 type Sort = 'new' | 'asc' | 'desc'
@@ -21,6 +24,12 @@ export default function CatalogoPage() {
   const [kind, setKind] = useState<Kind>('all')
   const [sort, setSort] = useState<Sort>('new')
   const [query, setQuery] = useState('')
+  const { settings } = useSite()
+  const sp = useSearchParams()
+  const [cuotasOnly, setCuotasOnly] = useState(sp.get('pago') === 'cuotas')
+  // El filtro de cuotas existe solo si están activadas y hay figuras marcadas.
+  const cuotasOn = !!settings.cuotas?.enabled && products.some(p => p.cuotas)
+  const onlyC = cuotasOnly && cuotasOn
   // Anime y Videojuegos siempre se ofrecen (aunque todavía no haya figuras de una); se suman las otras categorías que existan.
   const categories = ['Todas', ...Array.from(new Set([...BASE_CATEGORIES, ...products.map(p => p.category).filter(Boolean)]))]
   const price = (p: Product) => p.priceUsd ?? p.price
@@ -30,16 +39,17 @@ export default function CatalogoPage() {
     const l = products.filter(p =>
       (filter === 'Todas' || p.category === filter) &&
       (kind === 'all' || (kind === 'stock' ? p.type === 'stock' : p.type !== 'stock')) &&
+      (!onlyC || p.cuotas) &&
       (!q || norm(p.name).includes(q) || norm(p.series || '').includes(q)))
     return [...l].sort((a, b) => sort === 'asc' ? price(a) - price(b) : sort === 'desc' ? price(b) - price(a) : b.id - a.id)
-  }, [products, filter, kind, sort, query])
+  }, [products, filter, kind, sort, query, onlyC])
 
   // Analítica: qué filtran / ordenan / buscan (se ignora la primera carga)
   const firstRun = useRef(true)
   useEffect(() => {
     if (firstRun.current) { firstRun.current = false; return }
-    track('catalogo_filtro', { filtro_categoria: filter, filtro_tipo: kind, filtro_orden: sort })
-  }, [filter, kind, sort])
+    track('catalogo_filtro', { filtro_categoria: filter, filtro_tipo: kind, filtro_orden: sort, filtro_cuotas: onlyC })
+  }, [filter, kind, sort, onlyC])
   useEffect(() => {
     const t = query.trim()
     if (t.length < 3) return
@@ -47,8 +57,8 @@ export default function CatalogoPage() {
     return () => clearTimeout(id)
   }, [query])
 
-  const filtering = filter !== 'Todas' || kind !== 'all' || !!query.trim()
-  const clearAll = () => { setQuery(''); setFilter('Todas'); setKind('all') }
+  const filtering = filter !== 'Todas' || kind !== 'all' || !!query.trim() || onlyC
+  const clearAll = () => { setQuery(''); setFilter('Todas'); setKind('all'); setCuotasOnly(false) }
   const q = query.trim()
   const newFigureMsg = q ? `${WA_GENERAL_MESSAGE} ${q}` : WA_GENERAL_MESSAGE
 
@@ -78,7 +88,12 @@ export default function CatalogoPage() {
             <div className="p-filters">
               <div className="p-chips" role="group" aria-label="Categorías">
                 {categories.map(c => (
-                  <button key={c} type="button" className={`p-chip${filter === c ? ' on' : ''}`} aria-pressed={filter === c} onClick={() => setFilter(c)}>{c}</button>
+                  <Fragment key={c}>
+                    <button type="button" className={`p-chip${filter === c ? ' on' : ''}`} aria-pressed={filter === c} onClick={() => setFilter(c)}>{c}</button>
+                    {c === 'Todas' && cuotasOn && (
+                      <button type="button" className={`p-chip p-chip-cuotas${onlyC ? ' on' : ''}`} aria-pressed={onlyC} onClick={() => setCuotasOnly(v => !v)}><CreditCard size={15} aria-hidden /> 3 cuotas</button>
+                    )}
+                  </Fragment>
                 ))}
               </div>
               <div className="p-filters-row">
@@ -141,7 +156,7 @@ export default function CatalogoPage() {
 
       {(loading || products.length > 0) && (
         <section className="p-body">
-          {list.length > 0 && <div className="s-grid p-grid">{list.map(p => <ProductCard key={p.id} product={p} />)}</div>}
+          {list.length > 0 && <div className="s-grid p-grid">{list.map(p => <ProductCard key={p.id} product={p} cuotas={onlyC ? cuotasOf(p.price, settings.cuotas.rate) : undefined} />)}</div>}
           {loading && list.length === 0 && <div style={{ minHeight: '40vh' }} />}
         </section>
       )}

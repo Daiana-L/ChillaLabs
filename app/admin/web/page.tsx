@@ -7,6 +7,8 @@ import {
   SiteContent, Section, SECTION_LABELS, ICON_NAMES, IconName, newSection, uid,
 } from '@/lib/site'
 import ImageField from '@/components/admin/ImageField'
+import { cuotasOf } from '@/lib/cuotas'
+import { formatARS } from '@/lib/format'
 import ButtonsEditor from '@/components/admin/ButtonsEditor'
 import AdminHeader from '@/components/admin/AdminHeader'
 import SaveError from '@/components/admin/SaveError'
@@ -22,6 +24,18 @@ const Text = ({ label, value, onChange, area = false, ph }: { label: string; val
 const Check = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
   <label className="ed-check"><input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} /> {label}</label>
 )
+
+/** Tasa de Nave: se tipea como texto (para poder escribir "12,") y se guarda como número. */
+function RateField({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const [txt, setTxt] = useState(String(value).replace('.', ','))
+  return (
+    <div className="ed-field">
+      <label>Tasa total que te descuenta Nave (%)</label>
+      <input className="form-input" inputMode="decimal" value={txt} placeholder="12,78"
+        onChange={e => { const t = e.target.value.replace(/[^0-9.,]/g, ''); setTxt(t); const n = parseFloat(t.replace(',', '.')); onChange(Number.isFinite(n) ? n : 0) }} />
+    </div>
+  )
+}
 
 function Reorder({ i, n, list, set }: { i: number; n: number; list: unknown[]; set: (a: unknown[]) => void }) {
   const swap = (d: number) => { const a = [...list]; [a[i], a[i + d]] = [a[i + d], a[i]]; set(a) }
@@ -107,9 +121,10 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
         </select>
       </div>
       <div className="ed-field"><label>Estilo</label>
-        <select className="form-input" value={s.variant || 'default'} onChange={e => p({ variant: e.target.value as 'default' | 'shelf' })}>
+        <select className="form-input" value={s.variant || 'default'} onChange={e => p({ variant: e.target.value as 'default' | 'shelf' | 'cuotas' })}>
           <option value="default">Clásico (título centrado)</option>
           <option value="shelf">Vitrina (dentro de una tarjeta, con “Ver todos”)</option>
+          <option value="cuotas">3 cuotas con tarjeta (muestra el valor de cada cuota)</option>
         </select>
       </div>
       {s.variant === 'shelf' && (
@@ -280,6 +295,8 @@ export default function AdminWebPage() {
 
   const title = (s: Section) => ('title' in s && s.title) || (s.type === 'carousel' ? `${s.slides.length} diapositivas` : '(sin título)')
   const ann = content.settings.announcement
+  const cu = content.settings.cuotas
+  const cuEj = cuotasOf(225000, cu.rate)
   const count = (t: Tab) => content.home.filter(s => tabOf(s.type) === t).length
   const withButtons = content.home.filter(s => 'buttons' in s)
 
@@ -345,6 +362,11 @@ export default function AdminWebPage() {
                   <Text label="Texto del anuncio" value={ann.text} ph="Ej: Pedidos abiertos para enero" onChange={v => setSettings({ announcement: { ...ann, text: v } })} />
                   <Text label="Enlace (opcional)" value={ann.href} ph="/catalogo" onChange={v => setSettings({ announcement: { ...ann, href: v } })} />
                 </div>
+              </div>
+              <div className="ed-sub">
+                <Check label="Ofrecer pago completo en 3 cuotas con tarjeta de crédito Visa / Mastercard (Nave)" value={cu.enabled} onChange={v => setSettings({ cuotas: { ...cu, enabled: v } })} />
+                <RateField value={cu.rate} onChange={n => setSettings({ cuotas: { ...cu, rate: n } })} />
+                <p className="ed-hint">Se suma al precio para que a vos te llegue completo: precio ÷ (1 − tasa). Ejemplo con esta tasa: una figura de {formatARS(225000)} se cobra {cuEj ? `${formatARS(cuEj.total)} (3 cuotas de ${formatARS(cuEj.each)})` : '—'}.</p>
               </div>
             </>)}
 

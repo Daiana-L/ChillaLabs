@@ -41,6 +41,20 @@ export async function writeJson(folder: string, value: unknown, keep = 5) {
   if (old.length) await bucket.remove(old)
 }
 
+/** Migración de una sola vez: un home guardado antes de existir las cuotas no tiene la sección;
+ *  se la suma tras "Figuras más populares". Cuando se guarda desde el panel queda `settings.cuotas`
+ *  y a partir de ahí se respeta lo que el panel tenga (si la borrás, no vuelve). */
+function withCuotasSection(stored: Partial<SiteContent> | null): SiteContent['home'] {
+  const home = stored?.home ?? DEFAULT_CONTENT.home
+  if (!stored?.home || stored.settings?.cuotas) return home
+  if (home.some(s => s.type === 'products' && s.variant === 'cuotas')) return home
+  const def = DEFAULT_CONTENT.home.find(s => s.id === 'cuotas')
+  if (!def) return home
+  const at = home.findIndex(s => s.id === 'productos')
+  const i = at >= 0 ? at + 1 : Math.min(1, home.length)
+  return [...home.slice(0, i), def, ...home.slice(i)]
+}
+
 let contentCache: { at: number; value: SiteContent } | null = null
 const TTL = 3_000
 
@@ -49,8 +63,9 @@ export async function getSiteContent(fresh = false): Promise<SiteContent> {
   const stored = await readJson<Partial<SiteContent>>('content')
   const value: SiteContent = {
     settings: { ...DEFAULT_CONTENT.settings, ...(stored?.settings ?? {}),
-      announcement: { ...DEFAULT_CONTENT.settings.announcement, ...(stored?.settings?.announcement ?? {}) } },
-    home: stored?.home ?? DEFAULT_CONTENT.home,
+      announcement: { ...DEFAULT_CONTENT.settings.announcement, ...(stored?.settings?.announcement ?? {}) },
+      cuotas: { ...DEFAULT_CONTENT.settings.cuotas, ...(stored?.settings?.cuotas ?? {}) } },
+    home: withCuotasSection(stored),
   }
   contentCache = { at: Date.now(), value }
   return value

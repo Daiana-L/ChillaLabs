@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
     category: body.category, type: body.type, series: body.series, size: body.size,
     bg: body.bg, image: imageField(body), description: body.desc || null,
     wait: body.wait || null, stock: body.stock || 0, active: body.active !== false,
+    tags: body.cuotas ? ['cuotas'] : null,
   }).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json(data)
@@ -35,11 +36,15 @@ export async function PUT(req: NextRequest) {
   if (!await isAdmin(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const body = await req.json()
   const { id, ...rest } = body
+  // La marca "cuotas" vive en `tags`; se conservan los demás tags que pudiera haber.
+  const { data: cur } = await supabaseAdmin.from('products').select('tags').eq('id', id).single()
+  const others = (Array.isArray(cur?.tags) ? cur.tags : []).filter((t: string) => t !== 'cuotas')
+  const tags = rest.cuotas ? [...others, 'cuotas'] : others.length ? others : null
   const { data, error } = await supabaseAdmin.from('products').update({
     name: rest.name, price: rest.price, original_price: rest.originalPrice || null,
     category: rest.category, type: rest.type, series: rest.series, size: rest.size,
     bg: rest.bg, image: imageField(rest), description: rest.desc || null,
-    wait: rest.wait || null, stock: rest.stock || 0,
+    wait: rest.wait || null, stock: rest.stock || 0, tags,
   }).eq('id', id).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json(data)

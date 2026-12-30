@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronRight, ChevronLeft, Package, AlertTriangle, AlertCircle, X } from 'lucide-react'
 import { useStore } from '@/lib/StoreContext'
@@ -9,6 +9,9 @@ import WhatsAppIcon from '@/components/WhatsAppIcon'
 import StateIllustration from '@/components/StateIllustration'
 import OrderModal from '@/components/OrderModal'
 import { track } from '@/lib/track'
+import { useSite } from '@/lib/SiteContext'
+import { cuotasOf } from '@/lib/cuotas'
+import { CuotasCard, type PayMode } from '@/components/PayOptions'
 import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
@@ -21,6 +24,9 @@ const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nue
 export default function ProductoPage() {
   const params = useParams()
   const { products, loading } = useStore()
+  const { settings } = useSite()
+  const sp = useSearchParams()
+  const [payPick, setPayPick] = useState<PayMode>(sp.get('pago') === 'cuotas' ? 'cuotas' : 'split')
   const product = products.find(p => p.id === Number(params.id))
   const [codeInput, setCodeInput] = useState('')
   const [codeError, setCodeError] = useState('')
@@ -110,9 +116,13 @@ export default function ProductoPage() {
   const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4)
   const finalPrice = discount ? Math.round(product.price * (1 - discount.percent / 100)) : product.price
   const deposit = Math.round(finalPrice / 2)
+  const cuotas = settings.cuotas?.enabled && product.cuotas ? cuotasOf(finalPrice, settings.cuotas.rate) : null
+  const pay: PayMode = cuotas ? payPick : 'split'
+  const inCuotas = !!cuotas && pay === 'cuotas'
+  const pickPay = (m: PayMode) => { setPayPick(m); track('elegir_forma_pago', { forma_pago: m }) }
   // precio tachado: con código se tacha el precio de lista; si no, el "precio anterior" cargado en el panel
   const was = discount ? product.price : listPriceOf(product)
-  const message = () => waProductMessage(product, productUrl(), discount ?? undefined)
+  const message = () => waProductMessage(product, productUrl(), discount ?? undefined, pay === 'cuotas' && cuotas ? cuotas : undefined)
   const multi = gallery.length > 1
   const go = (d: number) => setIdx(i => (i + d + gallery.length) % gallery.length)
 
@@ -161,6 +171,9 @@ export default function ProductoPage() {
               <span className="p-series">{product.series}</span>
               <h1>{product.name}</h1>
             </div>
+            {inCuotas ? (
+              <div className="p-price p-price-cuotas"><CuotasCard cuotas={cuotas!} onBack={() => pickPay('split')} /></div>
+            ) : (
             <div className="p-price">
               <div className="p-price-main">
                 {was && <span className="p-price-old">{formatARS(was)}</span>}
@@ -173,6 +186,7 @@ export default function ProductoPage() {
                 <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
               </div>
             </div>
+            )}
 
             <div>
               {discount ? (
@@ -213,14 +227,20 @@ export default function ProductoPage() {
                 <h3>Cómo es el proceso</h3>
                 <ol className="p-steps">
                   <li><b>1</b><span>Me escribís por <strong>WhatsApp</strong> y confirmamos el <strong>precio final y el plazo</strong>.</span></li>
-                  <li><b>2</b><span>Abonás la <strong>seña del 50%</strong> y reservo tu lugar.</span></li>
+                  {inCuotas
+                    ? <li><b>2</b><span>Te paso un <strong>QR</strong> y pagás <strong>todo en {cuotas!.count} cuotas</strong> con tarjeta de crédito.</span></li>
+                    : <li><b>2</b><span>Abonás la <strong>seña del 50%</strong> y reservo tu lugar.</span></li>}
                   <li><b>3</b><span>La hago a mano: <strong>resina, lijado y pintura</strong> con aerógrafo. Te mando fotos del avance.</span></li>
-                  <li><b>4</b><span>Cuando está lista, pagás el <strong>50% restante</strong> y te la envío.</span></li>
+                  {inCuotas
+                    ? <li><b>4</b><span>Cuando está lista, <strong>te la envío</strong>.</span></li>
+                    : <li><b>4</b><span>Cuando está lista, pagás el <strong>50% restante</strong> y te la envío.</span></li>}
                 </ol>
               </section>
               <section>
                 <h3>Cómo se paga</h3>
-                <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>
+                {inCuotas
+                  ? <p>Pagás el <strong>total en {cuotas!.count} cuotas</strong> con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong>, con un <strong>QR</strong> que te paso por WhatsApp. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar.</p>
+                  : <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>}
               </section>
             </div>
             <p className="p-note">
@@ -258,7 +278,7 @@ export default function ProductoPage() {
       )}
 
       {open && (
-        <OrderModal product={product} finalPrice={finalPrice} deposit={deposit} message={message()}
+        <OrderModal product={product} finalPrice={finalPrice} deposit={deposit} cuotas={cuotas} payMode={pay} onPayMode={pickPay} message={message()}
           onClose={closeModal} onFail={m => { setOpen(false); setFailedMsg(m) }} />
       )}
     </div>

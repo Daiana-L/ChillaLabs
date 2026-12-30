@@ -29,6 +29,7 @@ export async function GET(req: Request) {
     type: row.type,
     size: row.size,
     bg: row.bg || '',
+    cuotas: Array.isArray(row.tags) && row.tags.includes('cuotas') ? true : undefined,
     image: imgs[0] || undefined,
     images: imgs.length > 1 ? imgs : undefined,
     cover,

@@ -45,7 +45,7 @@ export interface ProductsSection extends Base {
   type: 'products'
   eyebrow: string; title: string; subtitle: string
   limit: number
-  variant?: 'default' | 'shelf'   // 'shelf' = vitrina dentro de una tarjeta (estilo marketplace)
+  variant?: 'default' | 'shelf' | 'cuotas'   // 'shelf' = vitrina dentro de una tarjeta; 'cuotas' = tarjeta violeta con el valor de cada cuota
   category?: string               // si se completa, solo muestra figuras de esa categoría
   align?: 'left' | 'right'        // en la vitrina: encabezado a la izquierda (por defecto) o a la derecha
   buttons: ActionButton[]
@@ -89,6 +89,8 @@ export interface SiteSettings {
   logoUrl: string
   footerText: string
   announcement: { enabled: boolean; text: string; href: string }
+  /** Pago completo en 3 cuotas con tarjeta (Nave). `rate` = tasa total que descuenta Nave, en %. */
+  cuotas: { enabled: boolean; rate: number }
 }
 export interface SiteContent { settings: SiteSettings; home: Section[] }
 
@@ -141,6 +143,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     logoUrl: '/chilla-logo.png',
     footerText: 'Figuras a pedido en resina, pintadas a mano y con aerógrafo. Hechas en Argentina, una por una, de anime y videojuegos.',
     announcement: { enabled: false, text: '', href: '' },
+    cuotas: { enabled: true, rate: 12.78 },
   },
   home: [
     {
@@ -164,6 +167,13 @@ export const DEFAULT_CONTENT: SiteContent = {
       subtitle: 'Las piezas más pedidas, hechas una por una.',
       limit: 6,
       buttons: [{ label: 'Ver todo el catálogo', kind: 'link', href: '/catalogo', style: 'outline' }],
+    },
+    {
+      id: 'cuotas', type: 'products', visible: true, variant: 'cuotas',
+      eyebrow: 'Tarjeta de crédito', title: 'Llevátela en 3 cuotas',
+      subtitle: 'Con Visa o Mastercard, pagando con QR. Empiezo a fabricar tu figura apenas se acredita.',
+      limit: 4,
+      buttons: [{ label: 'Ver todos', kind: 'link', href: '/catalogo?pago=cuotas', style: 'outline' }],
     },
     {
       id: 'videojuegos', type: 'products', visible: true, variant: 'shelf', category: 'Videojuegos',

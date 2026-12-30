@@ -1,14 +1,14 @@
 import Link from 'next/link'
-import { Check, Tag, Brush, Package } from 'lucide-react'
+import { Check, Wallet, Brush, Package } from 'lucide-react'
 import StateIllustration from '@/components/StateIllustration'
 
-export const metadata = { title: 'Cómo sigue tu pedido · ChillaLabs' }
+export const metadata = { title: 'Gracias por contactarte · ChillaLabs' }
 
 const steps = [
   { Icon: Check, title: 'Confirmamos tu pedido', text: 'Precio final y plazos.' },
-  { Icon: Tag, title: 'Seña del 50%', text: 'Reservás tu lugar en la cola.' },
+  { Icon: Wallet, title: 'Coordinamos el pago', text: 'Te paso los datos por WhatsApp.' },
   { Icon: Brush, title: 'Fabricación y pintado', text: 'Resina, pincel y aerógrafo.' },
-  { Icon: Package, title: 'Entrega y saldo', text: 'Pagás el resto y lo enviamos.' },
+  { Icon: Package, title: 'Entrega', text: 'Te la enviamos cuando está lista.' },
 ]
 
 export default function PedidoEnviadoPage() {
@@ -16,8 +16,8 @@ export default function PedidoEnviadoPage() {
     <div className="p-done">
       <section className="p-done-hero">
         <StateIllustration variant="success" />
-        <h1>¡Listo! Ya hablamos por WhatsApp</h1>
-        <p>Te respondemos para confirmar el precio y empezar. Así sigue tu pedido:</p>
+        <h1>¡Gracias por contactarte!</h1>
+        <p>Pronto te respondemos por WhatsApp para confirmar el precio y los plazos. Así sigue tu pedido:</p>
       </section>
       <section className="p-done-body">
         <ol className="p-timeline">

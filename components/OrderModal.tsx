@@ -9,18 +9,23 @@ import { waLink } from '@/lib/whatsapp'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { customBg } from '@/lib/productBg'
 import { track } from '@/lib/track'
+import { PayChoice, CuotasCard, type PayMode } from '@/components/PayOptions'
+import type { CuotasInfo } from '@/lib/cuotas'
 
 interface Props {
   product: Product
   finalPrice: number
   deposit: number
+  cuotas: CuotasInfo | null
+  payMode: PayMode
+  onPayMode: (m: PayMode) => void
   message: string
   onClose: () => void
   onFail: (message: string) => void
 }
 
 /** "Pedí tu figura": modal en desktop, bottom sheet en mobile. Resume el pedido y abre WhatsApp. */
-export default function OrderModal({ product, finalPrice, deposit, message, onClose, onFail }: Props) {
+export default function OrderModal({ product, finalPrice, deposit, cuotas, payMode, onPayMode, message, onClose, onFail }: Props) {
   const router = useRouter()
 
   useEffect(() => {
@@ -62,22 +67,36 @@ export default function OrderModal({ product, finalPrice, deposit, message, onCl
           </div>
         </div>
 
+        {cuotas && payMode === 'cuotas' ? (
+          <div className="p-price p-price-sm p-price-cuotas"><CuotasCard cuotas={cuotas} onBack={() => onPayMode('split')} /></div>
+        ) : (
         <div className="p-price p-price-sm">
           <div className="p-price-main">
             {was && <span className="p-price-old">{formatARS(was)}</span>}
             {formatARS(finalPrice)}
             {was && <span className="p-price-tag">{offPercent(was, finalPrice)}% OFF</span>}
           </div>
-          <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
-          <div className="p-split">
-            <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
-            <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
-          </div>
+          {cuotas ? (
+            <PayChoice deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={payMode} onMode={onPayMode} />
+          ) : (<>
+            <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
+            <div className="p-split">
+              <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
+              <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
+            </div>
+          </>)}
         </div>
 
+        )}
+
         <ol className="p-explain">
-          <li><b>1</b><span>Con la <strong>seña</strong> reservás tu lugar y <strong>empezamos a fabricar</strong>.</span></li>
-          <li><b>2</b><span>El <strong>resto</strong> lo pagás <strong>cuando la figura está terminada</strong>.</span></li>
+          {cuotas && payMode === 'cuotas' ? (<>
+            <li><b>1</b><span>Te paso por WhatsApp el <strong>QR de pago</strong> para abonar <strong>todo en {cuotas.count} cuotas</strong> con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong>.</span></li>
+            <li><b>2</b><span>Cuando se acredita, <strong>empezamos a fabricar</strong> tu figura.</span></li>
+          </>) : (<>
+            <li><b>1</b><span>Con la <strong>seña</strong> reservás tu lugar y <strong>empezamos a fabricar</strong>.</span></li>
+            <li><b>2</b><span>El <strong>resto</strong> lo pagás <strong>cuando la figura está terminada</strong>.</span></li>
+          </>)}
         </ol>
 
         <button type="button" className="s-btn s-btn-wa s-btn-lg s-btn-block" onClick={send}>
