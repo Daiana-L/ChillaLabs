@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Escritorio (≥ 1025 px) — la versión celular no se toca.
+   Objetivos: menos aire muerto, nada de decoración encima del texto,
+   bloques con más jerarquía y anchos consistentes.
+   ========================================================================== */
+@media (min-width: 1025px) {
+
+  /* ── Ritmo general: secciones menos altas ───────────────────────────── */
+  .s-section { padding: 2.5rem 0 2.75rem; }
+  .s-section-head { margin-bottom: 1.5rem; }
+
+  /* ── Hero: sin ratoncitos detrás del texto, con un fondo de luz suave ─ */
+  .s-hero {
+    background-image:
+      radial-gradient(48% 82% at 79% 46%, rgba(255, 255, 255, .72) 0%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(40% 60% at 0% 100%, rgba(190, 160, 240, .30) 0%, rgba(190, 160, 240, 0) 70%),
+      linear-gradient(115deg, #F4ECFF 0%, #EADDFF 55%, #DECBFB 100%);
+    background-size: auto;
+    background-repeat: no-repeat;
+  }
+  .s-hero-points { gap: 0; border-top: 0; padding-top: 0; margin-top: 1.6rem; }
+  .s-hero-points div {
+    padding: 0 1.6rem; border-left: 2px solid rgba(122, 88, 189, .22);
+  }
+  .s-hero-points div:first-child { padding-left: 0; border-left: 0; }
+
+  /* ── Vitrinas (videojuegos / anime): título al costado y 3 tarjetas ── */
+  .s-shelf {
+    display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 2.25rem; align-items: center;
+    padding: 2rem 2.25rem; border-radius: 28px;
+    background-image:
+      radial-gradient(60% 110% at 0% 0%, rgba(160, 130, 230, .34) 0%, rgba(160, 130, 230, 0) 62%),
+      linear-gradient(135deg, #5A4584 0%, #3B2D5C 100%);
+    background-size: auto; background-repeat: no-repeat;
+  }
+  .s-shelf-right { grid-template-columns: minmax(0, 1fr) 280px; }
+  .s-shelf-right .s-shelf-head { order: 2; }
+  .s-shelf-head, .s-shelf-right .s-shelf-head {
+    flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 1.25rem; margin: 0;
+  }
+  .s-shelf-right .s-shelf-head > div { text-align: left; }
+  .s-shelf-eyebrow { font-size: .8125rem; margin-bottom: 8px; }
+  .s-shelf-head h2 { font-size: 2rem; line-height: 1.12; }
+  .s-shelf-head p { font-size: 1.0625rem; margin-top: 10px; max-width: 26ch; }
+  .s-shelf-link {
+    background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 100px; padding: 10px 14px 10px 18px !important; gap: 10px;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .s-shelf-link:hover { background: rgba(255, 255, 255, .24) !important; transform: translateY(-1px); }
+  .s-shelf-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; }
+  .s-shelf-row > .s-card:nth-child(n+4) { display: none; }
+  .s-shelf .s-card-img { aspect-ratio: 1 / 1.02; }
+  .s-shelf .s-card-body { padding: .85rem 1rem 1rem; }
+
+  /* ── Galería: título + botón a la izquierda, collage a la derecha ───── */
+  .s-gallery-sec .s-wrap {
+    display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); column-gap: 3rem; align-items: center;
+  }
+  .s-gallery-sec .s-section-head, .s-gallery-sec .s-section-head.s-head-center {
+    grid-column: 1; grid-row: 1; align-self: end; margin: 0 0 1.25rem; text-align: left; align-items: flex-start;
+  }
+  .s-gallery-sec .s-section-head .s-h2 { font-size: 2.1rem; line-height: 1.12; }
+  .s-gallery-sec .s-collage { grid-column: 2; grid-row: 1 / span 2; }
+  .s-gallery-sec .s-sec-btn { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
+  .s-gallery-sec .s-sec-btn > div { justify-content: flex-start !important; }
+
+  /* ── Bandas violetas (CTA): fondo liso con brillo, sin ratones encima del texto ── */
+  .s-cta, .i-cta {
+    background-image:
+      radial-gradient(55% 130% at 12% 0%, rgba(170, 140, 235, .38) 0%, rgba(170, 140, 235, 0) 65%),
+      radial-gradient(40% 110% at 100% 100%, rgba(120, 214, 176, .16) 0%, rgba(120, 214, 176, 0) 70%),
+      linear-gradient(135deg, #6B5291 0%, #4F3C70 100%);
+    background-size: auto; background-repeat: no-repeat;
+  }
+
+  /* ── Footer: oscuro y liso, tres columnas con aire ─────────────────── */
+  .s-footer {
+    background-image: radial-gradient(50% 120% at 0% 0%, rgba(120, 92, 180, .22) 0%, rgba(120, 92, 180, 0) 65%), linear-gradient(180deg, #41335B 0%, #33284A 100%);
+    background-size: auto; background-repeat: no-repeat; padding: 3rem 0 1.4rem;
+  }
+  .s-footer-grid { grid-template-columns: 1.6fr 1fr 1fr; gap: 3rem; align-items: start; }
+  .s-footer-bottom { margin-top: 2rem; }
+
+  /* ── Catálogo: la barra de filtros en una sola fila ────────────────── */
+  .p-filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 1rem; }
+  .p-filters-row { display: contents; }
+  .p-filters .p-chips { order: 1; margin: 0; }
+  .p-seg { order: 2; }
+  .p-count { order: 3; margin-left: auto; }
+  .p-sort { order: 4; height: 40px; }
+
+  /* ── Cómo pedir: el aviso se leía en tres líneas sueltas ───────────── */
+  .i-alert p strong { display: inline; font-size: inherit; line-height: inherit; }
+
+  /* ── Sobre mí: las tres tarjetas ocupan el mismo ancho que "Lo que me mueve" ── */
+  .i-about-wrap { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+  .i-about { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+
+  /* ── Páginas de info: la banda violeta pasa a ser una tarjeta redondeada, como en el inicio ── */
+  .i-cta { max-width: min(1152px, calc(100% - 3rem)); margin: 2.25rem auto 2.5rem; border-radius: 28px; }
+  .i-cta-in { max-width: none; padding: 2.4rem 3rem; }
+}
