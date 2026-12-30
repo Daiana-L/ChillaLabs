@@ -83,6 +83,15 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
                   <input className="form-input" value={o.text} placeholder="Texto" onChange={e => setPr({ options: pr.options.map((x, k) => k === i ? { ...x, text: e.target.value } : x) })} />
                 </div>
               ))}
+              <div className="ed-field"><label>Datos destacados (debajo de los botones, solo en escritorio)</label>
+                {(pr.points ?? []).map((h, i) => (
+                  <div className="ed-row" key={i}>
+                    <input className="form-input" value={h.title} placeholder="Título" onChange={e => setPr({ points: (pr.points ?? []).map((x, k) => k === i ? { ...x, title: e.target.value } : x) })} />
+                    <input className="form-input" value={h.text} placeholder="Texto" onChange={e => setPr({ points: (pr.points ?? []).map((x, k) => k === i ? { ...x, text: e.target.value } : x) })} />
+                  </div>
+                ))}
+              </div>
+              <p className="ed-hint">La tarjeta de «3 cuotas» solo aparece si el pago en 3 cuotas está activado (pestaña «Logo y textos»).</p>
               <ButtonsEditor value={pr.buttons} onChange={v => setPr({ buttons: v })} />
             </>)}
           </div>

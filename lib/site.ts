@@ -28,21 +28,28 @@ export interface HeroSection extends Base {
 export interface HeroPromo {
   enabled: boolean
   eyebrow: string; title: string; text: string
-  options: { title: string; text: string }[]
+  points?: { title: string; text: string }[]
+  options: { title: string; text: string; kind?: 'single' | 'split' | 'cuotas' }[]   // 'cuotas' solo se muestra si las 3 cuotas están activadas
   buttons: ActionButton[]
 }
 export const DEFAULT_HERO_PROMO: HeroPromo = {
   enabled: true,
-  eyebrow: 'Pagá como te quede cómodo',
-  title: 'Pedí tu figura\nen 1 o 2 pagos',
-  text: 'Pagás todo junto, o con una **seña del 50 %** para empezar y el resto cuando tu figura está terminada.',
+  eyebrow: 'Elegí cómo pagar',
+  title: 'Pedí tu figura\ncomo más te convenga',
+  text: 'Pagás **todo junto**, en **2 pagos** con una seña del 50 % o en **3 cuotas** con tarjeta de crédito.',
   options: [
-    { title: '1 pago', text: 'Abonás el total y empezamos tu figura.' },
-    { title: '2 pagos', text: '50 % de seña para empezar y el resto al terminar.' },
+    { kind: 'single', title: '1 pago', text: 'Abonás el total y empezamos tu figura.' },
+    { kind: 'split', title: '2 pagos', text: 'Seña del 50 % para empezar y el resto al terminar.' },
+    { kind: 'cuotas', title: '3 cuotas', text: 'Con tarjeta de crédito Visa o Mastercard, pagando con QR.' },
+  ],
+  points: [
+    { title: '3', text: 'Formas de pago' },
+    { title: '50 %', text: 'Seña inicial' },
+    { title: 'WhatsApp', text: 'Sin pagar en la web' },
   ],
   buttons: [
-    { label: 'Pedir por WhatsApp', kind: 'whatsapp', message: '', style: 'whatsapp' },
-    { label: 'Cómo pedir', kind: 'link', href: '/como-pedir', style: 'outline' },
+    { label: 'Elegir mi figura', kind: 'link', href: '/catalogo', style: 'primary' },
+    { label: 'Consultar por WhatsApp', kind: 'whatsapp', message: '', style: 'whatsapp' },
   ],
 }
 export interface BannerSection extends Base {
