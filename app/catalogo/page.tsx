@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import type { Product } from '@/types'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from '@/components/ProductCard'
+import { SkeletonCards } from '@/components/Skeletons'
 import StateIllustration from '@/components/StateIllustration'
 import WhatsAppIcon from '@/components/WhatsAppIcon'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
@@ -157,7 +158,7 @@ export default function CatalogoPage() {
       {(loading || products.length > 0) && (
         <section className="p-body">
           {list.length > 0 && <div className="s-grid p-grid">{list.map(p => <ProductCard key={p.id} product={p} cuotas={onlyC ? cuotasOf(p.price, settings.cuotas.rate) : undefined} />)}</div>}
-          {loading && list.length === 0 && <div style={{ minHeight: '40vh' }} />}
+          {loading && list.length === 0 && <SkeletonCards n={8} className="p-grid" />}
         </section>
       )}
     </div>

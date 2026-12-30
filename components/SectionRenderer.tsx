@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Section, ActionButton as Btn, IconName } from '@/lib/site'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from './ProductCard'
+import { SkeletonCards } from './Skeletons'
 import ActionButton from './ActionButton'
 import AutoScroll from './AutoScroll'
 import { rich } from '@/lib/rich'
@@ -90,12 +91,36 @@ function Carousel({ section }: { section: Extract<Section, { type: 'carousel' }>
 }
 
 function Products({ section }: { section: Extract<Section, { type: 'products' }> }) {
-  const { products } = useStore()
+  const { products, loading } = useStore()
   const { settings } = useSite()
   const cat = (section.category || '').trim().toLowerCase()
   const pool = cat ? products.filter(p => (p.category || '').toLowerCase() === cat) : products
   const list = pool.slice(0, section.limit || 4)
-  if (list.length === 0) return null
+  if (list.length === 0) {
+    // mientras llegan los productos se muestra el esqueleto de la sección (la de cuotas no, porque puede no existir)
+    if (!loading || section.variant === 'cuotas') return null
+    const n = section.variant === 'shelf' ? 3 : section.limit || 4
+    if (section.variant === 'shelf') {
+      return (
+        <section className="s-section s-shelf-sec">
+          <div className="s-wrap">
+            <div className={`s-shelf${section.align === 'right' ? ' s-shelf-right' : ''}`}>
+              <div className="s-shelf-head"><div>{section.eyebrow && <span className="s-shelf-eyebrow">{section.eyebrow}</span>}<h2>{section.title}</h2>{section.subtitle && <p>{section.subtitle}</p>}</div></div>
+              <SkeletonCards n={n} className="s-shelf-row" />
+            </div>
+          </div>
+        </section>
+      )
+    }
+    return (
+      <section className="s-section">
+        <div className="s-wrap">
+          <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} center />
+          <SkeletonCards n={n} className={section.id === 'productos' ? 's-desk-4' : ''} />
+        </div>
+      </section>
+    )
+  }
 
   if (section.variant === 'cuotas') {
     // Solo las figuras que se marcaron "en 3 cuotas" en el panel, con precio en pesos, y solo si las cuotas están activadas.

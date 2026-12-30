@@ -18,6 +18,7 @@ import { formatARS, formatSize } from '@/lib/format'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { customBg } from '@/lib/productBg'
 import { waLink, waProductMessage } from '@/lib/whatsapp'
+import { ProductDetailSkeleton } from '@/components/Skeletons'
 
 const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nuevo.'
 
@@ -74,7 +75,7 @@ export default function ProductoPage() {
     } finally { setChecking(false) }
   }
 
-  if (loading) return <div style={{ minHeight: '60vh' }} />
+  if (loading) return <ProductDetailSkeleton />
 
   // E5 · figura inexistente o despublicada
   if (!product) {
