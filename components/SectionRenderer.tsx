@@ -7,7 +7,7 @@ import {
   ShieldCheck, Sparkles, Clock, CheckCircle, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Section, ActionButton as Btn, IconName } from '@/lib/site'
+import { Section, ActionButton as Btn, IconName, DEFAULT_HERO_PROMO, DEFAULT_HERO_SOCIAL } from '@/lib/site'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from './ProductCard'
 import { SkeletonCards } from './Skeletons'
@@ -16,7 +16,7 @@ import AutoScroll from './AutoScroll'
 import { rich } from '@/lib/rich'
 import { useSite } from '@/lib/SiteContext'
 import { cuotasOf } from '@/lib/cuotas'
-import { CreditCard as CardIcon, Package, QrCode } from 'lucide-react'
+import { CreditCard as CardIcon, Package, QrCode, PiggyBank, Instagram as IgIcon } from 'lucide-react'
 import { formatARS } from '@/lib/format'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
@@ -45,6 +45,38 @@ function Head({ eyebrow, title, subtitle, center }: { eyebrow?: string; title?: 
       {eyebrow && <span className="s-eyebrow">{eyebrow}</span>}
       {title && <h2 className="s-h2">{title}</h2>}
       {subtitle && <p className="s-lead">{subtitle}</p>}
+    </div>
+  )
+}
+
+/** Portada con varios banners que rotan solos, con una transición que desliza (se frena con el mouse o el dedo, y no se anima si pediste menos movimiento). */
+function HeroSlides({ slides }: { slides: React.ReactNode[] }) {
+  const [st, setSt] = useState<{ idx: number; prev: number | null; dir: 1 | -1 }>({ idx: 0, prev: null, dir: 1 })
+  const [paused, setPaused] = useState(false)
+  const [touchX, setTouchX] = useState<number | null>(null)
+  const n = slides.length
+  const go = (to: number, dir?: 1 | -1) => setSt(s => {
+    const idx = (to + n) % n
+    return idx === s.idx ? s : { idx, prev: s.idx, dir: dir ?? (to > s.idx ? 1 : -1) }
+  })
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => { if (!document.hidden) setSt(s => ({ idx: (s.idx + 1) % n, prev: s.idx, dir: 1 })) }, 11000)
+    return () => clearInterval(t)
+  }, [paused, n, st.idx]) // al cambiar de banner (solo o a mano) la cuenta de 7 s empieza de nuevo
+  return (
+    <div className="s-hs" role="region" aria-roledescription="carrusel" aria-label="Novedades" style={{ '--dir': st.dir } as React.CSSProperties}
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocusCapture={e => { if ((e.target as HTMLElement).matches(':focus-visible')) setPaused(true) }} onBlurCapture={() => setPaused(false)}
+      onTouchStart={e => { setTouchX(e.touches[0].clientX); setPaused(true) }}
+      onTouchEnd={e => { if (touchX !== null) { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 45) go(st.idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1) } setTouchX(null); setPaused(false) }}>
+      {slides.map((s, i) => (
+        <div key={i} className={`s-hs-slide${i === st.idx && st.prev !== null ? ' in' : ''}${i === st.prev ? ' out' : ''}`}
+          inert={i !== st.idx || undefined} aria-hidden={i !== st.idx || undefined}>{s}</div>
+      ))}
+      <div className="s-hs-dots">
+        {slides.map((_, i) => <button key={i} type="button" className={i === st.idx ? 'on' : ''} aria-label={`Ver banner ${i + 1}`} aria-current={i === st.idx || undefined} onClick={() => go(i)} />)}
+      </div>
     </div>
   )
 }
@@ -221,13 +253,27 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
 
 export default function SectionRenderer({ section }: { section: Section }) {
   const { products } = useStore()
+  const { settings } = useSite()
   if (!section.visible) return null
 
   switch (section.type) {
     case 'hero': {
       const [l1, ...rest] = section.title.split('\n')
-      return (
+      const promo = section.promo ?? DEFAULT_HERO_PROMO
+      const [p1, ...pRest] = promo.title.split('\n')
+      const social = section.social ?? DEFAULT_HERO_SOCIAL
+      const [i1, ...iRest] = social.title.split('\n')
+      const deco = (
         <>
+          <span className="s-cube c1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#8C6EBA"/><path d="M12 2l9 5-9 5-9-5z" fill="#B79BDD"/><path d="M12 12l9-5v10l-9 5z" fill="#9F83CB"/></svg></span>
+              <span className="s-cube c2"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#5BBF93"/><path d="M12 2l9 5-9 5-9-5z" fill="#9BE0BF"/><path d="M12 12l9-5v10l-9 5z" fill="#79D1AB"/></svg></span>
+              <span className="s-cube c3"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#F0A057"/><path d="M12 2l9 5-9 5-9-5z" fill="#FFC98F"/><path d="M12 12l9-5v10l-9 5z" fill="#F7B576"/></svg></span>
+              <svg className="s-spark a" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#F4C95D"/></svg>
+              <svg className="s-spark b" width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#B79BDD"/></svg>
+              <svg className="s-spark c" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#CCB6EA"/></svg>
+        </>
+      )
+      const heroSlide = (
         <section className="s-hero">
           <div className="s-wrap s-hero-grid">
             <div className="s-hero-copy">
@@ -256,15 +302,118 @@ export default function SectionRenderer({ section }: { section: Section }) {
               <span className="s-hero-chip hc2"><img src="/brand/icon-brush.svg" alt="" />Pintado a mano</span>
               <span className="s-hero-chip hc3"><img src="/brand/icon-pkg.svg" alt="" />ChillaBox</span>
               <img className="logo" src={section.image || '/brand/mascota-mark.png'} alt="" />
-              <span className="s-cube c1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#8C6EBA"/><path d="M12 2l9 5-9 5-9-5z" fill="#B79BDD"/><path d="M12 12l9-5v10l-9 5z" fill="#9F83CB"/></svg></span>
-              <span className="s-cube c2"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#5BBF93"/><path d="M12 2l9 5-9 5-9-5z" fill="#9BE0BF"/><path d="M12 12l9-5v10l-9 5z" fill="#79D1AB"/></svg></span>
-              <span className="s-cube c3"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#F0A057"/><path d="M12 2l9 5-9 5-9-5z" fill="#FFC98F"/><path d="M12 12l9-5v10l-9 5z" fill="#F7B576"/></svg></span>
-              <svg className="s-spark a" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#F4C95D"/></svg>
-              <svg className="s-spark b" width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#B79BDD"/></svg>
-              <svg className="s-spark c" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#CCB6EA"/></svg>
+              {deco}
             </div>
           </div>
         </section>
+      )
+      const cards = (where: string) => (
+        <div className={`s-promo-cards ${where}`}>
+          {promo.options.filter(o => o.kind !== 'cuotas' || settings.cuotas.enabled).map((o, i) => (
+            <div className={`s-promo-card k-${o.kind || 'single'}`} key={i} style={{ '--i': i } as React.CSSProperties}>
+              <span className="s-promo-ic" aria-hidden>
+                {o.kind === 'cuotas' ? <CardIcon size={24} /> : o.kind === 'split' ? <PiggyBank size={24} /> : <Wallet size={24} />}
+              </span>
+              <div className="s-promo-tx">
+                <h3>{o.title}</h3>
+                <p>{o.text}</p>
+                {o.kind === 'split' && <span className="s-promo-bar" aria-hidden><i>50 % seña</i><b>50 % al terminar</b></span>}
+              </div>
+              {o.kind === 'cuotas' && <span className="s-promo-brand" aria-hidden>VISA · MASTERCARD</span>}
+            </div>
+          ))}
+        </div>
+      )
+      const promoSlide = (
+        <section className="s-hero s-promo">
+          <div className="s-wrap s-hero-grid">
+            <div className="s-hero-copy">
+              {promo.eyebrow && <span className="s-chip"><i />{promo.eyebrow}</span>}
+              <h2 className="s-h1"><span>{p1}</span>{pRest.length > 0 && <span className="s-h1-2">{pRest.join(' ')}</span>}</h2>
+              {promo.text && <p className="s-lead">{rich(promo.text)}</p>}
+              <Buttons list={promo.buttons} large />
+              {(promo.points ?? []).length > 0 && (
+                <div className="s-hero-points">
+                  {(promo.points ?? []).map((h, i) => <div key={i}><strong>{h.title}</strong>{h.text}</div>)}
+                </div>
+              )}
+              {cards('on-copy')}
+            </div>
+            <div className="s-hero-visual s-promo-visual">
+              <span className="s-promo-deco" aria-hidden>
+                <span className="s-hero-glow" />
+                <span className="s-hero-ring" />
+                <span className="s-hero-ring2" />
+              </span>
+              <span className="s-hero-seal" aria-hidden>
+                <svg viewBox="0 0 100 100">
+                  <defs><path id="s-promo-circle" d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" /></defs>
+                  <text><textPath href="#s-promo-circle">PEDÍ POR WHATSAPP ✦ PAGÁ COMO QUIERAS ✦ </textPath></text>
+                </svg>
+                <img src="/brand/icon-sparkle.svg" alt="" />
+              </span>
+              <svg className="s-promo-art" viewBox="0 0 220 170" aria-hidden>
+                <defs>
+                  <linearGradient id="spa-card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B79BDD" /><stop offset=".55" stopColor="#8B6CB8" /><stop offset="1" stopColor="#5C4780" /></linearGradient>
+                  <linearGradient id="spa-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9BE0BF" /><stop offset="1" stopColor="#55BF93" /></linearGradient>
+                </defs>
+                <g transform="rotate(10 120 90)">
+                  <rect x="40" y="26" width="150" height="96" rx="14" fill="url(#spa-back)" />
+                  <rect x="40" y="48" width="150" height="14" fill="#fff" opacity=".28" />
+                </g>
+                <g transform="rotate(-8 100 92)">
+                  <rect x="22" y="40" width="156" height="100" rx="15" fill="url(#spa-card)" />
+                  <circle cx="150" cy="60" r="28" fill="#fff" opacity=".12" />
+                  <rect x="40" y="62" width="28" height="22" rx="5" fill="#F4C95D" />
+                  <rect x="22" y="98" width="156" height="9" fill="#fff" opacity=".22" />
+                  <rect x="40" y="119" width="50" height="6" rx="3" fill="#fff" opacity=".7" />
+                  <rect x="98" y="119" width="24" height="6" rx="3" fill="#fff" opacity=".4" />
+                </g>
+                <path d="M30 22l2.6 8.6L41 33l-8.4 2.4L30 44l-2.6-8.6L19 33l8.4-2.4z" fill="#F4C95D" />
+              </svg>
+              {cards('on-visual')}
+              {deco}
+            </div>
+          </div>
+        </section>
+      )
+      const socialSlide = (
+        <section className="s-hero s-social">
+          <div className="s-wrap s-hero-grid">
+            <div className="s-hero-copy">
+              {social.eyebrow && <span className="s-chip"><i />{social.eyebrow}</span>}
+              <h2 className="s-h1"><span>{i1}</span>{iRest.length > 0 && <span className="s-h1-2">{iRest.join(' ')}</span>}</h2>
+              {social.text && <p className="s-lead">{rich(social.text)}</p>}
+              <div className="s-hero-actions">
+                <a className="s-btn s-btn-ig" href={social.url} target="_blank" rel="noopener noreferrer"><IgIcon size={18} /> {social.buttonLabel}</a>
+              </div>
+              {social.points.filter(Boolean).length > 0 && (
+                <ul className="s-social-pts">
+                  {social.points.filter(Boolean).map((t, i) => <li key={i}><Sparkles size={14} /> {t}</li>)}
+                </ul>
+              )}
+            </div>
+            <div className="s-hero-visual s-social-visual">
+              <span className="s-promo-deco" aria-hidden>
+                <span className="s-hero-glow" />
+                <span className="s-hero-ring" />
+                <span className="s-hero-ring2" />
+              </span>
+              <span className="s-social-frame">
+                <a className="s-social-photo" href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${social.handle} en Instagram`}>
+                  {social.image ? <img src={social.image} alt="Dai, de ChillaLabs, junto a una figura sin pintar" /> : <span className="s-ig-empty" />}
+                </a>
+              </span>
+              <a className="s-social-handle" href={social.url} target="_blank" rel="noopener noreferrer"><IgIcon size={16} /> {social.handle}</a>
+              {deco}
+            </div>
+          </div>
+        </section>
+      )
+      const slides = [heroSlide, ...(promo.enabled ? [promoSlide] : []), ...(social.enabled ? [socialSlide] : [])]
+      return (
+        <>
+        {slides.length > 1 ? <HeroSlides slides={slides} /> : heroSlide}
         <div className="s-trust">
           {[0, 1].map(n => (
             <div className="s-trust-track" key={n} aria-hidden={n === 1 ? true : undefined}>

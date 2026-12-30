@@ -22,6 +22,55 @@ export interface HeroSection extends Base {
   image?: string
   buttons: ActionButton[]
   highlights: { title: string; text: string }[]
+  /** Segundo banner: rota con la portada (si no está guardado, se usa el de por defecto). */
+  promo?: HeroPromo
+  /** Tercer banner: seguinos en Instagram (si no está guardado, se usa el de por defecto). */
+  social?: HeroSocial
+}
+export interface HeroSocial {
+  enabled: boolean
+  eyebrow: string; title: string; text: string
+  image?: string
+  handle: string; url: string; buttonLabel: string
+  points: string[]
+}
+export const DEFAULT_HERO_SOCIAL: HeroSocial = {
+  enabled: true,
+  eyebrow: 'Seguinos',
+  title: 'Seguinos en\nInstagram',
+  text: 'Mirá cómo hacemos cada figura, del molde al pintado, y enterate primero de las novedades y las promos.',
+  image: '/brand/dai-banner.jpg',
+  handle: '@chilla_labs',
+  url: 'https://www.instagram.com/chilla_labs/',
+  buttonLabel: 'Seguinos en Instagram',
+  points: ['Reels del proceso', 'Historias del taller', 'Promos y novedades'],
+}
+export interface HeroPromo {
+  enabled: boolean
+  eyebrow: string; title: string; text: string
+  points?: { title: string; text: string }[]
+  options: { title: string; text: string; kind?: 'single' | 'split' | 'cuotas' }[]   // 'cuotas' solo se muestra si las 3 cuotas están activadas
+  buttons: ActionButton[]
+}
+export const DEFAULT_HERO_PROMO: HeroPromo = {
+  enabled: true,
+  eyebrow: 'Elegí cómo pagar',
+  title: 'Pedí tu figura\ncomo más te convenga',
+  text: 'Pagás **todo junto**, en **2 pagos** con una seña del 50 % o en **3 cuotas** con tarjeta de crédito.',
+  options: [
+    { kind: 'single', title: '1 pago', text: 'Abonás el total y empezamos tu figura.' },
+    { kind: 'split', title: '2 pagos', text: 'Seña del 50 % para empezar y el resto al terminar.' },
+    { kind: 'cuotas', title: '3 cuotas', text: 'Con tarjeta de crédito Visa o Mastercard, pagando con QR.' },
+  ],
+  points: [
+    { title: '3', text: 'Formas de pago' },
+    { title: '50 %', text: 'Seña inicial' },
+    { title: 'WhatsApp', text: 'Sin pagar en la web' },
+  ],
+  buttons: [
+    { label: 'Elegir mi figura', kind: 'link', href: '/catalogo', style: 'primary' },
+    { label: 'Consultar por WhatsApp', kind: 'whatsapp', message: '', style: 'whatsapp' },
+  ],
 }
 export interface BannerSection extends Base {
   type: 'banner'

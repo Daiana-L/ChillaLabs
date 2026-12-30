@@ -9,6 +9,7 @@ import {
 import ImageField from '@/components/admin/ImageField'
 import { cuotasOf } from '@/lib/cuotas'
 import { seriesOf, slugify } from '@/lib/series'
+import { DEFAULT_HERO_PROMO, HeroPromo, DEFAULT_HERO_SOCIAL, HeroSocial } from '@/lib/site'
 import { formatARS } from '@/lib/format'
 import ButtonsEditor from '@/components/admin/ButtonsEditor'
 import AdminHeader from '@/components/admin/AdminHeader'
@@ -65,6 +66,59 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
       <Text label="Descripción" value={s.text} area onChange={v => p({ text: v })} />
       <ImageField label="Imagen (si no hay, usa la primera figura del catálogo)" value={s.image} onChange={v => p({ image: v })} />
       <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+      {(() => {
+        const pr: HeroPromo = s.promo ?? DEFAULT_HERO_PROMO
+        const setPr = (patch: Partial<HeroPromo>) => p({ promo: { ...pr, ...patch } })
+        return (
+          <div className="ed-sub">
+            <div className="ed-sub-head"><strong>Segundo banner (rota con la portada)</strong></div>
+            <Check label="Mostrar el segundo banner de pagos" value={pr.enabled} onChange={v => setPr({ enabled: v })} />
+            {pr.enabled && (<>
+              <Text label="Texto chico de arriba" value={pr.eyebrow} onChange={v => setPr({ eyebrow: v })} />
+              <Text label="Título (una línea nueva = segunda línea de color)" value={pr.title} area onChange={v => setPr({ title: v })} />
+              <Text label="Descripción (**así** se pone en negrita)" value={pr.text} area onChange={v => setPr({ text: v })} />
+              {pr.options.map((o, i) => (
+                <div className="ed-row" key={i}>
+                  <input className="form-input" value={o.title} placeholder="Título" onChange={e => setPr({ options: pr.options.map((x, k) => k === i ? { ...x, title: e.target.value } : x) })} />
+                  <input className="form-input" value={o.text} placeholder="Texto" onChange={e => setPr({ options: pr.options.map((x, k) => k === i ? { ...x, text: e.target.value } : x) })} />
+                </div>
+              ))}
+              <div className="ed-field"><label>Datos destacados (debajo de los botones, solo en escritorio)</label>
+                {(pr.points ?? []).map((h, i) => (
+                  <div className="ed-row" key={i}>
+                    <input className="form-input" value={h.title} placeholder="Título" onChange={e => setPr({ points: (pr.points ?? []).map((x, k) => k === i ? { ...x, title: e.target.value } : x) })} />
+                    <input className="form-input" value={h.text} placeholder="Texto" onChange={e => setPr({ points: (pr.points ?? []).map((x, k) => k === i ? { ...x, text: e.target.value } : x) })} />
+                  </div>
+                ))}
+              </div>
+              <p className="ed-hint">La tarjeta de «3 cuotas» solo aparece si el pago en 3 cuotas está activado (pestaña «Logo y textos»).</p>
+              <ButtonsEditor value={pr.buttons} onChange={v => setPr({ buttons: v })} />
+            </>)}
+          </div>
+        )
+      })()}
+      {(() => {
+        const so: HeroSocial = s.social ?? DEFAULT_HERO_SOCIAL
+        const setSo = (patch: Partial<HeroSocial>) => p({ social: { ...so, ...patch } })
+        return (
+          <div className="ed-sub">
+            <div className="ed-sub-head"><strong>Tercer banner: Instagram (rota con la portada)</strong></div>
+            <Check label="Mostrar el banner de Instagram" value={so.enabled} onChange={v => setSo({ enabled: v })} />
+            {so.enabled && (<>
+              <Text label="Texto chico de arriba" value={so.eyebrow} onChange={v => setSo({ eyebrow: v })} />
+              <Text label="Título (una línea nueva = segunda línea de color)" value={so.title} area onChange={v => setSo({ title: v })} />
+              <Text label="Descripción" value={so.text} area onChange={v => setSo({ text: v })} />
+              <ImageField label="Foto (por defecto, la de Dai)" value={so.image} onChange={v => setSo({ image: v })} />
+              <div className="ed-row">
+                <Text label="Usuario" value={so.handle} onChange={v => setSo({ handle: v })} />
+                <Text label="Texto del botón" value={so.buttonLabel} onChange={v => setSo({ buttonLabel: v })} />
+              </div>
+              <Text label="Enlace de Instagram" value={so.url} onChange={v => setSo({ url: v })} />
+              <Text label="Puntos destacados (uno por línea, solo en escritorio)" value={so.points.join('\n')} area onChange={v => setSo({ points: v.split('\n') })} />
+            </>)}
+          </div>
+        )
+      })()}
       <div className="ed-field"><label>Datos destacados (debajo de los botones)</label>
         {s.highlights.map((h, i) => (
           <div className="ed-row" key={i}>
