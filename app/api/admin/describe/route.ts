@@ -17,17 +17,19 @@ Escribí en español rioplatense (voseo natural), cálido y claro, sin exagerar.
 PÁRRAFO 1 — texto para Google (máximo 150 caracteres contando espacios, una o dos frases):
 - Tiene que entenderse solo, como resultado de búsqueda.
 - Incluí el nombre del personaje, la serie o juego, y "figura en resina pintada a mano" o similar.
+- Si el nombre de la serie ya contiene el del personaje (por ejemplo "Frieren: Más allá del final del viaje"), no repitas el nombre: escribí "Figura de Frieren en resina pintada a mano, de Más allá del final del viaje".
 - Incluí "Argentina" o "a pedido".
 - No cierres con puntos suspensivos ni lo dejes cortado.
 
-PÁRRAFO 2 — sobre el personaje y la figura (60 a 100 palabras):
-- Contá quién es el personaje y qué lo hace especial (su historia, su papel en la serie o juego, qué lo caracteriza), y por qué queda bien como figura de colección.
-- Mencioná que la figura es de resina, pintada a mano y hecha a pedido en Argentina.
-- Cerrá con una frase breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp, sin repetirla textual en todas.
+PÁRRAFO 2 — sobre el personaje (entre 25 y 45 palabras, 2 o 3 frases cortas, nunca más):
+- Contá quién es el personaje y qué lo hace especial (su papel en la serie o juego, qué lo caracteriza). Andá directo al dato, sin adornos ni frases de relleno.
+- NO repitas que la figura es de resina, pintada a mano o hecha a pedido: eso ya está en el párrafo 1 y se ven juntos en la página.
+- Cerrá con una frase muy breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp, sin repetirla textual en todas.
 
 Reglas de contenido:
 - Sobre el personaje, decí solo lo que sepas con seguridad. Si no lo reconocés o no estás seguro, no inventes: escribí algo más general centrado en la figura y en los datos que te dieron.
 - Evitá spoilers importantes de la historia.
+- No traduzcas ni inventes nombres propios (lugares, objetos, hechizos, ataques): usá el nombre original o, si no estás seguro, no lo nombres.
 - Usá solo los datos que te pasan (tamaño, notas). No inventes medidas, materiales, accesorios, precios, plazos ni stock.
 - Devolvé únicamente los dos párrafos.`
 
@@ -78,6 +80,9 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return NextResponse.json({ error: 'Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.' }, { status: 429 })
     if (e instanceof Anthropic.AuthenticationError) return NextResponse.json({ error: 'La clave de IA no es válida. Revisá ANTHROPIC_API_KEY.' }, { status: 502 })
+    if (e instanceof Anthropic.APIError && /credit balance/i.test(e.message)) {
+      return NextResponse.json({ error: 'Se terminó el crédito de la IA. Podés escribir la descripción a mano o sumar crédito en la consola de Anthropic.' }, { status: 402 })
+    }
     if (e instanceof Anthropic.APIError) return NextResponse.json({ error: `Error del servicio de IA (${e.status}).` }, { status: 502 })
     return NextResponse.json({ error: 'No se pudo generar la descripción.' }, { status: 500 })
   }
