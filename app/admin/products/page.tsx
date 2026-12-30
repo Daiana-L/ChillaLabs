@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight, Crop } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight, Crop, Sparkles } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import CoverEditor from '@/components/admin/CoverEditor'
@@ -46,6 +46,8 @@ export default function AdminProductsPage() {
   const [origText, setOrigText] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [describing, setDescribing] = useState(false)
+  const [descError, setDescError] = useState('')
   const [formError, setFormError] = useState('')
   const [toDelete, setToDelete] = useState<Product | null>(null)
   const [busy, setBusy] = useState(false)
@@ -85,6 +87,24 @@ export default function AdminProductsPage() {
     } catch (e) {
       setFormError(e instanceof Error ? e.message : 'No se pudo guardar. Probá de nuevo.')
     } finally { setSaving(false) }
+  }
+
+  // Pide a la IA una descripción con el nombre, la serie y lo que ya escribiste (se usa como notas).
+  const generateDesc = async () => {
+    if (describing) return
+    setDescError('')
+    if (!form.name.trim()) { setDescError('Poné primero el nombre del personaje.'); return }
+    setDescribing(true)
+    try {
+      const res = await fetch('/api/admin/describe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.name, series: form.series, category: form.category, size: form.size, notes: form.desc }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.description) { setDescError(data.error || 'No se pudo generar la descripción. Probá de nuevo.'); return }
+      setForm(f => ({ ...f, desc: data.description }))
+    } catch { setDescError('No se pudo conectar. Revisá tu conexión y probá de nuevo.') }
+    finally { setDescribing(false) }
   }
 
   const handleUpload = async (files: FileList | null) => {
@@ -320,8 +340,16 @@ export default function AdminProductsPage() {
                 })()}
                 <span className="a-help">Arrastrá las fotos o usá las flechas para ordenarlas · la primera es la que se ve en el catálogo · se optimizan solas para que pesen poco.</span>
               </div>
-              <div className="a-field full"><label>Descripción</label>
-                <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />
+              <div className="a-field full">
+                <div className="a-desc-head">
+                  <label>Descripción</label>
+                  <button type="button" className="a-btn-outline a-ai-btn" disabled={describing} onClick={generateDesc}>
+                    <Sparkles size={15} /> {describing ? 'Escribiendo…' : form.desc?.trim() ? 'Mejorar con IA' : 'Generar con IA'}
+                  </button>
+                </div>
+                <textarea className="a-input" rows={5} value={form.desc} onChange={e => { setForm(f => ({ ...f, desc: e.target.value })); if (descError) setDescError('') }} placeholder="Detalles de la figura, materiales, acabado…" />
+                {descError && <span className="a-help" style={{ color: 'var(--a-error)' }} role="alert">{descError}</span>}
+                <span className="a-help">La IA usa el nombre, la serie y el tamaño. Si ya escribiste algo, lo toma como notas y lo reescribe. Revisá siempre el texto antes de guardar: puede equivocarse con personajes poco conocidos.</span>
               </div>
               <div className="a-field full"><label>Color de fondo de la foto</label>
                 <div className="a-bg-row">
