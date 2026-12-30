@@ -5,7 +5,15 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
   async headers() {
     // El panel nunca debe aparecer en Google.
-    return [{ source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+    const imagenes = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
+    return [
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      // Fuentes: no cambian nunca. Imágenes del sitio: un día en el navegador y se renuevan solas en segundo plano.
+      { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/brand/:path*', headers: imagenes },
+      { source: '/trabajos/:path*', headers: imagenes },
+      { source: '/sobre-mi/:path*', headers: imagenes },
+    ]
   },
   async redirects() {
     return [
