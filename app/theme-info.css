@@ -136,3 +136,29 @@
   .i-card { padding: 16px; gap: 14px; border-radius: 16px; }
   .i-card-ic { width: 44px; height: 44px; border-radius: 22px; }
 }
+
+/* ── Pedido personalizado (/personalizada) y páginas por serie (/serie/…) ── */
+.pz-card { max-width: 720px; }
+.pz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pz-full { grid-column: 1 / -1; }
+.pz-f { display: flex; flex-direction: column; gap: 6px; }
+.pz-f > span { font-size: .8125rem; font-weight: 800; color: var(--deep); }
+.pz-f input, .pz-f select, .pz-f textarea { width: 100%; font: inherit; font-size: .9375rem; color: var(--text); background: #fff; border: 1.5px solid var(--border, #E3D9F2); border-radius: 12px; padding: 11px 13px; }
+.pz-f textarea { resize: vertical; min-height: 84px; }
+.pz-f input:focus, .pz-f select:focus, .pz-f textarea:focus { outline: none; border-color: var(--mid); box-shadow: 0 0 0 3px rgba(152,128,187,.22); }
+.pz-check { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 700; color: var(--text); cursor: pointer; }
+.pz-check input { width: 18px; height: 18px; accent-color: var(--mid); }
+.pz-hint { font-size: .8125rem; line-height: 19px; color: var(--text-light); text-align: center; }
+a[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+body:has(.pz-card) .s-fab { display: none; }
+.sr-note { margin: 26px 0 6px; text-align: center; font-size: .9375rem; line-height: 24px; color: var(--text-light); }
+.sr-note a { color: var(--deep); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.sr-others { margin-top: 26px; text-align: center; }
+.sr-others h2 { font-size: 1rem; font-weight: 800; color: var(--deep); margin-bottom: 10px; }
+.sr-others div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sr-others a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: #fff; border: 1.5px solid var(--border, #E3D9F2); color: var(--deep); font-size: .8125rem; font-weight: 800; }
+.sr-others a span { font-size: .6875rem; background: var(--soft, #F0E6FF); border-radius: 999px; padding: 1px 7px; color: var(--mid); }
+@media (max-width: 760px) {
+  .pz-grid { grid-template-columns: 1fr; gap: 12px; }
+  .i-head h1 { overflow-wrap: anywhere; }
+}

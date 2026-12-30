@@ -145,6 +145,7 @@
 /* Floating WhatsApp */
 .s-fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60; width: 56px; height: 56px; border-radius: 50%; background: #1FA855; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 28px rgba(31,168,85,.45); transition: transform .15s; }
 .s-fab:hover { transform: scale(1.07); }
+.s-fab-t { display: none; }
 
 /* Evita que los grids se ensanchen más que la pantalla en mobile */
 .s-hero-grid > *, .s-detail > *, .s-about-grid > *, .s-steps > *, .s-grid > *, .s-contact-grid > * { min-width: 0; }

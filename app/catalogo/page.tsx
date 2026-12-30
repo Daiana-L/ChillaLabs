@@ -157,7 +157,7 @@ export default function CatalogoPage() {
 
       {(loading || products.length > 0) && (
         <section className="p-body">
-          {list.length > 0 && <div className="s-grid p-grid">{list.map(p => <ProductCard key={p.id} product={p} cuotas={onlyC ? cuotasOf(p.price, settings.cuotas.rate) : undefined} />)}</div>}
+          {list.length > 0 && <div className="s-grid p-grid">{list.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} cuotas={onlyC ? cuotasOf(p.price, settings.cuotas.rate) : undefined} />)}</div>}
           {loading && list.length === 0 && <SkeletonCards n={8} className="p-grid" />}
         </section>
       )}

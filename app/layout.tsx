@@ -50,6 +50,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [content, catalog] = await Promise.all([getSiteContent(), getPublicCatalog()])
   return (
     <html lang="es-AR">
+      <head>
+        {/* La fuente principal se pide de entrada, sin esperar a que se lea el CSS. */}
+        <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }} />
         <Analytics />

@@ -20,6 +20,7 @@ import { customBg } from '@/lib/productBg'
 import { waLink, waProductMessage } from '@/lib/whatsapp'
 import { ProductDetailSkeleton } from '@/components/Skeletons'
 import { descParagraphs } from '@/lib/productDesc'
+import ProductImg from '@/components/ProductImg'
 
 const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nuevo.'
 
@@ -143,7 +144,7 @@ export default function ProductoPage() {
             <div className="p-photo" style={customBg(product.bg) ? { background: customBg(product.bg) } : !gallery.length && product.bg ? { background: product.bg } : undefined}>
               {gallery.length ? (
                 <button type="button" className="p-photo-open" onClick={() => setZoom(true)} aria-label="Ampliar foto">
-                  <img src={gallery[idx]} alt={product.name} />
+                  <ProductImg key={gallery[idx]} src={gallery[idx]} alt={product.name} priority widths={[640, 828, 1080, 1200]} sizes="(max-width: 760px) 100vw, 640px" />
                 </button>
               ) : <Package size={64} strokeWidth={1.3} />}
               <span className="p-photo-badge"><i />A PEDIDO</span>

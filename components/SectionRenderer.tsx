@@ -20,6 +20,8 @@ import { CreditCard as CardIcon, Package, QrCode } from 'lucide-react'
 import { formatARS } from '@/lib/format'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
+import { inSerie } from '@/lib/series'
+import ProductImg from './ProductImg'
 
 const ICONS: Record<IconName, LucideIcon> = {
   box: Box, layers: Layers, spray: SprayCan, brush: Paintbrush, message: MessageCircle, wallet: Wallet,
@@ -94,7 +96,8 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
   const { products, loading } = useStore()
   const { settings } = useSite()
   const cat = (section.category || '').trim().toLowerCase()
-  const pool = cat ? products.filter(p => (p.category || '').toLowerCase() === cat) : products
+  const byCat = cat ? products.filter(p => (p.category || '').toLowerCase() === cat) : products
+  const pool = section.series?.trim() ? byCat.filter(p => inSerie(p, section.series as string)) : byCat
   const list = pool.slice(0, section.limit || 4)
   if (list.length === 0) {
     // mientras llegan los productos se muestra el esqueleto de la sección (la de cuotas no, porque puede no existir)
@@ -161,7 +164,7 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
                   <li key={p.id}>
                     <a className="s-cc-row" href={`/producto/${p.id}?pago=cuotas`}>
                       <span className="s-cc-thumb" style={customBg(p.bg) ? { background: customBg(p.bg) } : undefined}>
-                        {p.image ? <img src={p.image} alt="" loading="lazy" style={frameStyle(p.cover)} /> : <Package size={26} aria-hidden />}
+                        {p.image ? <ProductImg src={p.image} widths={[128, 256]} sizes="64px" style={frameStyle(p.cover)} /> : <Package size={26} aria-hidden />}
                       </span>
                       <span className="s-cc-info">
                         <strong>{p.name}</strong>
