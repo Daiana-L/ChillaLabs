@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
+// Fotos de las figuras (Storage de Supabase) que se sirven redimensionadas.
+const supabaseHost = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '').hostname } catch { return '' } })()
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }] : [],
+    formats: ['image/webp'],
+    minimumCacheTTL: 2678400, // las fotos tienen nombre único: si se cambia una, es otra URL
+  },
   // Permite abrir el servidor de desarrollo desde el celular en la misma red Wi-Fi.
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
   async headers() {

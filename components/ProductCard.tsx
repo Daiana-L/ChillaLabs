@@ -6,14 +6,15 @@ import { listPriceOf, offPercent } from '@/lib/pricing'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
 import type { CuotasInfo } from '@/lib/cuotas'
+import ProductImg from './ProductImg'
 
-export default function ProductCard({ product, className, cuotas, ...rest }: { product: Product; className?: string; cuotas?: CuotasInfo | null; [k: string]: unknown }) {
+export default function ProductCard({ product, className, cuotas, priority, ...rest }: { product: Product; className?: string; cuotas?: CuotasInfo | null; priority?: boolean; [k: string]: unknown }) {
   const was = listPriceOf(product)
   return (
     <Link href={cuotas ? `/producto/${product.id}?pago=cuotas` : `/producto/${product.id}`} className={`s-card${className ? ` ${className}` : ''}`} {...rest}>
       <div className="s-card-img" style={customBg(product.bg) || (!product.image && product.bg) ? { background: customBg(product.bg) ?? product.bg } : undefined}>
         {product.image
-          ? <img src={product.image} alt={product.name} loading="lazy" style={frameStyle(product.cover)} />
+          ? <ProductImg src={product.image} alt={product.name} priority={priority} style={frameStyle(product.cover)} />
           : <Package size={44} strokeWidth={1.5} />}
       </div>
       {product.type === 'stock' && <span className="s-badge"><i />EN STOCK</span>}

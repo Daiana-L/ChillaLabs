@@ -52,7 +52,7 @@ export default async function SeriePage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
       <section className="p-body">
-        <div className="s-grid p-grid">{products.map(p => <ProductCard key={p.id} product={p} />)}</div>
+        <div className="s-grid p-grid">{products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}</div>
         <p className="sr-note">
           ¿No está el personaje que buscás de {serie.name}? <a href={waLink(`Hola ChillaLabs! Quiero encargar una figura personalizada de ${serie.name}. Te cuento la idea:`)} target="_blank" rel="noopener noreferrer">Escribinos por WhatsApp</a> o <Link href="/personalizada">completá el pedido</Link> y la hacemos a pedido.
         </p>

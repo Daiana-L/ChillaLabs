@@ -27,6 +27,7 @@ export async function GET() {
 
 ## Páginas principales
 - [Catálogo de figuras](${SITE_URL}/catalogo): todas las figuras disponibles, con filtros por anime, videojuegos, stock y cuotas.
+- [Figura personalizada](${SITE_URL}/personalizada): formulario para pedir un personaje que no está en el catálogo (se envía por WhatsApp).
 - [Cómo pedir](${SITE_URL}/como-pedir): paso a paso para encargar una figura.
 - [Sobre mí](${SITE_URL}/sobre-mi): quién hace las figuras y cómo es el proceso.
 - [Contacto](${SITE_URL}/contacto): WhatsApp e Instagram.

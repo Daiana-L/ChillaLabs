@@ -21,6 +21,7 @@ import { formatARS } from '@/lib/format'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
 import { inSerie } from '@/lib/series'
+import ProductImg from './ProductImg'
 
 const ICONS: Record<IconName, LucideIcon> = {
   box: Box, layers: Layers, spray: SprayCan, brush: Paintbrush, message: MessageCircle, wallet: Wallet,
@@ -163,7 +164,7 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
                   <li key={p.id}>
                     <a className="s-cc-row" href={`/producto/${p.id}?pago=cuotas`}>
                       <span className="s-cc-thumb" style={customBg(p.bg) ? { background: customBg(p.bg) } : undefined}>
-                        {p.image ? <img src={p.image} alt="" loading="lazy" style={frameStyle(p.cover)} /> : <Package size={26} aria-hidden />}
+                        {p.image ? <ProductImg src={p.image} widths={[128, 256]} sizes="64px" style={frameStyle(p.cover)} /> : <Package size={26} aria-hidden />}
                       </span>
                       <span className="s-cc-info">
                         <strong>{p.name}</strong>
