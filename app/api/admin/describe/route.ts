@@ -78,6 +78,9 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return NextResponse.json({ error: 'Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.' }, { status: 429 })
     if (e instanceof Anthropic.AuthenticationError) return NextResponse.json({ error: 'La clave de IA no es válida. Revisá ANTHROPIC_API_KEY.' }, { status: 502 })
+    if (e instanceof Anthropic.APIError && /credit balance/i.test(e.message)) {
+      return NextResponse.json({ error: 'Se terminó el crédito de la IA. Podés escribir la descripción a mano o sumar crédito en la consola de Anthropic.' }, { status: 402 })
+    }
     if (e instanceof Anthropic.APIError) return NextResponse.json({ error: `Error del servicio de IA (${e.status}).` }, { status: 502 })
     return NextResponse.json({ error: 'No se pudo generar la descripción.' }, { status: 500 })
   }
