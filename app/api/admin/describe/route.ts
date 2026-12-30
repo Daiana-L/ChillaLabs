@@ -17,13 +17,14 @@ Escribí en español rioplatense (voseo natural), cálido y claro, sin exagerar.
 PÁRRAFO 1 — texto para Google (máximo 150 caracteres contando espacios, una o dos frases):
 - Tiene que entenderse solo, como resultado de búsqueda.
 - Incluí el nombre del personaje, la serie o juego, y "figura en resina pintada a mano" o similar.
+- Si el nombre de la serie ya contiene el del personaje (por ejemplo "Frieren: Más allá del final del viaje"), no repitas el nombre: escribí "Figura de Frieren en resina pintada a mano, de Más allá del final del viaje".
 - Incluí "Argentina" o "a pedido".
 - No cierres con puntos suspensivos ni lo dejes cortado.
 
-PÁRRAFO 2 — sobre el personaje y la figura (60 a 100 palabras):
-- Contá quién es el personaje y qué lo hace especial (su historia, su papel en la serie o juego, qué lo caracteriza), y por qué queda bien como figura de colección.
-- Mencioná que la figura es de resina, pintada a mano y hecha a pedido en Argentina.
-- Cerrá con una frase breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp, sin repetirla textual en todas.
+PÁRRAFO 2 — sobre el personaje (entre 40 y 70 palabras, nunca más):
+- Contá quién es el personaje y qué lo hace especial (su papel en la serie o juego, qué lo caracteriza), en pocas frases, y por qué queda bien en una colección.
+- NO repitas que la figura es de resina, pintada a mano o hecha a pedido: eso ya está en el párrafo 1 y se ven juntos en la página.
+- Cerrá con una frase muy breve que invite a pedir una figura personalizada de otro personaje o idea por WhatsApp, sin repetirla textual en todas.
 
 Reglas de contenido:
 - Sobre el personaje, decí solo lo que sepas con seguridad. Si no lo reconocés o no estás seguro, no inventes: escribí algo más general centrado en la figura y en los datos que te dieron.
