@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Escritorio (≥ 1025 px) — la versión celular no se toca.
+   Objetivos: menos aire muerto, nada de decoración encima del texto,
+   bloques con más jerarquía y anchos consistentes.
+   ========================================================================== */
+/* extras del hero: ocultos hasta escritorio */
+.s-hero-glow, .s-hero-seal, .s-hero-chip { display: none; }
+
+@media (min-width: 1025px) {
+
+  /* ── Ritmo general: secciones menos altas ───────────────────────────── */
+  .s-section { padding: 2.5rem 0 2.75rem; }
+  .s-section-head { margin-bottom: 1.5rem; }
+
+  /* ── Hero: claro y de marca. Patrón de ratoncitos solo detrás del mascota, sello giratorio y etiquetas flotantes ── */
+  .s-hero {
+    isolation: isolate; padding: 2.25rem 0 1.5rem; color: var(--text);
+    background-image:
+      radial-gradient(640px 480px at 76% 46%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 66%),
+      linear-gradient(118deg, #F8F2FF 0%, #F3EAFF 100%);
+    background-size: auto; background-repeat: no-repeat;
+  }
+  .s-hero::before {
+    content: ''; position: absolute; z-index: 0; inset: 0 0 0 38%; width: auto; height: auto; top: 0; right: 0; border-radius: 0;
+    background: url('/brand/patterns/pattern-light.svg') 0 0 / 520px 520px; opacity: .9; pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 62% 80% at 58% 50%, #000 8%, transparent 74%);
+            mask-image: radial-gradient(ellipse 62% 80% at 58% 50%, #000 8%, transparent 74%);
+    animation: fx-drift 90s linear infinite;
+  }
+  .s-hero::after { display: none; }
+  .s-hero-grid { position: relative; z-index: 1; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 2rem; align-items: center; }
+  .s-hero .s-chip { background: rgba(255, 255, 255, .78); border: 1px solid var(--light); color: var(--deep); box-shadow: 0 6px 16px rgba(99, 80, 129, .1); }
+  .s-hero .s-chip i { background: #9A6FE0; box-shadow: 0 0 0 4px rgba(154, 111, 224, .22); }
+  .s-hero .s-h1 { color: #4B3A73; font-size: clamp(1.6rem, 2.3vw, 2rem); line-height: 1.14; letter-spacing: -.025em; }
+  .s-hero .s-h1, .s-hero .s-h1 span, .s-hero .s-h1 .s-h1-2 { text-shadow: none; }
+  .s-hero .s-h1-2 {
+    background: linear-gradient(95deg, #6B4BB5 0%, #9A6FE0 48%, #CC7BDA 100%) 0 50% / 200% 100%; -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent; animation: fx-shine 8s linear infinite alternate;
+  }
+  .s-hero .s-lead { color: #5E4E7E; font-size: .875rem; line-height: 1.5; max-width: 440px; }
+  .s-hero .s-lead, .s-hero .s-lead *, .s-hero .s-chip, .s-hero-points div, .s-hero-points strong { text-shadow: none; }
+  .s-hero .s-btn-primary:hover { transform: translateY(-2px); }
+  .s-hero-points { gap: 0; border-top: 0; padding-top: 0; margin-top: 1rem; }
+  .s-hero-points div { padding: 0 1.7rem; border-left: 2px solid rgba(99, 80, 129, .22); color: #6B5B8C; font-size: .75rem; }
+  .s-hero-points div:first-child { padding-left: 0; border-left: 0; }
+  .s-hero-points strong { color: var(--deep); font-size: 1.05rem; }
+
+  .s-hero-visual { max-width: 300px; overflow: visible; translate: 0 calc(var(--sy, 0) * -.045px); }
+  .s-hero-glow, .s-hero-seal { display: grid; }
+  .s-hero-glow { display: block; position: absolute; inset: -14%; border-radius: 50%; z-index: 0; pointer-events: none;
+    background: none; }
+  .s-hero-ring { inset: 8%; background: radial-gradient(circle at 50% 56%, #fff 0%, #FBF7FF 60%, rgba(251, 247, 255, 0) 76%); box-shadow: none; }
+  .s-hero-ring2 { border: 1.5px dashed rgba(152, 128, 187, .55); animation: fx-spin 70s linear infinite; }
+  .s-hero-visual img.logo { filter: none; }
+  .s-hero-seal {
+    place-items: center; position: absolute; z-index: 3; right: 1%; bottom: 3%; width: 88px; height: 88px; border-radius: 50%;
+    background: rgba(255, 255, 255, .82); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: none; translate: 0 calc(var(--sy, 0) * -.1px);
+  }
+  .s-hero-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: fx-spin 22s linear infinite; }
+  .s-hero-seal text { font-size: 9.4px; font-weight: 800; letter-spacing: 1.5px; fill: var(--deep); font-family: 'Nunito', sans-serif; }
+  .s-hero-seal img { width: 34px; height: 34px; filter: brightness(.66) saturate(1.5); }
+  .s-hero .s-btn, .s-hero .s-chip, .s-hero-visual .s-cube { box-shadow: none; filter: none; }
+  .s-trust + .s-section { padding-top: 1.25rem; }
+  .s-hero-actions .s-btn { padding: .6rem 1.2rem; font-size: .9rem; }
+  .s-hero .s-chip { font-size: .75rem; padding: 5px 12px; }
+  .s-hero-copy { gap: .85rem; }
+  .s-hero-chip {
+    display: inline-flex; align-items: center; gap: 8px; position: absolute; z-index: 3; padding: 7px 13px 7px 9px; border-radius: 100px;
+    background: rgba(255, 255, 255, .85); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: var(--deep); font-size: .72rem; font-weight: 800; white-space: nowrap; box-shadow: none;
+    animation: fx-float 6s ease-in-out infinite;
+  }
+  .s-hero-chip img { width: 17px; height: 17px; filter: brightness(.66) saturate(1.5); }
+  .s-hero-chip.hc1 { top: 10%; left: -22%; translate: 0 calc(var(--sy, 0) * -.09px); }
+  .s-hero-chip.hc2 { top: 34%; right: -24%; animation-delay: -2s; translate: 0 calc(var(--sy, 0) * -.13px); }
+  .s-hero-chip.hc3 { bottom: 12%; left: -18%; animation-delay: -4s; translate: 0 calc(var(--sy, 0) * -.07px); }
+  .s-trust { background: linear-gradient(90deg, #5B4979, #6F5A93 50%, #5B4979); box-shadow: none; }
+
+  /* ── Fondos con volumen: brillos de color + el patrón de la marca solo en los bordes ── */
+  .s-section { position: relative; isolation: isolate; overflow: clip; }
+  .s-section::after {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .5;
+    background: url('/brand/patterns/pattern-light.svg') 0 0 / 460px 460px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 13%, transparent 87%, #000 100%);
+            mask-image: linear-gradient(90deg, #000 0, transparent 13%, transparent 87%, #000 100%);
+  }
+  .s-section.tint { border-radius: 56px 56px 0 0; margin-top: -2.5rem; padding-top: 4.5rem; background: linear-gradient(180deg, #fff 0%, #FBF8FF 100%); box-shadow: 0 -18px 40px rgba(99, 80, 129, .07); }
+  .s-section:has(.s-cta)::after { display: none; }
+  .s-step::before { background: linear-gradient(90deg, #8E6BCB, #5A4584 55%, #D48AE6); }
+  .s-section-head .s-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+  .s-section-head .s-eyebrow::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #9880BB, #D48AE6); }
+  .s-section-head.s-head-center .s-eyebrow::after { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #D48AE6, #9880BB); }
+
+  /* ── Vitrinas (videojuegos / anime): título al costado y 3 tarjetas ── */
+  .s-shelf {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 2.25rem; align-items: center;
+    padding: 2rem 2.25rem; border-radius: 28px; border: 1px solid rgba(255, 255, 255, .14);
+    background-image:
+      radial-gradient(52% 120% at 0% 0%, rgba(170, 135, 245, .50) 0%, rgba(170, 135, 245, 0) 62%),
+      radial-gradient(46% 110% at 100% 100%, rgba(226, 140, 236, .34) 0%, rgba(226, 140, 236, 0) 66%),
+      radial-gradient(30% 70% at 62% 0%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(135deg, #5E4890 0%, #3E2F63 100%);
+    background-size: auto; background-repeat: no-repeat;
+    box-shadow: none;
+  }
+  .s-shelf::before {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .55;
+    background: url('/brand/patterns/pattern-dark.svg') 0 0 / 460px 460px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 34%); mask-image: linear-gradient(90deg, #000 0, transparent 34%);
+  }
+  .s-shelf-right::before { -webkit-mask-image: linear-gradient(270deg, #000 0, transparent 34%); mask-image: linear-gradient(270deg, #000 0, transparent 34%); }
+  .s-shelf::after {
+    content: ''; position: absolute; z-index: -1; right: -90px; top: -90px; width: 340px; height: 340px; border-radius: 50%; pointer-events: none;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .13) 0 1.5px, rgba(255, 255, 255, 0) 1.5px 26px);
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 70%); mask-image: radial-gradient(circle, #000 0, transparent 70%);
+  }
+  .s-shelf-right::after { right: auto; left: -90px; }
+  .s-shelf-row { border-radius: 22px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
+  .s-shelf-right { grid-template-columns: minmax(0, 1fr) 280px; }
+  .s-shelf-right .s-shelf-head { order: 2; }
+  .s-shelf-head, .s-shelf-right .s-shelf-head {
+    flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 1.25rem; margin: 0;
+  }
+  .s-shelf-right .s-shelf-head > div { text-align: left; }
+  .s-shelf-eyebrow { font-size: .8125rem; margin-bottom: 8px; }
+  .s-shelf-head h2 { font-size: 2rem; line-height: 1.12; }
+  .s-shelf-head p { font-size: 1.0625rem; margin-top: 10px; max-width: 26ch; }
+  .s-shelf-link {
+    background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 100px; padding: 10px 14px 10px 18px !important; gap: 10px;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .s-shelf-link:hover { background: rgba(255, 255, 255, .24) !important; transform: translateY(-1px); }
+  .s-shelf-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 14px; }
+  .s-shelf-row > .s-card:nth-child(n+4) { display: none; }
+  .s-shelf .s-card-img { aspect-ratio: 1 / 1.02; }
+  .s-shelf .s-card-body { padding: .85rem 1rem 1rem; }
+
+  /* ── Galería: título + botón a la izquierda, collage a la derecha ───── */
+  .s-gallery-sec .s-wrap {
+    display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); column-gap: 3rem; align-items: center;
+  }
+  .s-gallery-sec .s-section-head, .s-gallery-sec .s-section-head.s-head-center {
+    grid-column: 1; grid-row: 1; align-self: end; margin: 0 0 1.25rem; text-align: left; align-items: flex-start;
+  }
+  .s-gallery-sec .s-section-head .s-h2 { font-size: 2.1rem; line-height: 1.12; }
+  .s-gallery-sec .s-collage { grid-column: 2; grid-row: 1 / span 2; }
+  .s-gallery-sec .s-sec-btn { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
+  .s-gallery-sec .s-sec-btn > div { justify-content: flex-start !important; }
+  .s-gallery-sec { padding-bottom: 1.25rem; }
+  .s-ig-sec { padding-top: 0; padding-bottom: 3.75rem; }
+
+  /* ── Bandas violetas (CTA): degradé con brillos, anillos de luz, patrón de la marca en los bordes y la mascota asomando ── */
+  .s-cta, .i-cta {
+    position: relative; overflow: hidden; isolation: isolate;
+    background-image:
+      url('/brand/icon-gem.svg'), url('/brand/icon-sparkle.svg'),
+      radial-gradient(55% 130% at 12% 0%, rgba(176, 140, 240, .50) 0%, rgba(176, 140, 240, 0) 65%),
+      radial-gradient(42% 120% at 100% 100%, rgba(226, 150, 240, .30) 0%, rgba(226, 150, 240, 0) 70%),
+      linear-gradient(135deg, #6B5291 0%, #4A386B 100%);
+    background-repeat: no-repeat; background-size: 52px 52px, 30px 30px, auto, auto, auto;
+    background-position: left 7% top 26%, left 15% top 74%, 0 0, 0 0, 0 0;
+    box-shadow: 0 22px 50px rgba(59, 45, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .18);
+  }
+  .s-cta::before, .i-cta::before {
+    content: ''; display: block; position: absolute; z-index: -1; inset: 0; width: auto; height: auto; border-radius: 0; pointer-events: none; opacity: .5;
+    background: url('/brand/patterns/pattern-dark.svg') 0 0 / 460px 460px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 24%, transparent 76%, #000 100%); mask-image: linear-gradient(90deg, #000 0, transparent 24%, transparent 76%, #000 100%);
+  }
+  .s-cta::after, .i-cta::after {
+    content: ''; display: block; position: absolute; z-index: -1; right: -120px; top: -150px; left: auto; bottom: auto; width: 440px; height: 440px; border-radius: 50%; pointer-events: none;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .14) 0 1.5px, rgba(255, 255, 255, 0) 1.5px 30px);
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 70%); mask-image: radial-gradient(circle, #000 0, transparent 70%);
+  }
+  .i-cta { background-size: 46px 46px, 26px 26px, auto, auto, auto; background-position: left 47% top 22%, left 53% top 68%, 0 0, 0 0, 0 0; }
+  .i-cta::before { -webkit-mask-image: linear-gradient(270deg, #000 0, transparent 18%); mask-image: linear-gradient(270deg, #000 0, transparent 18%); }
+
+  /* ── Footer: degradé profundo, patrón solo en los bordes, mascota de marca y esquinas redondeadas ── */
+  .s-footer {
+    position: relative; overflow: hidden; isolation: isolate; border-radius: 56px 56px 0 0; margin-top: 1rem; padding: 3.5rem 0 1.5rem;
+    background-image:
+      radial-gradient(46% 120% at 0% 0%, rgba(140, 104, 215, .30) 0%, rgba(140, 104, 215, 0) 64%),
+      radial-gradient(40% 100% at 100% 100%, rgba(212, 138, 230, .20) 0%, rgba(212, 138, 230, 0) 70%),
+      linear-gradient(180deg, #43345F 0%, #2F2447 100%);
+    background-size: auto; background-repeat: no-repeat;
+  }
+  .s-footer::before {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .55;
+    background: url('/brand/patterns/pattern-dark.svg') 0 0 / 520px 520px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 30%);
+            mask-image: linear-gradient(90deg, #000 0, transparent 30%);
+  }
+  .s-footer::after {
+    content: ''; position: absolute; z-index: -1; right: -1%; bottom: -30px; width: 250px; height: 235px; pointer-events: none; opacity: .3;
+    background: url('/brand/mascota-aro.png') center / contain no-repeat; filter: grayscale(.2) brightness(1.6);
+  }
+  .s-footer-grid { grid-template-columns: 1.6fr 1fr 1fr; gap: 3rem; align-items: start; }
+  .s-footer-bottom { margin-top: 2rem; }
+  .s-footer h4 { color: #CDB8FF; }
+  .s-footer a { transition: color .15s ease, transform .15s ease; }
+  .s-footer a:hover { transform: translateX(4px); }
+
+  /* ── Catálogo: la barra de filtros en una sola fila ────────────────── */
+  .p-filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 1rem; }
+  .p-filters-row { display: contents; }
+  .p-filters .p-chips { order: 1; margin: 0; }
+  .p-seg { order: 2; }
+  .p-count { order: 3; margin-left: auto; }
+  .p-sort { order: 4; height: 40px; }
+
+  /* ── Cómo pedir: el aviso se leía en tres líneas sueltas ───────────── */
+  .i-alert p strong { display: inline; font-size: inherit; line-height: inherit; }
+
+  /* ── Sobre mí: las tres tarjetas ocupan el mismo ancho que "Lo que me mueve" ── */
+  .i-about-wrap { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+  .i-about { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+
+  /* ── Páginas de info: la banda violeta pasa a ser una tarjeta redondeada, como en el inicio ── */
+  .i-cta { max-width: min(1152px, calc(100% - 3rem)); margin: 2.25rem auto 2.5rem; border-radius: 28px; }
+  .i-cta-in { max-width: none; padding: 2.4rem 3rem; }
+}
+
+/* ── Detalle del producto en escritorio: textos más compactos ─────────── */
+@media (min-width: 1025px) {
+  .p-detail { gap: 2.5rem; padding: .9rem 0 2.5rem; }
+  .p-info { gap: 11px; }
+  .p-series { font-size: .64rem; }
+  .p-title h1 { font-size: clamp(1.45rem, 2.1vw, 1.8rem); line-height: 1.15; }
+  .p-price { padding: 11px 12px 13px; border-radius: 16px; }
+  .p-price-main { font-size: 1.45rem; padding: 2px 4px 8px; }
+  .p-price-old { font-size: .85rem; }
+  .p-price-tag { font-size: .62rem; padding: 2px 8px; }
+  .p-price-pay { font-size: .6rem; padding: 7px 4px 7px; }
+  .p-split > div { padding: 8px 12px; border-radius: 11px; }
+  .p-split span { font-size: .66rem; }
+  .p-split strong { font-size: 1rem; }
+  .p-split em { font-size: .5rem; }
+  .p-specs > div { padding: 7px 12px; }
+  .p-specs span { font-size: .56rem; }
+  .p-specs strong { font-size: .78rem; }
+  .p-desc { font-size: .86rem; line-height: 1.5; }
+  .p-cta .s-btn { padding: .7rem 1.4rem; font-size: .92rem; }
+  .p-about { gap: 12px; margin-top: 16px; }
+  .p-about section { padding: 13px 16px; border-radius: 16px; }
+  .p-about h3 { font-size: .9rem; margin-bottom: 6px; }
+  .p-about p { font-size: .84rem; line-height: 1.5; }
+  .p-steps { gap: 8px; }
+  .p-steps li { font-size: .84rem; line-height: 1.45; gap: 9px; }
+  .p-steps b { flex: 0 0 20px; height: 20px; border-radius: 10px; font-size: .7rem; }
+  .p-note { font-size: .68rem; }
+  /* modal "Quiero pedir": más ancho en escritorio */
+  .p-sheet { max-width: 480px; }
+  /* bloque "3 cuotas" de la ficha */
+  .p-price-cuotas { padding: 9px 10px 10px; }
+  .p-cuotas { gap: 6px; }
+  .p-cuotas-tag { font-size: .66rem; padding: 3px 9px; }
+  .p-cuotas-main { padding: 7px 13px; border-radius: 11px; }
+  .p-cuotas-main span { font-size: .78rem; }
+  .p-cuotas-main strong { font-size: 1.1rem; }
+  .p-cuotas-sub { font-size: .72rem; padding: 0 4px; }
+  .p-cuotas-how { font-size: .7rem; padding: 0 4px; gap: 6px; }
+  .p-cuotas-how svg { width: 14px; height: 14px; margin-top: 1px; }
+  .p-cuotas-back { font-size: .7rem; padding: 2px 4px; }
+  .p-related { padding: 1.75rem 0 2.5rem; }
+  .p-related h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+}
