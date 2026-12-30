@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight, Crop } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Check, Upload, Eye, EyeOff, Copy, Search, Star, ChevronLeft, ChevronRight, Crop, Sparkles } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import CoverEditor from '@/components/admin/CoverEditor'
@@ -11,6 +11,7 @@ import { MAX_IMAGES } from '@/lib/productImages'
 import { customBg, AUTO_BG_PICKER, BG_PRESETS } from '@/lib/productBg'
 import { compressImage, MAX_RAW_BYTES } from '@/lib/compressImage'
 import { cuotasOf } from '@/lib/cuotas'
+import { descParagraphs, GOOGLE_MAX } from '@/lib/productDesc'
 import { Product } from '@/types'
 
 type Form = Omit<Product, 'id'>
@@ -46,6 +47,8 @@ export default function AdminProductsPage() {
   const [origText, setOrigText] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [describing, setDescribing] = useState(false)
+  const [descError, setDescError] = useState('')
   const [formError, setFormError] = useState('')
   const [toDelete, setToDelete] = useState<Product | null>(null)
   const [busy, setBusy] = useState(false)
@@ -85,6 +88,24 @@ export default function AdminProductsPage() {
     } catch (e) {
       setFormError(e instanceof Error ? e.message : 'No se pudo guardar. Probá de nuevo.')
     } finally { setSaving(false) }
+  }
+
+  // Pide a la IA una descripción con el nombre, la serie y lo que ya escribiste (se usa como notas).
+  const generateDesc = async () => {
+    if (describing) return
+    setDescError('')
+    if (!form.name.trim()) { setDescError('Poné primero el nombre del personaje.'); return }
+    setDescribing(true)
+    try {
+      const res = await fetch('/api/admin/describe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.name, series: form.series, category: form.category, size: form.size, notes: form.desc }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.description) { setDescError(data.error || 'No se pudo generar la descripción. Probá de nuevo.'); return }
+      setForm(f => ({ ...f, desc: data.description }))
+    } catch { setDescError('No se pudo conectar. Revisá tu conexión y probá de nuevo.') }
+    finally { setDescribing(false) }
   }
 
   const handleUpload = async (files: FileList | null) => {
@@ -320,8 +341,22 @@ export default function AdminProductsPage() {
                 })()}
                 <span className="a-help">Arrastrá las fotos o usá las flechas para ordenarlas · la primera es la que se ve en el catálogo · se optimizan solas para que pesen poco.</span>
               </div>
-              <div className="a-field full"><label>Descripción</label>
-                <textarea className="a-input" rows={3} value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Detalles de la figura, materiales, acabado…" />
+              <div className="a-field full">
+                <div className="a-desc-head">
+                  <label>Descripción</label>
+                  <button type="button" className="a-btn-outline a-ai-btn" disabled={describing} onClick={generateDesc}>
+                    <Sparkles size={15} /> {describing ? 'Escribiendo…' : form.desc?.trim() ? 'Mejorar con IA' : 'Generar con IA'}
+                  </button>
+                </div>
+                <textarea className="a-input" rows={8} value={form.desc} onChange={e => { setForm(f => ({ ...f, desc: e.target.value })); if (descError) setDescError('') }} placeholder="Detalles de la figura, materiales, acabado…" />
+                {descError && <span className="a-help" style={{ color: 'var(--a-error)' }} role="alert">{descError}</span>}
+{(() => {
+                  const g = descParagraphs(form.desc)[0]?.length ?? 0
+                  return <span className={`a-help a-gcount${g > GOOGLE_MAX ? ' over' : ''}`}>
+                    Texto para Google (primer párrafo): <b>{g}/{GOOGLE_MAX}</b> caracteres{g > GOOGLE_MAX ? ' · se va a cortar en Google, acortalo' : ''}. El resto de los párrafos cuenta sobre el personaje y se ve en la página de la figura.
+                  </span>
+                })()}
+                <span className="a-help">La IA escribe los dos párrafos con el nombre, la serie y el tamaño. Si ya escribiste algo, lo toma como notas y lo reescribe. Revisá siempre el texto antes de guardar: puede equivocarse con personajes poco conocidos.</span>
               </div>
               <div className="a-field full"><label>Color de fondo de la foto</label>
                 <div className="a-bg-row">

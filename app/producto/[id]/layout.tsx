@@ -3,6 +3,7 @@ import { getPublicCatalog } from '@/lib/publicProducts'
 import { SITE_URL } from '@/lib/siteUrl'
 import { formatSize } from '@/lib/format'
 import type { Product } from '@/types'
+import { googleSnippet } from '@/lib/productDesc'
 
 async function findProduct(id: string): Promise<Product | undefined> {
   const catalog = await getPublicCatalog()
@@ -16,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const p = await findProduct(id)
   if (!p) return { title: 'Figura no encontrada', robots: { index: false, follow: true } }
   const quien = [p.name, p.series].filter(Boolean).join(' · ')
-  const base = p.description?.trim() || `Figura de ${p.name}${p.series ? ` (${p.series})` : ''} en resina, pintada a mano y con aerógrafo${p.size ? `, ${formatSize(p.size)}` : ''}. Hecha a pedido en Argentina.`
-  const description = clip(`${base} Pedila por WhatsApp.`.replace(/\s+/g, ' '), 158)
+  const base = googleSnippet(p.description) || `Figura de ${p.name}${p.series ? ` (${p.series})` : ''} en resina, pintada a mano y con aerógrafo${p.size ? `, ${formatSize(p.size)}` : ''}. Hecha a pedido en Argentina.`
+  const description = clip((base.length <= 135 ? `${base} Pedila por WhatsApp.` : base).replace(/\s+/g, ' '), 158)
   const title = `${quien} – figura en resina hecha a mano`
   return {
     title, description,

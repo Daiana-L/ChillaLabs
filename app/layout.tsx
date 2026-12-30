@@ -19,7 +19,7 @@ import Analytics from '@/components/Analytics'
 // El contenido del sitio se edita desde el panel, así que se lee en cada request.
 export const dynamic = 'force-dynamic'
 
-const DESCRIPTION = 'Figuras de anime y videojuegos en resina, pintadas a mano y con aerógrafo. Hechas a pedido en Argentina. Elegí tu personaje y pedilo por WhatsApp.'
+const DESCRIPTION = 'Figuras de anime y videojuegos en resina, pintadas a mano y hechas a pedido en Argentina. También figuras personalizadas. Pedilas por WhatsApp.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

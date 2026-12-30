@@ -19,6 +19,7 @@ import { listPriceOf, offPercent } from '@/lib/pricing'
 import { customBg } from '@/lib/productBg'
 import { waLink, waProductMessage } from '@/lib/whatsapp'
 import { ProductDetailSkeleton } from '@/components/Skeletons'
+import { descParagraphs } from '@/lib/productDesc'
 
 const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nuevo.'
 
@@ -221,7 +222,7 @@ export default function ProductoPage() {
               {(product.desc || product.description) && (
                 <section>
                   <h3>Sobre esta figura</h3>
-                  <p>{product.desc || product.description}</p>
+                  {descParagraphs(product.desc || product.description).map((t, i) => <p key={i}>{t}</p>)}
                 </section>
               )}
               <section>
