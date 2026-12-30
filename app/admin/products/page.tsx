@@ -10,13 +10,14 @@ import { formatARS, formatUSD } from '@/lib/format'
 import { MAX_IMAGES } from '@/lib/productImages'
 import { customBg, AUTO_BG_PICKER, BG_PRESETS } from '@/lib/productBg'
 import { compressImage, MAX_RAW_BYTES } from '@/lib/compressImage'
+import { cuotasOf } from '@/lib/cuotas'
 import { Product } from '@/types'
 
 type Form = Omit<Product, 'id'>
 
 const EMPTY: Form = {
   name: '', series: '', price: 0, type: 'preventa', category: 'Anime',
-  size: '', bg: '', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true,
+  size: '', bg: '', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true, cuotas: false,
 }
 const CATEGORIES = ['Anime', 'Videojuegos', 'Originales']
 
@@ -26,6 +27,7 @@ type Sort = 'new' | 'name' | 'priceUp' | 'priceDown'
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[] | null>(null)
   const [rate, setRate] = useState<number | null>(null)
+  const [nave, setNave] = useState<{ enabled: boolean; rate: number } | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -51,6 +53,7 @@ export default function AdminProductsPage() {
   const load = () => getAllProducts().then(setProducts)
   useEffect(() => {
     load()
+    fetch('/api/admin/site', { credentials: 'include' }).then(r => (r.ok ? r.json() : null)).then(c => { if (c?.settings?.cuotas) setNave(c.settings.cuotas) }).catch(() => {})
     fetch('/api/admin/dolar', { credentials: 'include' }).then(r => (r.ok ? r.json() : null)).then(d => setRate(d?.rate ?? null)).catch(() => {})
     if (new URLSearchParams(window.location.search).get('nuevo') === '1') openNew()
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,7 +62,7 @@ export default function AdminProductsPage() {
 
   const toForm = (p: Product): Form => ({
     name: p.name, series: p.series, price: p.price, originalPrice: p.originalPrice, type: p.type, category: p.category, size: p.size,
-    bg: p.bg, images: p.images?.length ? p.images : p.image ? [p.image] : [], desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false,
+    bg: p.bg, images: p.images?.length ? p.images : p.image ? [p.image] : [], desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false, cuotas: !!p.cuotas,
   })
   const openNew = () => { setForm(EMPTY); setPriceText(''); setOrigText(''); setEditId(null); setFormError(''); setModal('new') }
   const openEdit = (p: Product) => { setEditId(p.id); setForm(toForm(p)); setPriceText(String(p.price)); setOrigText(p.originalPrice ? String(p.originalPrice) : ''); setFormError(''); setModal('edit') }
@@ -331,6 +334,10 @@ export default function AdminProductsPage() {
                 </div>
                 <span className="a-help">Es el color que se ve <b>detrás de la figura</b> cuando la foto no ocupa todo el espacio (fotos verticales o con fondo transparente). En «Automático» se usa el degradado de la web.</span>
               </div>
+              <label className="a-field a-switch-row"><span><b>Ofrecer en 3 cuotas con tarjeta</b>
+                <small>{!nave?.enabled ? 'Las cuotas están apagadas en Web › Logo.' : rate && form.price ? (() => { const c = cuotasOf(form.price * rate, nave.rate); return c ? `Sale en la sección de cuotas del inicio: 3 de ${formatARS(c.each)} (total ${formatARS(c.total)}), con la tasa de Nave de ${String(nave.rate).replace('.', ',')} %.` : 'Revisá la tasa de Nave.' })() : 'Sale en la sección de cuotas del inicio, con el valor de cada cuota calculado con la tasa de Nave.'}</small></span>
+                <input type="checkbox" className="a-switch" checked={!!form.cuotas} onChange={e => setForm(f => ({ ...f, cuotas: e.target.checked }))} />
+              </label>
               <label className="a-field a-switch-row"><span><b>Visible en la tienda</b><small>Si la apagás, queda guardada pero nadie la ve.</small></span>
                 <input type="checkbox" className="a-switch" checked={form.active !== false} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />
               </label>

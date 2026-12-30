@@ -171,7 +171,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     {
       id: 'cuotas', type: 'products', visible: true, variant: 'cuotas',
       eyebrow: 'Tarjeta de crédito', title: 'Llevátela en 3 cuotas',
-      subtitle: 'Con Visa o Mastercard. Pagás todo en cuotas y empiezo a fabricar tu figura.',
+      subtitle: 'Con Visa o Mastercard, pagando con QR. Empiezo a fabricar tu figura apenas se acredita.',
       limit: 4,
       buttons: [{ label: 'Ver todos', kind: 'link', href: '/catalogo', style: 'outline' }],
     },

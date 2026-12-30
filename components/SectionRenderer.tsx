@@ -15,7 +15,7 @@ import AutoScroll from './AutoScroll'
 import { rich } from '@/lib/rich'
 import { useSite } from '@/lib/SiteContext'
 import { cuotasOf } from '@/lib/cuotas'
-import { CreditCard as CardIcon, Package } from 'lucide-react'
+import { CreditCard as CardIcon, Package, QrCode } from 'lucide-react'
 import { formatARS } from '@/lib/format'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
@@ -98,9 +98,9 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
   if (list.length === 0) return null
 
   if (section.variant === 'cuotas') {
-    // Solo figuras con precio en pesos, y solo si las cuotas están activadas en el panel.
+    // Solo las figuras que se marcaron "en 3 cuotas" en el panel, con precio en pesos, y solo si las cuotas están activadas.
     if (!settings.cuotas?.enabled) return null
-    const rows = pool.filter(p => !p.priceUnavailable).slice(0, section.limit || 4)
+    const rows = pool.filter(p => p.cuotas && !p.priceUnavailable).slice(0, section.limit || 4)
       .map(p => ({ p, c: cuotasOf(p.price, settings.cuotas.rate) })).filter(x => x.c)
     if (rows.length === 0) return null
     const link = section.buttons?.find(b => b.kind === 'link')
@@ -109,23 +109,28 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
       <section className="s-section s-cc-sec">
         <div className="s-wrap">
           <div className="s-cc">
-            {/* Tarjeta de crédito ilustrada */}
-            <div className="s-cc-card" aria-hidden="true">
-              <div className="s-cc-top">
-                <span className="s-cc-chip" />
-                <img className="s-cc-mark" src="/brand/mascota-mark.png" alt="" />
-              </div>
-              <div className="s-cc-big"><b>{count}</b><span>cuotas</span></div>
-              <div className="s-cc-bottom">
-                <span>Tarjeta de crédito</span>
-                <strong>Visa · Mastercard</strong>
-              </div>
-            </div>
-            {/* Lista de figuras con el valor de cada cuota */}
-            <div className="s-cc-panel">
+            <div className="s-cc-left">
               <span className="s-cc-eyebrow"><CardIcon size={16} aria-hidden /> {section.eyebrow || 'Tarjeta de crédito'}</span>
               <h2>{section.title}</h2>
               {section.subtitle && <p className="s-cc-sub">{section.subtitle}</p>}
+              {/* Tarjeta de crédito ilustrada (adelante) con otra tarjeta asomando atrás */}
+              <div className="s-cc-visual" aria-hidden="true">
+                <div className="s-cc-card back" />
+                <div className="s-cc-card front">
+                  <div className="s-cc-top">
+                    <span className="s-cc-chip" />
+                    <svg className="s-cc-wave" width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7c3 3.6 3 8.4 0 12"/><path d="M9 4c4.6 5.4 4.6 12.6 0 18"/><path d="M14 1c6.2 7.2 6.2 16.8 0 24"/></svg>
+                    <span className="s-cc-brand"><img src="/brand/mascota-mark.png" alt="" />ChillaLabs</span>
+                  </div>
+                  <div className="s-cc-big"><b>{count}</b><span>cuotas</span><i><QrCode size={15} strokeWidth={2.4} /> Pagá con QR</i></div>
+                  <div className="s-cc-bottom">
+                    <div><small>Tarjeta de crédito</small><strong>Visa · Mastercard</strong></div>
+                    <span className="s-cc-rings"><i /><i /></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="s-cc-panel">
               <ul className="s-cc-list">
                 {rows.map(({ p, c }) => (
                   <li key={p.id}>
@@ -136,7 +141,6 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
                       <span className="s-cc-info">
                         <strong>{p.name}</strong>
                         <small>{p.series}</small>
-                        <em>Precio {formatARS(p.price)}</em>
                       </span>
                       <span className="s-cc-amt">
                         <small>{c!.count} cuotas de</small>

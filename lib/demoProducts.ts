@@ -23,4 +23,6 @@ for (const [id, was] of [[101, 260], [104, 230]] as const) { const p = DEMO_PROD
 for (const id of [106]) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) { p.type = 'stock'; p.stock = 2 } }
 // Colores de fondo de foto de ejemplo (el resto queda en "Automático").
 for (const [id, bg] of [[101, '#FDEBE1'], [104, '#2A2238']] as const) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) p.bg = bg }
+// Figuras marcadas "en 3 cuotas" (en el panel real se marca al crear/editar cada figura).
+for (const id of [101, 102, 104, 105]) { const p = DEMO_PRODUCTS.find(x => x.id === id); if (p) p.cuotas = true }
 export const DEMO_RATE = RATE

@@ -116,7 +116,7 @@ export default function ProductoPage() {
   const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4)
   const finalPrice = discount ? Math.round(product.price * (1 - discount.percent / 100)) : product.price
   const deposit = Math.round(finalPrice / 2)
-  const cuotas = settings.cuotas?.enabled ? cuotasOf(finalPrice, settings.cuotas.rate) : null
+  const cuotas = settings.cuotas?.enabled && product.cuotas ? cuotasOf(finalPrice, settings.cuotas.rate) : null
   const pay: PayMode = cuotas ? payPick : 'split'
   const pickPay = (m: PayMode) => { setPayPick(m); track('elegir_forma_pago', { forma_pago: m }) }
   // precio tachado: con código se tacha el precio de lista; si no, el "precio anterior" cargado en el panel
