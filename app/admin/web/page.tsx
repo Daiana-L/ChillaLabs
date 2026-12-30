@@ -121,9 +121,10 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
         </select>
       </div>
       <div className="ed-field"><label>Estilo</label>
-        <select className="form-input" value={s.variant || 'default'} onChange={e => p({ variant: e.target.value as 'default' | 'shelf' })}>
+        <select className="form-input" value={s.variant || 'default'} onChange={e => p({ variant: e.target.value as 'default' | 'shelf' | 'cuotas' })}>
           <option value="default">Clásico (título centrado)</option>
           <option value="shelf">Vitrina (dentro de una tarjeta, con “Ver todos”)</option>
+          <option value="cuotas">3 cuotas con tarjeta (muestra el valor de cada cuota)</option>
         </select>
       </div>
       {s.variant === 'shelf' && (

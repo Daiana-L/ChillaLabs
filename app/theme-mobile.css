@@ -745,20 +745,35 @@
 .p-filterbar { padding-bottom: 0 !important; }
 .p-catalog > .p-state { min-height: 0; padding-top: 1.5rem; }
 
-/* ═══ Forma de pago: una sola opción visible (Seña + resto / 3 cuotas) ═══ */
-.p-pay { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.p-pay-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: rgba(122, 88, 189, .12); border-radius: 14px; }
-.p-pay-tabs button { border: 0; background: transparent; color: var(--deep); font: inherit; font-weight: 800; font-size: 0.9375rem; padding: 9px 8px; border-radius: 11px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
-.p-pay-tabs button:hover:not(.on) { background: rgba(255, 255, 255, .55); }
-.p-pay-tabs button.on { background: #fff; box-shadow: 0 2px 8px rgba(77, 46, 140, .18); color: var(--deep); }
-.p-pay-body { display: flex; flex-direction: column; gap: 6px; }
-.p-pay-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; background: var(--deep); color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(77, 46, 140, .22); }
-.p-pay-main span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; font-size: 1rem; color: #fff; }
-.p-pay-main em { font-style: normal; font-size: 0.875rem; font-weight: 800; background: var(--mint-a, #74D2AC); color: #14452F; border-radius: 100px; padding: 2px 9px; }
-.p-pay-main strong { font-size: 1.5rem; line-height: 1; font-weight: 800; color: #fff; white-space: nowrap; }
-.p-pay-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 6px; }
-.p-pay-sub span { font-weight: 700; font-size: 0.9375rem; color: var(--muted, #6E5F8A); }
-.p-pay-sub strong { font-size: 1rem; font-weight: 800; color: var(--text); white-space: nowrap; }
-.p-pay-note { margin: 0; padding: 0 6px; font-size: 0.9375rem; font-weight: 600; color: var(--muted, #6E5F8A); }
-.p-pay-note strong { color: var(--deep); font-weight: 800; }
-@media (max-width: 360px) { .p-pay-main strong { font-size: 1.3rem; } .p-pay-tabs button { font-size: 0.875rem; } }
+/* ═══ Forma de pago ═══ */
+/* Ficha: dos frases simples */
+.p-pay-lines { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; margin-top: 10px; border-top: 1px solid rgba(122, 88, 189, .22); }
+.p-pay-lines p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.p-pay-lines strong { color: var(--deep); font-weight: 800; }
+.p-pay-lines-card { display: flex; align-items: flex-start; gap: 8px; }
+.p-pay-lines-card svg { flex: none; margin-top: 2px; color: var(--deep); }
+/* Modal: elegir cómo pagar */
+.p-choice { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.p-choice button { display: flex; align-items: flex-start; gap: 12px; text-align: left; width: 100%; font: inherit; color: var(--text); background: #fff; border: 2px solid rgba(122, 88, 189, .25); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.p-choice button:hover:not(.on) { border-color: rgba(122, 88, 189, .55); }
+.p-choice button.on { border-color: var(--deep); box-shadow: 0 4px 12px rgba(77, 46, 140, .16); }
+.p-choice i { flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; border: 2px solid rgba(122, 88, 189, .45); background: #fff; }
+.p-choice button.on i { border-color: var(--deep); background: radial-gradient(circle, var(--deep) 0 45%, #fff 50%); }
+.p-choice span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.p-choice strong { font-size: 1.0625rem; font-weight: 800; color: var(--deep); }
+.p-choice small { font-size: 0.9375rem; line-height: 1.4; color: var(--text-light, #6E5F8A); font-weight: 600; }
+
+/* ═══ Home · sección "3 cuotas con tarjeta": tarjeta violeta vivo, tarjetas blancas con el valor de cada cuota ═══ */
+.s-shelf.s-cuotas { background-image: linear-gradient(180deg, rgba(113, 80, 190, 1) 0, rgba(113, 80, 190, .96) 96px, rgba(113, 80, 190, 0) 150px), url('/brand/patterns/pattern-shelf.svg'), linear-gradient(135deg, #7F5CC4 0%, #553A9B 100%); background-size: 100% 100%, 460px, auto; background-repeat: no-repeat, repeat, no-repeat; background-position: 0 0, 0 0, 0 0; }
+.s-cuotas .s-shelf-head { position: relative; }
+.s-cuotas .s-shelf-eyebrow { white-space: nowrap; }
+@media (max-width: 760px) {
+  .s-cuotas .s-shelf-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .s-cuotas .s-shelf-link { padding: 4px 0 !important; }
+  .s-shelf.s-cuotas { background-image: linear-gradient(180deg, rgba(113, 80, 190, 1) 0, rgba(113, 80, 190, .96) 200px, rgba(113, 80, 190, 0) 250px), url('/brand/patterns/pattern-shelf.svg'), linear-gradient(135deg, #7F5CC4 0%, #553A9B 100%); }
+}
+.s-cuotas .s-shelf-eyebrow { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .18); color: #fff; border-radius: 100px; padding: 4px 12px; margin-bottom: 8px; }
+.s-cuotas .s-shelf-head p { color: #EDE5FB; }
+.s-card-cuotas { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 7px 10px; background: #E6F6EE; color: #14452F; border-radius: 10px; font-size: 1rem; font-weight: 700; line-height: 1.2; }
+.s-card-cuotas svg { flex: none; color: #1F7A55; }
+.s-card-cuotas b { font-weight: 900; white-space: nowrap; }

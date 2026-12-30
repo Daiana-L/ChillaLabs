@@ -45,7 +45,7 @@ export interface ProductsSection extends Base {
   type: 'products'
   eyebrow: string; title: string; subtitle: string
   limit: number
-  variant?: 'default' | 'shelf'   // 'shelf' = vitrina dentro de una tarjeta (estilo marketplace)
+  variant?: 'default' | 'shelf' | 'cuotas'   // 'shelf' = vitrina dentro de una tarjeta; 'cuotas' = tarjeta violeta con el valor de cada cuota
   category?: string               // si se completa, solo muestra figuras de esa categoría
   align?: 'left' | 'right'        // en la vitrina: encabezado a la izquierda (por defecto) o a la derecha
   buttons: ActionButton[]
@@ -167,6 +167,13 @@ export const DEFAULT_CONTENT: SiteContent = {
       subtitle: 'Las piezas más pedidas, hechas una por una.',
       limit: 6,
       buttons: [{ label: 'Ver todo el catálogo', kind: 'link', href: '/catalogo', style: 'outline' }],
+    },
+    {
+      id: 'cuotas', type: 'products', visible: true, variant: 'cuotas',
+      eyebrow: 'Tarjeta de crédito', title: 'Llevátela en 3 cuotas',
+      subtitle: 'Con Visa o Mastercard. Pagás todo en cuotas y empiezo a fabricar tu figura.',
+      limit: 4,
+      buttons: [{ label: 'Ver todos', kind: 'link', href: '/catalogo', style: 'outline' }],
     },
     {
       id: 'videojuegos', type: 'products', visible: true, variant: 'shelf', category: 'Videojuegos',

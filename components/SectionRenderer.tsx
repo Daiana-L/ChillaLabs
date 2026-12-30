@@ -13,6 +13,9 @@ import ProductCard from './ProductCard'
 import ActionButton from './ActionButton'
 import AutoScroll from './AutoScroll'
 import { rich } from '@/lib/rich'
+import { useSite } from '@/lib/SiteContext'
+import { cuotasOf } from '@/lib/cuotas'
+import { CreditCard as CardIcon } from 'lucide-react'
 
 const ICONS: Record<IconName, LucideIcon> = {
   box: Box, layers: Layers, spray: SprayCan, brush: Paintbrush, message: MessageCircle, wallet: Wallet,
@@ -85,10 +88,39 @@ function Carousel({ section }: { section: Extract<Section, { type: 'carousel' }>
 
 function Products({ section }: { section: Extract<Section, { type: 'products' }> }) {
   const { products } = useStore()
+  const { settings } = useSite()
   const cat = (section.category || '').trim().toLowerCase()
   const pool = cat ? products.filter(p => (p.category || '').toLowerCase() === cat) : products
   const list = pool.slice(0, section.limit || 4)
   if (list.length === 0) return null
+
+  if (section.variant === 'cuotas') {
+    // Solo figuras con precio en pesos, y solo si las cuotas están activadas en el panel.
+    if (!settings.cuotas?.enabled) return null
+    const withCuotas = pool.filter(p => !p.priceUnavailable).slice(0, section.limit || 4)
+      .map(p => ({ p, c: cuotasOf(p.price, settings.cuotas.rate) })).filter(x => x.c)
+    if (withCuotas.length === 0) return null
+    const link = section.buttons?.find(b => b.kind === 'link')
+    return (
+      <section className="s-section s-shelf-sec s-cuotas-sec">
+        <div className="s-wrap">
+          <div className="s-shelf s-cuotas">
+            <div className="s-shelf-head">
+              <div>
+                <span className="s-shelf-eyebrow"><CardIcon size={16} aria-hidden /> {section.eyebrow || 'Tarjeta de crédito'}</span>
+                <h2>{section.title}</h2>
+                {section.subtitle && <p>{section.subtitle}</p>}
+              </div>
+              {link && <a className="s-shelf-link" href={link.href || '/catalogo'}>{link.label || 'Ver todos'} <ChevronRight size={16} /></a>}
+            </div>
+            <AutoScroll className="s-grid s-snap s-shelf-row" interval={3800}>
+              {withCuotas.map(({ p, c }) => <ProductCard key={p.id} product={p} cuotas={c} />)}
+            </AutoScroll>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   if (section.variant === 'shelf') {
     const link = section.buttons?.find(b => b.kind === 'link')

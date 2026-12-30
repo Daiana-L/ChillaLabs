@@ -9,7 +9,7 @@ import { waLink } from '@/lib/whatsapp'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { customBg } from '@/lib/productBg'
 import { track } from '@/lib/track'
-import PayOptions, { PayMode } from '@/components/PayOptions'
+import { PayChoice, PayMode } from '@/components/PayOptions'
 import type { CuotasInfo } from '@/lib/cuotas'
 
 interface Props {
@@ -73,7 +73,15 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
             {formatARS(finalPrice)}
             {was && <span className="p-price-tag">{offPercent(was, finalPrice)}% OFF</span>}
           </div>
-          <PayOptions deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={payMode} onMode={onPayMode} />
+          {cuotas ? (
+            <PayChoice deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={payMode} onMode={onPayMode} />
+          ) : (<>
+            <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
+            <div className="p-split">
+              <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
+              <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
+            </div>
+          </>)}
         </div>
 
         <ol className="p-explain">

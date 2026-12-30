@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronRight, ChevronLeft, Package, AlertTriangle, AlertCircle, X } from 'lucide-react'
 import { useStore } from '@/lib/StoreContext'
@@ -11,7 +11,7 @@ import OrderModal from '@/components/OrderModal'
 import { track } from '@/lib/track'
 import { useSite } from '@/lib/SiteContext'
 import { cuotasOf } from '@/lib/cuotas'
-import PayOptions, { PayMode } from '@/components/PayOptions'
+import type { PayMode } from '@/components/PayOptions'
 import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
@@ -25,7 +25,8 @@ export default function ProductoPage() {
   const params = useParams()
   const { products, loading } = useStore()
   const { settings } = useSite()
-  const [payPick, setPayPick] = useState<PayMode>('split')
+  const sp = useSearchParams()
+  const [payPick, setPayPick] = useState<PayMode>(sp.get('pago') === 'cuotas' ? 'cuotas' : 'split')
   const product = products.find(p => p.id === Number(params.id))
   const [codeInput, setCodeInput] = useState('')
   const [codeError, setCodeError] = useState('')
@@ -175,7 +176,11 @@ export default function ProductoPage() {
                 {formatARS(finalPrice)}
                 {was && <span className="p-price-tag">{discount ? discount.percent : offPercent(was, finalPrice)}% OFF</span>}
               </div>
-              <PayOptions deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={pay} onMode={pickPay} />
+              <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
+              <div className="p-split">
+                <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
+                <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
+              </div>
             </div>
 
             <div>
@@ -225,7 +230,6 @@ export default function ProductoPage() {
               <section>
                 <h3>Cómo se paga</h3>
                 <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>
-                {cuotas && <p>Con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong> podés pagar <strong>todo en {cuotas.count} cuotas</strong>: se abona el total de una vez con un <strong>QR</strong>, sin seña ni resto.</p>}
               </section>
             </div>
             <p className="p-note">
