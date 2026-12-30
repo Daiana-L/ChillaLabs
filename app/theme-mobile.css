@@ -744,3 +744,19 @@
 /* La barra de filtros va arriba de todo (incluso del aviso "sin resultados") y las secciones de abajo no repiten el aire */
 .p-filterbar { padding-bottom: 0 !important; }
 .p-catalog > .p-state { min-height: 0; padding-top: 1.5rem; }
+
+/* ═══ Forma de pago: una sola opción visible (Seña + resto / 3 cuotas) ═══ */
+.p-pay { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.p-pay-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: rgba(122, 88, 189, .12); border-radius: 14px; }
+.p-pay-tabs button { border: 0; background: transparent; color: var(--deep); font: inherit; font-weight: 800; font-size: 0.9375rem; padding: 9px 8px; border-radius: 11px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.p-pay-tabs button:hover:not(.on) { background: rgba(255, 255, 255, .55); }
+.p-pay-tabs button.on { background: #fff; box-shadow: 0 2px 8px rgba(77, 46, 140, .18); color: var(--deep); }
+.p-pay-body { display: flex; flex-direction: column; gap: 6px; }
+.p-pay-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; background: var(--deep); color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(77, 46, 140, .22); }
+.p-pay-main span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; font-size: 1rem; color: #fff; }
+.p-pay-main em { font-style: normal; font-size: 0.875rem; font-weight: 800; background: var(--mint-a, #74D2AC); color: #14452F; border-radius: 100px; padding: 2px 9px; }
+.p-pay-main strong { font-size: 1.5rem; line-height: 1; font-weight: 800; color: #fff; white-space: nowrap; }
+.p-pay-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 6px; }
+.p-pay-sub span { font-weight: 700; font-size: 0.9375rem; color: var(--muted, #6E5F8A); }
+.p-pay-sub strong { font-size: 1rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+@media (max-width: 360px) { .p-pay-main strong { font-size: 1.3rem; } .p-pay-tabs button { font-size: 0.875rem; } }

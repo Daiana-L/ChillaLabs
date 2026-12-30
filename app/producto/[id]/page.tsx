@@ -9,6 +9,9 @@ import WhatsAppIcon from '@/components/WhatsAppIcon'
 import StateIllustration from '@/components/StateIllustration'
 import OrderModal from '@/components/OrderModal'
 import { track } from '@/lib/track'
+import { useSite } from '@/lib/SiteContext'
+import { cuotasOf } from '@/lib/cuotas'
+import PayOptions, { PayMode } from '@/components/PayOptions'
 import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
@@ -21,6 +24,8 @@ const CODE_ERR = 'Ese código no existe o ya venció. Revisalo e intentá de nue
 export default function ProductoPage() {
   const params = useParams()
   const { products, loading } = useStore()
+  const { settings } = useSite()
+  const [payPick, setPayPick] = useState<PayMode>('split')
   const product = products.find(p => p.id === Number(params.id))
   const [codeInput, setCodeInput] = useState('')
   const [codeError, setCodeError] = useState('')
@@ -110,9 +115,12 @@ export default function ProductoPage() {
   const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4)
   const finalPrice = discount ? Math.round(product.price * (1 - discount.percent / 100)) : product.price
   const deposit = Math.round(finalPrice / 2)
+  const cuotas = settings.cuotas?.enabled ? cuotasOf(finalPrice, settings.cuotas.rate) : null
+  const pay: PayMode = cuotas ? payPick : 'split'
+  const pickPay = (m: PayMode) => { setPayPick(m); track('elegir_forma_pago', { forma_pago: m }) }
   // precio tachado: con código se tacha el precio de lista; si no, el "precio anterior" cargado en el panel
   const was = discount ? product.price : listPriceOf(product)
-  const message = () => waProductMessage(product, productUrl(), discount ?? undefined)
+  const message = () => waProductMessage(product, productUrl(), discount ?? undefined, pay === 'cuotas' && cuotas ? cuotas : undefined)
   const multi = gallery.length > 1
   const go = (d: number) => setIdx(i => (i + d + gallery.length) % gallery.length)
 
@@ -167,11 +175,7 @@ export default function ProductoPage() {
                 {formatARS(finalPrice)}
                 {was && <span className="p-price-tag">{discount ? discount.percent : offPercent(was, finalPrice)}% OFF</span>}
               </div>
-              <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
-              <div className="p-split">
-                <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
-                <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
-              </div>
+              <PayOptions deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={pay} onMode={pickPay} />
             </div>
 
             <div>
@@ -221,6 +225,7 @@ export default function ProductoPage() {
               <section>
                 <h3>Cómo se paga</h3>
                 <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>
+                {cuotas && <p>Con <strong>tarjeta de crédito</strong> podés pagar <strong>todo en {cuotas.count} cuotas</strong>: se abona el total de una vez con un <strong>QR</strong>, sin seña ni resto.</p>}
               </section>
             </div>
             <p className="p-note">
@@ -258,7 +263,7 @@ export default function ProductoPage() {
       )}
 
       {open && (
-        <OrderModal product={product} finalPrice={finalPrice} deposit={deposit} message={message()}
+        <OrderModal product={product} finalPrice={finalPrice} deposit={deposit} cuotas={cuotas} payMode={pay} onPayMode={pickPay} message={message()}
           onClose={closeModal} onFail={m => { setOpen(false); setFailedMsg(m) }} />
       )}
     </div>

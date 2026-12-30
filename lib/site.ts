@@ -89,6 +89,8 @@ export interface SiteSettings {
   logoUrl: string
   footerText: string
   announcement: { enabled: boolean; text: string; href: string }
+  /** Pago completo en 3 cuotas con tarjeta (Nave). `rate` = tasa total que descuenta Nave, en %. */
+  cuotas: { enabled: boolean; rate: number }
 }
 export interface SiteContent { settings: SiteSettings; home: Section[] }
 
@@ -141,6 +143,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     logoUrl: '/chilla-logo.png',
     footerText: 'Figuras a pedido en resina, pintadas a mano y con aerógrafo. Hechas en Argentina, una por una, de anime y videojuegos.',
     announcement: { enabled: false, text: '', href: '' },
+    cuotas: { enabled: true, rate: 12.78 },
   },
   home: [
     {

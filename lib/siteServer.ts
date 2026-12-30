@@ -49,7 +49,8 @@ export async function getSiteContent(fresh = false): Promise<SiteContent> {
   const stored = await readJson<Partial<SiteContent>>('content')
   const value: SiteContent = {
     settings: { ...DEFAULT_CONTENT.settings, ...(stored?.settings ?? {}),
-      announcement: { ...DEFAULT_CONTENT.settings.announcement, ...(stored?.settings?.announcement ?? {}) } },
+      announcement: { ...DEFAULT_CONTENT.settings.announcement, ...(stored?.settings?.announcement ?? {}) },
+      cuotas: { ...DEFAULT_CONTENT.settings.cuotas, ...(stored?.settings?.cuotas ?? {}) } },
     home: stored?.home ?? DEFAULT_CONTENT.home,
   }
   contentCache = { at: Date.now(), value }
