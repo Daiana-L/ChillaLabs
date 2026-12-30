@@ -15,7 +15,10 @@ import AutoScroll from './AutoScroll'
 import { rich } from '@/lib/rich'
 import { useSite } from '@/lib/SiteContext'
 import { cuotasOf } from '@/lib/cuotas'
-import { CreditCard as CardIcon } from 'lucide-react'
+import { CreditCard as CardIcon, Package } from 'lucide-react'
+import { formatARS } from '@/lib/format'
+import { frameStyle } from '@/lib/coverFrame'
+import { customBg } from '@/lib/productBg'
 
 const ICONS: Record<IconName, LucideIcon> = {
   box: Box, layers: Layers, spray: SprayCan, brush: Paintbrush, message: MessageCircle, wallet: Wallet,
@@ -97,25 +100,55 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
   if (section.variant === 'cuotas') {
     // Solo figuras con precio en pesos, y solo si las cuotas están activadas en el panel.
     if (!settings.cuotas?.enabled) return null
-    const withCuotas = pool.filter(p => !p.priceUnavailable).slice(0, section.limit || 4)
+    const rows = pool.filter(p => !p.priceUnavailable).slice(0, section.limit || 4)
       .map(p => ({ p, c: cuotasOf(p.price, settings.cuotas.rate) })).filter(x => x.c)
-    if (withCuotas.length === 0) return null
+    if (rows.length === 0) return null
     const link = section.buttons?.find(b => b.kind === 'link')
+    const count = rows[0].c!.count
     return (
-      <section className="s-section s-shelf-sec s-cuotas-sec">
+      <section className="s-section s-cc-sec">
         <div className="s-wrap">
-          <div className="s-shelf s-cuotas">
-            <div className="s-shelf-head">
-              <div>
-                <span className="s-shelf-eyebrow"><CardIcon size={16} aria-hidden /> {section.eyebrow || 'Tarjeta de crédito'}</span>
-                <h2>{section.title}</h2>
-                {section.subtitle && <p>{section.subtitle}</p>}
+          <div className="s-cc">
+            {/* Tarjeta de crédito ilustrada */}
+            <div className="s-cc-card" aria-hidden="true">
+              <div className="s-cc-top">
+                <span className="s-cc-chip" />
+                <img className="s-cc-mark" src="/brand/mascota-mark.png" alt="" />
               </div>
-              {link && <a className="s-shelf-link" href={link.href || '/catalogo'}>{link.label || 'Ver todos'} <ChevronRight size={16} /></a>}
+              <div className="s-cc-big"><b>{count}</b><span>cuotas</span></div>
+              <div className="s-cc-bottom">
+                <span>Tarjeta de crédito</span>
+                <strong>Visa · Mastercard</strong>
+              </div>
             </div>
-            <AutoScroll className="s-grid s-snap s-shelf-row" interval={3800}>
-              {withCuotas.map(({ p, c }) => <ProductCard key={p.id} product={p} cuotas={c} />)}
-            </AutoScroll>
+            {/* Lista de figuras con el valor de cada cuota */}
+            <div className="s-cc-panel">
+              <span className="s-cc-eyebrow"><CardIcon size={16} aria-hidden /> {section.eyebrow || 'Tarjeta de crédito'}</span>
+              <h2>{section.title}</h2>
+              {section.subtitle && <p className="s-cc-sub">{section.subtitle}</p>}
+              <ul className="s-cc-list">
+                {rows.map(({ p, c }) => (
+                  <li key={p.id}>
+                    <a className="s-cc-row" href={`/producto/${p.id}?pago=cuotas`}>
+                      <span className="s-cc-thumb" style={customBg(p.bg) ? { background: customBg(p.bg) } : undefined}>
+                        {p.image ? <img src={p.image} alt="" loading="lazy" style={frameStyle(p.cover)} /> : <Package size={26} aria-hidden />}
+                      </span>
+                      <span className="s-cc-info">
+                        <strong>{p.name}</strong>
+                        <small>{p.series}</small>
+                        <em>Precio {formatARS(p.price)}</em>
+                      </span>
+                      <span className="s-cc-amt">
+                        <small>{c!.count} cuotas de</small>
+                        <strong>{formatARS(c!.each)}</strong>
+                        <em>Total {formatARS(c!.total)}</em>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {link && <a className="s-cc-more" href={link.href || '/catalogo'}>{link.label || 'Ver todos'} <ChevronRight size={18} /></a>}
+            </div>
           </div>
         </div>
       </section>
