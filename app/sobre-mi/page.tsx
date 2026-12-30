@@ -5,7 +5,11 @@ import InfoCta from '@/components/InfoCta'
 import InstagramBlock from '@/components/InstagramBlock'
 import AutoScroll from '@/components/AutoScroll'
 
-export const metadata = { title: 'Sobre mí – ChillaLabs' }
+export const metadata = {
+  title: 'Sobre mí: quién hace las figuras ChillaLabs',
+  description: 'Conocé a la persona detrás de ChillaLabs: figuras de anime y videojuegos en resina, hechas y pintadas a mano en Argentina, con mucho cariño por cada pedido.',
+  alternates: { canonical: '/sobre-mi' },
+}
 
 const BLOCKS = [
   { image: '/sobre-mi/molde.jpg', pos: '50% 18%', alt: 'Figura gris sin pintar sobre una plataforma giratoria, en el taller', eyebrow: 'MOLDES Y RESINA', title: 'Del molde a la resina',

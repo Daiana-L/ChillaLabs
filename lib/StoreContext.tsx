@@ -15,12 +15,13 @@ interface StoreContextType {
 
 const StoreContext = createContext<StoreContextType | null>(null)
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>([])
-  const [rate, setRate] = useState<number | null>(null)
-  const [loading, setLoading] = useState(true)
+// `initial`: catálogo ya leído en el servidor. Así las figuras viajan en el HTML (Google y el primer pintado las ven sin esperar a JavaScript).
+export function StoreProvider({ children, initial }: { children: ReactNode; initial?: { rate: number | null; products: Product[] } | null }) {
+  const [products, setProducts] = useState<Product[]>(initial?.products ?? [])
+  const [rate, setRate] = useState<number | null>(initial?.rate ?? null)
+  const [loading, setLoading] = useState(!initial)
   const [error, setError] = useState(false)
-  const [rateMissing, setRateMissing] = useState(false)
+  const [rateMissing, setRateMissing] = useState(initial ? !initial.rate : false)
 
   const load = useCallback(async () => {
     if (process.env.NEXT_PUBLIC_DEMO_PRODUCTS === 'true') {
