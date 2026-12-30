@@ -43,7 +43,7 @@ export default function ScrollFx() {
         // terminada la animación se suelta el control: el hover y demás vuelven a su CSS normal
         window.setTimeout(() => el.removeAttribute('data-fx'), 1600)
       }
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+    }, { threshold: 0.05 })
 
     const scan = () => {
       const fold = window.innerHeight * 0.94
@@ -77,6 +77,12 @@ export default function ScrollFx() {
         const max = document.documentElement.scrollHeight - window.innerHeight
         bar.current?.style.setProperty('--p', String(max > 0 ? Math.min(1, y / max) : 0))
         if (y > 8) root.setAttribute('data-scrolled', ''); else root.removeAttribute('data-scrolled')
+        // al llegar al final de la página no puede quedar nada oculto (el footer queda siempre en el último tramo)
+        if (max > 0 && y >= max - 160) {
+          document.querySelectorAll<HTMLElement>('[data-fx]:not([data-in])').forEach(el => {
+            if (el.getBoundingClientRect().top < window.innerHeight) { el.setAttribute('data-in', ''); io.unobserve(el) }
+          })
+        }
         const hero = document.querySelector<HTMLElement>('.s-hero')
         if (hero && y < 1100) hero.style.setProperty('--sy', String(y))
       })

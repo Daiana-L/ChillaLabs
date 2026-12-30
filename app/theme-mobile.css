@@ -863,3 +863,8 @@
   .p-filters .p-chip-cuotas svg { display: none; }
 }
 @media (max-width: 380px) { .p-filters .p-chips { flex-wrap: wrap; overflow: visible; } }
+
+/* Footer mobile: aire abajo para que el botón flotante de WhatsApp no tape el © */
+@media (max-width: 760px) {
+  .s-footer { padding-bottom: 5.25rem; }
+}
