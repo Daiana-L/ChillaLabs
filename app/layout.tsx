@@ -10,6 +10,7 @@ import { StoreProvider } from '@/lib/StoreContext'
 import { SiteProvider } from '@/lib/SiteContext'
 import { getSiteContent } from '@/lib/siteServer'
 import PublicShell from '@/components/PublicShell'
+import Analytics from '@/components/Analytics'
 
 // El contenido del sitio se edita desde el panel, así que se lee en cada request.
 export const dynamic = 'force-dynamic'
@@ -24,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="es">
       <body>
+        <Analytics />
         <SiteProvider content={content}>
           <StoreProvider>
             <PublicShell>{children}</PublicShell>

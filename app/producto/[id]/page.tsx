@@ -8,6 +8,7 @@ import ProductCard from '@/components/ProductCard'
 import WhatsAppIcon from '@/components/WhatsAppIcon'
 import StateIllustration from '@/components/StateIllustration'
 import OrderModal from '@/components/OrderModal'
+import { track } from '@/lib/track'
 import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
@@ -51,6 +52,8 @@ export default function ProductoPage() {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
   }, [zoom, gallery.length])
   const closeModal = useCallback(() => setOpen(false), [])
+  useEffect(() => { if (product) track('ver_figura', { figura: product.name }) }, [product?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open && product) track('abrir_pedi_tu_figura', { figura: product.name }) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const applyCode = async () => {
     if (!codeInput.trim()) return
@@ -58,8 +61,8 @@ export default function ProductoPage() {
     try {
       const res = await fetch('/api/discount', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeInput }) })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) { setCodeError(CODE_ERR); return }
-      setDiscount(data); setCodeInput('')
+      if (!res.ok) { track('codigo_descuento_invalido'); setCodeError(CODE_ERR); return }
+      track('codigo_descuento_aplicado'); setDiscount(data); setCodeInput('')
     } catch {
       setCodeError('No pudimos validar el código. Probá de nuevo en un momento.')
     } finally { setChecking(false) }

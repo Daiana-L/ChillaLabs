@@ -8,6 +8,7 @@ import { formatARS, formatSize } from '@/lib/format'
 import { waLink } from '@/lib/whatsapp'
 import { listPriceOf, offPercent } from '@/lib/pricing'
 import { customBg } from '@/lib/productBg'
+import { track } from '@/lib/track'
 
 interface Props {
   product: Product
@@ -33,7 +34,8 @@ export default function OrderModal({ product, finalPrice, deposit, message, onCl
   const send = () => {
     let w: Window | null = null
     try { w = window.open(waLink(message), '_blank') } catch { w = null }
-    if (!w) { onFail(message); return }
+    if (!w) { track('pedido_whatsapp_bloqueado'); onFail(message); return }
+    track('pedido_enviado_whatsapp', { figura: product.name })
     try { w.opener = null } catch { /* noop */ }
     router.push('/pedido-enviado')
   }
