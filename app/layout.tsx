@@ -7,6 +7,7 @@ import "./theme-info.css";
 import "./theme-admin.css";
 import "./theme-mobile.css";
 import "./theme-desktop.css";
+import "./theme-fx.css";
 import { StoreProvider } from '@/lib/StoreContext'
 import { SiteProvider } from '@/lib/SiteContext'
 import { getSiteContent } from '@/lib/siteServer'

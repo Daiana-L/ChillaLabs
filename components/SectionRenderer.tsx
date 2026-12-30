@@ -214,8 +214,19 @@ export default function SectionRenderer({ section }: { section: Section }) {
               )}
             </div>
             <div className="s-hero-visual">
+              <span className="s-hero-glow" aria-hidden />
               <span className="s-hero-ring" />
               <span className="s-hero-ring2" />
+              <span className="s-hero-seal" aria-hidden>
+                <svg viewBox="0 0 100 100">
+                  <defs><path id="s-hero-circle" d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" /></defs>
+                  <text><textPath href="#s-hero-circle">HECHAS A MANO ✦ EN RESINA ✦ </textPath></text>
+                </svg>
+                <img src="/brand/mascota-mark.png" alt="" />
+              </span>
+              <span className="s-hero-chip hc1"><img src="/brand/icon-gem.svg" alt="" />Resina 100%</span>
+              <span className="s-hero-chip hc2"><img src="/brand/icon-brush.svg" alt="" />Pintado a mano</span>
+              <span className="s-hero-chip hc3"><img src="/brand/icon-pkg.svg" alt="" />ChillaBox</span>
               <img className="logo" src={section.image || '/brand/mascota-mark.png'} alt="" />
               <span className="s-cube c1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#8C6EBA"/><path d="M12 2l9 5-9 5-9-5z" fill="#B79BDD"/><path d="M12 12l9-5v10l-9 5z" fill="#9F83CB"/></svg></span>
               <span className="s-cube c2"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#5BBF93"/><path d="M12 2l9 5-9 5-9-5z" fill="#9BE0BF"/><path d="M12 12l9-5v10l-9 5z" fill="#79D1AB"/></svg></span>

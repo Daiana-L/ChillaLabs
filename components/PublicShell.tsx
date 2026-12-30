@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import WhatsAppIcon from './WhatsAppIcon'
+import ScrollFx from './ScrollFx'
 import { waLink, WA_GENERAL_MESSAGE } from '@/lib/whatsapp'
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
@@ -11,6 +12,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
 
   return (
     <div className="s-site">
+      <ScrollFx />
       <Navbar />
       <main>{children}</main>
       <Footer />

@@ -1,0 +1,45 @@
+/* Animaciones al hacer scroll (todos los anchos). Lo activa ScrollFx.tsx; sin JS o con "menos movimiento" no oculta nada. */
+.fx-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; pointer-events: none; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #74D2AC, #9880BB 55%, #CCB6EA); box-shadow: 0 0 10px rgba(152, 128, 187, .6); }
+
+html.fx [data-fx] { opacity: 0; transition: opacity .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 90ms), transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 90ms); will-change: opacity, transform; }
+html.fx [data-fx="up"] { transform: translateY(34px); }
+html.fx [data-fx="left"] { transform: translateX(-56px); }
+html.fx [data-fx="right"] { transform: translateX(56px); }
+html.fx [data-fx="zoom"] { transform: scale(.94); }
+html.fx [data-fx][data-in] { opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  html.fx [data-fx="up"] { transform: translateY(22px); }
+  html.fx [data-fx="left"], html.fx [data-fx="right"] { transform: translateY(22px); }
+}
+
+/* Menú: sombra cuando se baja */
+.s-nav { transition: box-shadow .25s ease; }
+html[data-scrolled] .s-nav { box-shadow: 0 10px 28px rgba(99, 80, 129, .13); }
+
+/* Títulos de sección: barrita de marca que se dibuja al aparecer */
+.s-section-head .s-h2::after { content: ''; display: block; width: 56px; height: 4px; margin-top: 10px; border-radius: 4px; background: linear-gradient(90deg, #74D2AC, #9880BB); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.2, .7, .2, 1) .25s; }
+.s-section-head.s-head-center .s-h2::after { margin-left: auto; margin-right: auto; transform-origin: 50% 50%; }
+html:not(.fx) .s-section-head .s-h2::after, .s-section-head[data-in] .s-h2::after, .s-section-head:not([data-fx]) .s-h2::after { transform: scaleX(1); }
+
+/* Entrada del hero (solo CSS: no depende de JS) */
+@keyframes fx-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes fx-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+.s-hero-copy > * { animation: fx-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.s-hero-copy > :nth-child(1) { animation-delay: .05s; } .s-hero-copy > :nth-child(2) { animation-delay: .15s; }
+.s-hero-copy > :nth-child(3) { animation-delay: .27s; } .s-hero-copy > :nth-child(4) { animation-delay: .38s; }
+.s-hero-copy > :nth-child(5) { animation-delay: .5s; }
+.s-hero-visual { animation: fx-pop 1.1s cubic-bezier(.2, .7, .2, 1) .15s both; }
+
+@keyframes fx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+@keyframes fx-drift { to { background-position: 520px 520px; } }
+@keyframes fx-shine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.fx [data-fx] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .s-hero-copy > *, .s-hero-visual { animation: none !important; }
+  .fx-progress { display: none; }
+}
+
+/* Extras del hero: solo escritorio */
+@media (max-width: 1024px) { .s-hero-glow, .s-hero-seal, .s-hero-chip { display: none; } }
