@@ -222,7 +222,7 @@ export default function SectionRenderer({ section }: { section: Section }) {
                   <defs><path id="s-hero-circle" d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" /></defs>
                   <text><textPath href="#s-hero-circle">HECHAS A MANO ✦ EN RESINA ✦ </textPath></text>
                 </svg>
-                <img src="/brand/mascota-mark.png" alt="" />
+                <img src="/brand/icon-brush.svg" alt="" />
               </span>
               <span className="s-hero-chip hc1"><img src="/brand/icon-gem.svg" alt="" />Resina 100%</span>
               <span className="s-hero-chip hc2"><img src="/brand/icon-brush.svg" alt="" />Pintado a mano</span>

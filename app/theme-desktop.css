@@ -18,7 +18,7 @@
     background-image:
       radial-gradient(700px 500px at 76% 44%, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, 0) 64%),
       radial-gradient(560px 420px at 102% -4%, rgba(190, 160, 245, .55) 0%, rgba(190, 160, 245, 0) 62%),
-      radial-gradient(520px 380px at 2% 108%, rgba(116, 210, 172, .30) 0%, rgba(116, 210, 172, 0) 66%),
+      radial-gradient(520px 380px at 2% 108%, rgba(226, 160, 240, .34) 0%, rgba(226, 160, 240, 0) 66%),
       linear-gradient(118deg, #F8F1FF 0%, #EDE0FF 50%, #DFCBFA 100%);
     background-size: auto; background-repeat: no-repeat;
   }
@@ -32,11 +32,11 @@
   .s-hero::after { display: none; }
   .s-hero-grid { position: relative; z-index: 1; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 2rem; align-items: center; }
   .s-hero .s-chip { background: rgba(255, 255, 255, .78); border: 1px solid var(--light); color: var(--deep); box-shadow: 0 6px 16px rgba(99, 80, 129, .1); }
-  .s-hero .s-chip i { background: #55BF93; box-shadow: 0 0 0 4px rgba(85, 191, 147, .22); }
+  .s-hero .s-chip i { background: #9A6FE0; box-shadow: 0 0 0 4px rgba(154, 111, 224, .22); }
   .s-hero .s-h1 { color: #4B3A73; font-size: clamp(2.2rem, 3.3vw, 2.85rem); line-height: 1.1; letter-spacing: -.025em; }
   .s-hero .s-h1, .s-hero .s-h1 span, .s-hero .s-h1 .s-h1-2 { text-shadow: none; }
   .s-hero .s-h1-2 {
-    background: linear-gradient(95deg, #7A58BD 0%, #9880BB 42%, #3FB58A 100%) 0 50% / 200% 100%; -webkit-background-clip: text; background-clip: text;
+    background: linear-gradient(95deg, #6B4BB5 0%, #9A6FE0 48%, #CC7BDA 100%) 0 50% / 200% 100%; -webkit-background-clip: text; background-clip: text;
     color: transparent; -webkit-text-fill-color: transparent; animation: fx-shine 8s linear infinite alternate;
   }
   .s-hero .s-lead { color: #5E4E7E; font-size: 1.125rem; max-width: 500px; }
@@ -61,7 +61,7 @@
   }
   .s-hero-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: fx-spin 22s linear infinite; }
   .s-hero-seal text { font-size: 9.4px; font-weight: 800; letter-spacing: 1.5px; fill: var(--deep); font-family: 'Nunito', sans-serif; }
-  .s-hero-seal img { width: 46px; height: auto; filter: drop-shadow(0 4px 8px rgba(99, 80, 129, .25)); }
+  .s-hero-seal img { width: 34px; height: 34px; filter: brightness(.66) saturate(1.5); }
   .s-hero-chip {
     display: inline-flex; align-items: center; gap: 8px; position: absolute; z-index: 3; padding: 9px 16px 9px 11px; border-radius: 100px;
     background: rgba(255, 255, 255, .85); border: 1px solid var(--light); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -81,7 +81,7 @@
     background: radial-gradient(circle, rgba(204, 182, 234, .48) 0%, rgba(204, 182, 234, 0) 68%);
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 62%, transparent 100%);
   }
-  .s-section:nth-of-type(even)::before { right: auto; left: -220px; background: radial-gradient(circle, rgba(116, 210, 172, .22) 0%, rgba(116, 210, 172, 0) 68%); }
+  .s-section:nth-of-type(even)::before { right: auto; left: -220px; background: radial-gradient(circle, rgba(232, 168, 240, .30) 0%, rgba(232, 168, 240, 0) 68%); }
   .s-section::after {
     content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .5;
     background: url('/brand/patterns/pattern-light.svg') 0 0 / 460px 460px;
@@ -91,19 +91,37 @@
   .s-section.tint { border-radius: 56px 56px 0 0; margin-top: -2.5rem; padding-top: 4.5rem; background: linear-gradient(180deg, #fff 0%, #FBF8FF 100%); box-shadow: 0 -18px 40px rgba(99, 80, 129, .07); }
   .s-section.tint::before { background: radial-gradient(circle, rgba(204, 182, 234, .35) 0%, rgba(204, 182, 234, 0) 68%); }
   .s-section:has(.s-cta)::before, .s-section:has(.s-cta)::after { display: none; }
+  .s-step::before { background: linear-gradient(90deg, #8E6BCB, #5A4584 55%, #D48AE6); }
   .s-section-head .s-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
-  .s-section-head .s-eyebrow::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #74D2AC, #9880BB); }
-  .s-section-head.s-head-center .s-eyebrow::after { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #9880BB, #74D2AC); }
+  .s-section-head .s-eyebrow::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #9880BB, #D48AE6); }
+  .s-section-head.s-head-center .s-eyebrow::after { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #D48AE6, #9880BB); }
 
   /* ── Vitrinas (videojuegos / anime): título al costado y 3 tarjetas ── */
   .s-shelf {
+    position: relative; overflow: hidden; isolation: isolate;
     display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 2.25rem; align-items: center;
-    padding: 2rem 2.25rem; border-radius: 28px;
+    padding: 2rem 2.25rem; border-radius: 28px; border: 1px solid rgba(255, 255, 255, .14);
     background-image:
-      radial-gradient(60% 110% at 0% 0%, rgba(160, 130, 230, .34) 0%, rgba(160, 130, 230, 0) 62%),
-      linear-gradient(135deg, #5A4584 0%, #3B2D5C 100%);
+      radial-gradient(52% 120% at 0% 0%, rgba(170, 135, 245, .50) 0%, rgba(170, 135, 245, 0) 62%),
+      radial-gradient(46% 110% at 100% 100%, rgba(226, 140, 236, .34) 0%, rgba(226, 140, 236, 0) 66%),
+      radial-gradient(30% 70% at 62% 0%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(135deg, #5E4890 0%, #3E2F63 100%);
     background-size: auto; background-repeat: no-repeat;
+    box-shadow: 0 22px 50px rgba(59, 45, 92, .32), inset 0 1px 0 rgba(255, 255, 255, .18);
   }
+  .s-shelf::before {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .55;
+    background: url('/brand/patterns/pattern-dark.svg') 0 0 / 460px 460px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 34%); mask-image: linear-gradient(90deg, #000 0, transparent 34%);
+  }
+  .s-shelf-right::before { -webkit-mask-image: linear-gradient(270deg, #000 0, transparent 34%); mask-image: linear-gradient(270deg, #000 0, transparent 34%); }
+  .s-shelf::after {
+    content: ''; position: absolute; z-index: -1; right: -90px; top: -90px; width: 340px; height: 340px; border-radius: 50%; pointer-events: none;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .13) 0 1.5px, rgba(255, 255, 255, 0) 1.5px 26px);
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 70%); mask-image: radial-gradient(circle, #000 0, transparent 70%);
+  }
+  .s-shelf-right::after { right: auto; left: -90px; }
+  .s-shelf-row { border-radius: 22px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(4px); }
   .s-shelf-right { grid-template-columns: minmax(0, 1fr) 280px; }
   .s-shelf-right .s-shelf-head { order: 2; }
   .s-shelf-head, .s-shelf-right .s-shelf-head {
@@ -119,7 +137,7 @@
     transition: background .15s ease, transform .15s ease;
   }
   .s-shelf-link:hover { background: rgba(255, 255, 255, .24) !important; transform: translateY(-1px); }
-  .s-shelf-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; }
+  .s-shelf-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 14px; }
   .s-shelf-row > .s-card:nth-child(n+4) { display: none; }
   .s-shelf .s-card-img { aspect-ratio: 1 / 1.02; }
   .s-shelf .s-card-body { padding: .85rem 1rem 1rem; }
@@ -136,36 +154,48 @@
   .s-gallery-sec .s-sec-btn { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
   .s-gallery-sec .s-sec-btn > div { justify-content: flex-start !important; }
 
-  /* ── Bandas violetas (CTA): degradé con brillo y la mascota asomando a un costado ── */
+  /* ── Bandas violetas (CTA): degradé con brillos, anillos de luz, patrón de la marca en los bordes y la mascota asomando ── */
   .s-cta, .i-cta {
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; isolation: isolate;
     background-image:
       url('/brand/mascota-aro.png'), url('/brand/icon-gem.svg'), url('/brand/icon-sparkle.svg'),
-      radial-gradient(55% 130% at 12% 0%, rgba(170, 140, 235, .42) 0%, rgba(170, 140, 235, 0) 65%),
-      radial-gradient(42% 120% at 100% 100%, rgba(120, 214, 176, .2) 0%, rgba(120, 214, 176, 0) 70%),
+      radial-gradient(55% 130% at 12% 0%, rgba(176, 140, 240, .50) 0%, rgba(176, 140, 240, 0) 65%),
+      radial-gradient(42% 120% at 100% 100%, rgba(226, 150, 240, .30) 0%, rgba(226, 150, 240, 0) 70%),
       linear-gradient(135deg, #6B5291 0%, #4A386B 100%);
     background-repeat: no-repeat; background-size: 190px auto, 52px 52px, 30px 30px, auto, auto, auto;
     background-position: right 5% bottom -22px, left 7% top 26%, left 15% top 74%, 0 0, 0 0, 0 0;
+    box-shadow: 0 22px 50px rgba(59, 45, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .18);
   }
-  .i-cta { background-size: 150px auto, 46px 46px, 26px 26px, auto, auto, auto; background-position: right 24% bottom -18px, left 52% top 18%, left 60% top 76%, 0 0, 0 0, 0 0; }
+  .s-cta::before, .i-cta::before {
+    content: ''; display: block; position: absolute; z-index: -1; inset: 0; width: auto; height: auto; border-radius: 0; pointer-events: none; opacity: .5;
+    background: url('/brand/patterns/pattern-dark.svg') 0 0 / 460px 460px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 24%, transparent 76%, #000 100%); mask-image: linear-gradient(90deg, #000 0, transparent 24%, transparent 76%, #000 100%);
+  }
+  .s-cta::after, .i-cta::after {
+    content: ''; display: block; position: absolute; z-index: -1; right: -120px; top: -150px; left: auto; bottom: auto; width: 440px; height: 440px; border-radius: 50%; pointer-events: none;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .14) 0 1.5px, rgba(255, 255, 255, 0) 1.5px 30px);
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 70%); mask-image: radial-gradient(circle, #000 0, transparent 70%);
+  }
+  .i-cta { background-size: 150px auto, 46px 46px, 26px 26px, auto, auto, auto; background-position: left 50% bottom -18px, left 43% top 16%, left 47% top 72%, 0 0, 0 0, 0 0; }
+  .i-cta::before { -webkit-mask-image: linear-gradient(270deg, #000 0, transparent 18%); mask-image: linear-gradient(270deg, #000 0, transparent 18%); }
 
   /* ── Footer: degradé profundo, patrón solo en los bordes, mascota de marca y esquinas redondeadas ── */
   .s-footer {
     position: relative; overflow: hidden; isolation: isolate; border-radius: 56px 56px 0 0; margin-top: 1rem; padding: 3.5rem 0 1.5rem;
     background-image:
       radial-gradient(46% 120% at 0% 0%, rgba(140, 104, 215, .30) 0%, rgba(140, 104, 215, 0) 64%),
-      radial-gradient(40% 100% at 100% 100%, rgba(116, 210, 172, .12) 0%, rgba(116, 210, 172, 0) 70%),
+      radial-gradient(40% 100% at 100% 100%, rgba(212, 138, 230, .20) 0%, rgba(212, 138, 230, 0) 70%),
       linear-gradient(180deg, #43345F 0%, #2F2447 100%);
     background-size: auto; background-repeat: no-repeat;
   }
   .s-footer::before {
     content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .55;
     background: url('/brand/patterns/pattern-dark.svg') 0 0 / 520px 520px;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 62%, #000 100%);
-            mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 62%, #000 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 30%);
+            mask-image: linear-gradient(90deg, #000 0, transparent 30%);
   }
   .s-footer::after {
-    content: ''; position: absolute; z-index: -1; right: -1%; bottom: -30px; width: 230px; height: 215px; pointer-events: none; opacity: .17;
+    content: ''; position: absolute; z-index: -1; right: -1%; bottom: -30px; width: 250px; height: 235px; pointer-events: none; opacity: .3;
     background: url('/brand/mascota-aro.png') center / contain no-repeat; filter: grayscale(.2) brightness(1.6);
   }
   .s-footer-grid { grid-template-columns: 1.6fr 1fr 1fr; gap: 3rem; align-items: start; }

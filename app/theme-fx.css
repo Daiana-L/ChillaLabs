@@ -1,5 +1,5 @@
 /* Animaciones al hacer scroll (todos los anchos). Lo activa ScrollFx.tsx; sin JS o con "menos movimiento" no oculta nada. */
-.fx-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; pointer-events: none; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #74D2AC, #9880BB 55%, #CCB6EA); box-shadow: 0 0 10px rgba(152, 128, 187, .6); }
+.fx-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; pointer-events: none; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #9880BB, #B58AF0 55%, #E3A6E8); box-shadow: 0 0 10px rgba(152, 128, 187, .6); }
 
 html.fx [data-fx] { opacity: 0; transition: opacity .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 90ms), transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 90ms); will-change: opacity, transform; }
 html.fx [data-fx="up"] { transform: translateY(34px); }
@@ -17,7 +17,7 @@ html.fx [data-fx][data-in] { opacity: 1; transform: none; }
 html[data-scrolled] .s-nav { box-shadow: 0 10px 28px rgba(99, 80, 129, .13); }
 
 /* Títulos de sección: barrita de marca que se dibuja al aparecer */
-.s-section-head .s-h2::after { content: ''; display: block; width: 56px; height: 4px; margin-top: 10px; border-radius: 4px; background: linear-gradient(90deg, #74D2AC, #9880BB); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.2, .7, .2, 1) .25s; }
+.s-section-head .s-h2::after { content: ''; display: block; width: 56px; height: 4px; margin-top: 10px; border-radius: 4px; background: linear-gradient(90deg, #9880BB, #D48AE6); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.2, .7, .2, 1) .25s; }
 .s-section-head.s-head-center .s-h2::after { margin-left: auto; margin-right: auto; transform-origin: 50% 50%; }
 html:not(.fx) .s-section-head .s-h2::after, .s-section-head[data-in] .s-h2::after, .s-section-head:not([data-fx]) .s-h2::after { transform: scaleX(1); }
 
