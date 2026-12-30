@@ -9,7 +9,7 @@ import {
 import ImageField from '@/components/admin/ImageField'
 import { cuotasOf } from '@/lib/cuotas'
 import { seriesOf, slugify } from '@/lib/series'
-import { DEFAULT_HERO_PROMO, HeroPromo } from '@/lib/site'
+import { DEFAULT_HERO_PROMO, HeroPromo, DEFAULT_HERO_SOCIAL, HeroSocial } from '@/lib/site'
 import { formatARS } from '@/lib/format'
 import ButtonsEditor from '@/components/admin/ButtonsEditor'
 import AdminHeader from '@/components/admin/AdminHeader'
@@ -93,6 +93,28 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
               </div>
               <p className="ed-hint">La tarjeta de «3 cuotas» solo aparece si el pago en 3 cuotas está activado (pestaña «Logo y textos»).</p>
               <ButtonsEditor value={pr.buttons} onChange={v => setPr({ buttons: v })} />
+            </>)}
+          </div>
+        )
+      })()}
+      {(() => {
+        const so: HeroSocial = s.social ?? DEFAULT_HERO_SOCIAL
+        const setSo = (patch: Partial<HeroSocial>) => p({ social: { ...so, ...patch } })
+        return (
+          <div className="ed-sub">
+            <div className="ed-sub-head"><strong>Tercer banner: Instagram (rota con la portada)</strong></div>
+            <Check label="Mostrar el banner de Instagram" value={so.enabled} onChange={v => setSo({ enabled: v })} />
+            {so.enabled && (<>
+              <Text label="Texto chico de arriba" value={so.eyebrow} onChange={v => setSo({ eyebrow: v })} />
+              <Text label="Título (una línea nueva = segunda línea de color)" value={so.title} area onChange={v => setSo({ title: v })} />
+              <Text label="Descripción" value={so.text} area onChange={v => setSo({ text: v })} />
+              <ImageField label="Foto (por defecto, la de Dai)" value={so.image} onChange={v => setSo({ image: v })} />
+              <div className="ed-row">
+                <Text label="Usuario" value={so.handle} onChange={v => setSo({ handle: v })} />
+                <Text label="Texto del botón" value={so.buttonLabel} onChange={v => setSo({ buttonLabel: v })} />
+              </div>
+              <Text label="Enlace de Instagram" value={so.url} onChange={v => setSo({ url: v })} />
+              <Text label="Puntos destacados (uno por línea, solo en escritorio)" value={so.points.join('\n')} area onChange={v => setSo({ points: v.split('\n') })} />
             </>)}
           </div>
         )

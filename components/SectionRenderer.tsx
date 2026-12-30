@@ -7,7 +7,7 @@ import {
   ShieldCheck, Sparkles, Clock, CheckCircle, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Section, ActionButton as Btn, IconName, DEFAULT_HERO_PROMO } from '@/lib/site'
+import { Section, ActionButton as Btn, IconName, DEFAULT_HERO_PROMO, DEFAULT_HERO_SOCIAL } from '@/lib/site'
 import { useStore } from '@/lib/StoreContext'
 import ProductCard from './ProductCard'
 import { SkeletonCards } from './Skeletons'
@@ -16,7 +16,7 @@ import AutoScroll from './AutoScroll'
 import { rich } from '@/lib/rich'
 import { useSite } from '@/lib/SiteContext'
 import { cuotasOf } from '@/lib/cuotas'
-import { CreditCard as CardIcon, Package, QrCode, PiggyBank } from 'lucide-react'
+import { CreditCard as CardIcon, Package, QrCode, PiggyBank, Instagram as IgIcon } from 'lucide-react'
 import { formatARS } from '@/lib/format'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
@@ -61,7 +61,7 @@ function HeroSlides({ slides }: { slides: React.ReactNode[] }) {
   })
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => { if (!document.hidden) setSt(s => ({ idx: (s.idx + 1) % n, prev: s.idx, dir: 1 })) }, 7000)
+    const t = setInterval(() => { if (!document.hidden) setSt(s => ({ idx: (s.idx + 1) % n, prev: s.idx, dir: 1 })) }, 11000)
     return () => clearInterval(t)
   }, [paused, n, st.idx]) // al cambiar de banner (solo o a mano) la cuenta de 7 s empieza de nuevo
   return (
@@ -261,6 +261,8 @@ export default function SectionRenderer({ section }: { section: Section }) {
       const [l1, ...rest] = section.title.split('\n')
       const promo = section.promo ?? DEFAULT_HERO_PROMO
       const [p1, ...pRest] = promo.title.split('\n')
+      const social = section.social ?? DEFAULT_HERO_SOCIAL
+      const [i1, ...iRest] = social.title.split('\n')
       const deco = (
         <>
           <span className="s-cube c1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#8C6EBA"/><path d="M12 2l9 5-9 5-9-5z" fill="#B79BDD"/><path d="M12 12l9-5v10l-9 5z" fill="#9F83CB"/></svg></span>
@@ -375,9 +377,43 @@ export default function SectionRenderer({ section }: { section: Section }) {
           </div>
         </section>
       )
+      const socialSlide = (
+        <section className="s-hero s-social">
+          <div className="s-wrap s-hero-grid">
+            <div className="s-hero-copy">
+              {social.eyebrow && <span className="s-chip"><i />{social.eyebrow}</span>}
+              <h2 className="s-h1"><span>{i1}</span>{iRest.length > 0 && <span className="s-h1-2">{iRest.join(' ')}</span>}</h2>
+              {social.text && <p className="s-lead">{rich(social.text)}</p>}
+              <div className="s-hero-actions">
+                <a className="s-btn s-btn-ig" href={social.url} target="_blank" rel="noopener noreferrer"><IgIcon size={18} /> {social.buttonLabel}</a>
+              </div>
+              {social.points.filter(Boolean).length > 0 && (
+                <ul className="s-social-pts">
+                  {social.points.filter(Boolean).map((t, i) => <li key={i}><Sparkles size={14} /> {t}</li>)}
+                </ul>
+              )}
+            </div>
+            <div className="s-hero-visual s-social-visual">
+              <span className="s-promo-deco" aria-hidden>
+                <span className="s-hero-glow" />
+                <span className="s-hero-ring" />
+                <span className="s-hero-ring2" />
+              </span>
+              <span className="s-social-frame">
+                <a className="s-social-photo" href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${social.handle} en Instagram`}>
+                  {social.image ? <img src={social.image} alt="Dai, de ChillaLabs, junto a una figura sin pintar" /> : <span className="s-ig-empty" />}
+                </a>
+              </span>
+              <a className="s-social-handle" href={social.url} target="_blank" rel="noopener noreferrer"><IgIcon size={16} /> {social.handle}</a>
+              {deco}
+            </div>
+          </div>
+        </section>
+      )
+      const slides = [heroSlide, ...(promo.enabled ? [promoSlide] : []), ...(social.enabled ? [socialSlide] : [])]
       return (
         <>
-        {promo.enabled ? <HeroSlides slides={[heroSlide, promoSlide]} /> : heroSlide}
+        {slides.length > 1 ? <HeroSlides slides={slides} /> : heroSlide}
         <div className="s-trust">
           {[0, 1].map(n => (
             <div className="s-trust-track" key={n} aria-hidden={n === 1 ? true : undefined}>

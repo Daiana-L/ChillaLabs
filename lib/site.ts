@@ -24,6 +24,26 @@ export interface HeroSection extends Base {
   highlights: { title: string; text: string }[]
   /** Segundo banner: rota con la portada (si no está guardado, se usa el de por defecto). */
   promo?: HeroPromo
+  /** Tercer banner: seguinos en Instagram (si no está guardado, se usa el de por defecto). */
+  social?: HeroSocial
+}
+export interface HeroSocial {
+  enabled: boolean
+  eyebrow: string; title: string; text: string
+  image?: string
+  handle: string; url: string; buttonLabel: string
+  points: string[]
+}
+export const DEFAULT_HERO_SOCIAL: HeroSocial = {
+  enabled: true,
+  eyebrow: 'Seguinos',
+  title: 'Seguinos en\nInstagram',
+  text: 'Mirá cómo hacemos cada figura, del molde al pintado, y enterate primero de las novedades y las promos.',
+  image: '/brand/dai-banner.jpg',
+  handle: '@chilla_labs',
+  url: 'https://www.instagram.com/chilla_labs/',
+  buttonLabel: 'Seguinos en Instagram',
+  points: ['Reels del proceso', 'Historias del taller', 'Promos y novedades'],
 }
 export interface HeroPromo {
   enabled: boolean
