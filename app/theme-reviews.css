@@ -57,10 +57,10 @@
 }
 
 /* ───────── Reseñas: sección de la portada ───────── */
-.s-rv-avg { display: flex; justify-content: center; align-items: center; gap: 6px; color: #F5B301; margin: -.25rem 0 1.4rem; font-size: .95rem; }
+.s-rv-avg { display: flex; justify-content: flex-start; align-items: center; gap: 6px; color: #F5B301; margin: -.25rem 0 1.4rem; font-size: .95rem; }
 .s-rv-avg b { color: var(--deep); font-weight: 900; }
 .s-rv-avg span { color: var(--text-light); font-weight: 600; }
-.s-rv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); justify-content: center; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
+.s-rv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); justify-content: start; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
 .s-rv-card { background: #fff; border-radius: 20px; box-shadow: var(--shadow-s); overflow: hidden; display: flex; flex-direction: column; }
 .s-rv-ph { position: relative; display: block; aspect-ratio: 4 / 3; background: #efe8f7; overflow: hidden; }
 .s-rv-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }

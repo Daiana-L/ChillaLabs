@@ -140,7 +140,7 @@ function Reviews({ section }: { section: Extract<Section, { type: 'reviews' }> }
   return (
     <section className="s-section s-rv-sec">
       <div className="s-wrap">
-        <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} center />
+        <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} />
         <p className="s-rv-avg" aria-label={`${avg.toFixed(1)} de 5 según ${list.length} opiniones`}>
           <Star size={16} fill="currentColor" aria-hidden /> <b>{avg.toFixed(1).replace('.', ',')}</b> <span>· {list.length} {list.length === 1 ? 'opinión' : 'opiniones'}</span>
         </p>
@@ -166,7 +166,7 @@ function Reviews({ section }: { section: Extract<Section, { type: 'reviews' }> }
             </article>
           ))}
         </div>
-        <Buttons list={section.buttons} center />
+        <Buttons list={section.buttons} />
       </div>
     </section>
   )
