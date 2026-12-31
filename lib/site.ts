@@ -187,7 +187,7 @@ const DEFAULT_REVIEWS = {
   eyebrow: 'Clientes felices', title: 'Lo que dicen de sus figuras',
   subtitle: 'Opiniones reales de quienes ya recibieron su pedido.',
   limit: 6,
-  buttons: [{ label: 'Dejar mi opinión', kind: 'link', href: '/opinar', style: 'outline' }] as ActionButton[],
+  buttons: [] as ActionButton[],            // sin botón por defecto; se puede sumar uno desde el panel
 }
 
 export function newSection(type: Section['type']): Section {
