@@ -76,6 +76,13 @@
 .s-rv-f em { font-style: normal; font-weight: 700; font-size: .75rem; color: var(--deep); background: #efe5fb; border-radius: 100px; padding: 2px 10px; }
 @media (max-width: 900px) {
   .s-rv-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .9rem; padding: 4px 2px 14px; margin-bottom: .5rem; -webkit-overflow-scrolling: touch; }
-  .s-rv-card { flex: 0 0 82%; max-width: 340px; scroll-snap-align: start; }
+  .s-rv-card { flex: 0 0 72%; max-width: 270px; scroll-snap-align: start; border-radius: 18px; }
+  .s-rv-ph { aspect-ratio: 16 / 10; }
+  .s-rv-ph img { object-position: center 18%; }
+  .s-rv-b { padding: .75rem .85rem .85rem; gap: .4rem; }
+  .s-rv-stars svg { width: 14px; height: 14px; }
+  .s-rv-t { font-size: .84rem; line-height: 1.45; -webkit-line-clamp: 4; }
+  .s-rv-f { font-size: .78rem; gap: 3px 6px; }
+  .s-rv-f em { font-size: .7rem; padding: 1px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .rv-spin, .rv-thanks-masc { animation: none; } }
