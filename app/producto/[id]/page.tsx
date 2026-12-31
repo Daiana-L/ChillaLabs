@@ -11,7 +11,7 @@ import OrderModal from '@/components/OrderModal'
 import { track } from '@/lib/track'
 import { useSite } from '@/lib/SiteContext'
 import { cuotasOf } from '@/lib/cuotas'
-import { CuotasCard, type PayMode } from '@/components/PayOptions'
+import { CuotasCard, PayChoice, type PayMode } from '@/components/PayOptions'
 import AutoScroll from '@/components/AutoScroll'
 import WhatsAppFailed from '@/components/WhatsAppFailed'
 import { formatARS, formatSize } from '@/lib/format'
@@ -120,12 +120,14 @@ export default function ProductoPage() {
   const finalPrice = discount ? Math.round(product.price * (1 - discount.percent / 100)) : product.price
   const deposit = Math.round(finalPrice / 2)
   const cuotas = settings.cuotas?.enabled && product.cuotas ? cuotasOf(finalPrice, settings.cuotas.rate) : null
-  const pay: PayMode = cuotas ? payPick : 'split'
+  const noSplit = !!product.noSplit                    // sin seña: solo pago único o cuotas
+  const firstMode: PayMode = noSplit ? 'full' : 'split'
+  const pay: PayMode = cuotas && payPick === 'cuotas' ? 'cuotas' : firstMode
   const inCuotas = !!cuotas && pay === 'cuotas'
   const pickPay = (m: PayMode) => { setPayPick(m); track('elegir_forma_pago', { forma_pago: m }) }
   // precio tachado: con código se tacha el precio de lista; si no, el "precio anterior" cargado en el panel
   const was = discount ? product.price : listPriceOf(product)
-  const message = () => waProductMessage(product, productUrl(), discount ?? undefined, pay === 'cuotas' && cuotas ? cuotas : undefined)
+  const message = () => waProductMessage(product, productUrl(), discount ?? undefined, pay === 'cuotas' && cuotas ? cuotas : undefined, noSplit)
   const multi = gallery.length > 1
   const go = (d: number) => setIdx(i => (i + d + gallery.length) % gallery.length)
 
@@ -175,7 +177,7 @@ export default function ProductoPage() {
               <h1>{product.name}</h1>
             </div>
             {inCuotas ? (
-              <div className="p-price p-price-cuotas"><CuotasCard cuotas={cuotas!} onBack={() => pickPay('split')} /></div>
+              <div className="p-price p-price-cuotas"><CuotasCard cuotas={cuotas!} noSplit={noSplit} onBack={() => pickPay(firstMode)} /></div>
             ) : (
             <div className="p-price">
               <div className="p-price-main">
@@ -183,11 +185,17 @@ export default function ProductoPage() {
                 {formatARS(finalPrice)}
                 {was && <span className="p-price-tag">{discount ? discount.percent : offPercent(was, finalPrice)}% OFF</span>}
               </div>
-              <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
-              <div className="p-split">
-                <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
-                <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
-              </div>
+              {noSplit ? (
+                cuotas
+                  ? <PayChoice deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={pay} onMode={pickPay} noSplit total={finalPrice} />
+                  : <div className="p-price-pay">Lo pagás completo, en un solo pago</div>
+              ) : (<>
+                <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
+                <div className="p-split">
+                  <div className="p-split-a"><span>Seña 50% <em>PARA EMPEZAR</em></span><strong>{formatARS(deposit)}</strong></div>
+                  <div className="p-split-b"><span>Resto al finalizar</span><strong>{formatARS(finalPrice - deposit)}</strong></div>
+                </div>
+              </>)}
             </div>
             )}
 
@@ -232,9 +240,11 @@ export default function ProductoPage() {
                   <li><b>1</b><span>Me escribís por <strong>WhatsApp</strong> y confirmamos el <strong>precio final y el plazo</strong>.</span></li>
                   {inCuotas
                     ? <li><b>2</b><span>Te paso un <strong>QR</strong> y pagás <strong>todo en {cuotas!.count} cuotas</strong> con tarjeta de crédito.</span></li>
-                    : <li><b>2</b><span>Abonás la <strong>seña del 50%</strong> y reservo tu lugar.</span></li>}
+                    : noSplit
+                      ? <li><b>2</b><span>Abonás el <strong>total</strong> de una sola vez.</span></li>
+                      : <li><b>2</b><span>Abonás la <strong>seña del 50%</strong> y reservo tu lugar.</span></li>}
                   <li><b>3</b><span>La hago a mano: <strong>resina, lijado y pintura</strong> con aerógrafo. Te mando fotos del avance.</span></li>
-                  {inCuotas
+                  {inCuotas || noSplit
                     ? <li><b>4</b><span>Cuando está lista, <strong>te la envío</strong>.</span></li>
                     : <li><b>4</b><span>Cuando está lista, pagás el <strong>50% restante</strong> y te la envío.</span></li>}
                 </ol>
@@ -243,6 +253,8 @@ export default function ProductoPage() {
                 <h3>Cómo se paga</h3>
                 {inCuotas
                   ? <p>Pagás el <strong>total en {cuotas!.count} cuotas</strong> con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong>, con un <strong>QR</strong> que te paso por WhatsApp. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar.</p>
+                  : noSplit
+                  ? <p>Pagás <strong>todo junto, en un solo pago</strong>{cuotas && <> o <strong>en {cuotas.count} cuotas</strong> con tarjeta de crédito</>}. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>
                   : <p>Podés pagar <strong>todo junto</strong> o en <strong>2 pagos</strong>: la <strong>seña del 50%</strong> para empezar y el <strong>resto al terminar</strong>. El precio está en pesos al <strong>dólar oficial del día</strong> y se confirma por WhatsApp antes de pagar. Aceptamos transferencia y los medios que te coordine por WhatsApp.</p>}
               </section>
             </div>

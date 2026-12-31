@@ -13,6 +13,7 @@ function dbToProduct(row: Record<string, unknown>): Product {
     size: row.size as string,
     bg: (row.bg as string) || '',
     cuotas: Array.isArray(row.tags) && (row.tags as string[]).includes('cuotas'),
+    noSplit: Array.isArray(row.tags) && (row.tags as string[]).includes('sin-seña'),
     image: decodeImages(row.image as string)[0],
     images: decodeImages(row.image as string),
     description: (row.description as string) || undefined,

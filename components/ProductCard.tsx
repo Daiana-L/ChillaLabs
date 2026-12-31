@@ -40,7 +40,7 @@ export default function ProductCard({ product, className, cuotas, priority, ...r
                   <div className="s-card-price">{formatARS(product.price)}</div>
                   {was && <><s className="s-card-old" aria-label={`Antes ${formatARS(was)}`}>{formatARS(was)}</s><span className="s-card-off">{offPercent(was, product.price)}% OFF</span></>}
                 </div>
-                <div className="s-card-seña">Seña 50% · {formatARS(Math.round(product.price / 2))}</div>
+                {!product.noSplit && <div className="s-card-seña">Seña 50% · {formatARS(Math.round(product.price / 2))}</div>}
               </>
             )}
           </div>

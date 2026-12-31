@@ -77,18 +77,22 @@ export default function ScrollFx() {
         const max = document.documentElement.scrollHeight - window.innerHeight
         bar.current?.style.setProperty('--p', String(max > 0 ? Math.min(1, y / max) : 0))
         if (y > 8) root.setAttribute('data-scrolled', ''); else root.removeAttribute('data-scrolled')
-        // al llegar al final de la página no puede quedar nada oculto (el footer queda siempre en el último tramo)
-        if (max > 0 && y >= max - 160) {
-          document.querySelectorAll<HTMLElement>('[data-fx]:not([data-in])').forEach(el => {
-            if (el.getBoundingClientRect().top < window.innerHeight) { el.setAttribute('data-in', ''); io.unobserve(el) }
-          })
-        }
+        // Red de seguridad: lo que ya está a la vista no puede quedar oculto aunque el IntersectionObserver no avise
+        // (pasa en algunos navegadores internos, como el de Instagram, o si el layout se movió al cargar los productos).
+        const vh = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight)
+        const atEnd = max > 0 && y >= max - 160       // al llegar al final no puede quedar nada oculto (el footer queda siempre en el último tramo)
+        document.querySelectorAll<HTMLElement>('[data-fx]:not([data-in])').forEach(el => {
+          const r = el.getBoundingClientRect()
+          if (r.top < vh * 0.98 || (atEnd && r.top < window.innerHeight)) { el.setAttribute('data-in', ''); io.unobserve(el) }
+        })
         const hero = document.querySelector<HTMLElement>('.s-hero')
         if (hero && y < 1100) hero.style.setProperty('--sy', String(y))
       })
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    const safety = window.setInterval(onScroll, 1500)   // por si el contenido se mueve sin que haya scroll
 
     // el contenido que llega después (productos que cargan, filtros) también se anima
     let t = 0
@@ -99,6 +103,7 @@ export default function ScrollFx() {
     return () => {
       io.disconnect(); mo.disconnect(); window.clearTimeout(t)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll); window.clearInterval(safety)
       if (raf) cancelAnimationFrame(raf)
       root.classList.remove('fx'); root.removeAttribute('data-scrolled')
     }
