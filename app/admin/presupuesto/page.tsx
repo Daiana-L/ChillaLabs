@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { Upload, Copy, Check, Save, RotateCcw, FileBox } from 'lucide-react'
+import { FolderOpen, Plus, X, Copy, Check, Save, RotateCcw, FileBox } from 'lucide-react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import {
-  CostSettings, DEFAULT_COSTS, Seg, StlInfo, computeBudget, estimateFromStl, estimateHours,
+  CostSettings, DEFAULT_COSTS, Seg, StlInfo, combineStl, computeBudget, estimateFromStl, estimateHours,
   fmtNum, fmtUsd, layerSeconds, parseSTL, printerHourly, sanitizeCosts, stationPerTray,
 } from '@/lib/costs'
 
@@ -75,8 +75,10 @@ export default function PresupuestoPage() {
 
   // presupuesto actual
   const [name, setName] = useState('')
-  const [stl, setStl] = useState<StlInfo | null>(null)
-  const [stlName, setStlName] = useState('')
+  type Part = { key: string; name: string; info: StlInfo }
+  const [parts, setParts] = useState<Part[]>([])
+  const [autoName, setAutoName] = useState('')
+  const [reading, setReading] = useState(false)
   const [stlErr, setStlErr] = useState('')
   const [scale, setScale] = useState('100')
   const [mlTxt, setMlTxt] = useState(''), [layersTxt, setLayersTxt] = useState(''), [hoursTxt, setHoursTxt] = useState('')
@@ -106,20 +108,39 @@ export default function PresupuestoPage() {
   }
   const discard = () => { if (saved) setSettings(JSON.parse(saved)) }
 
-  const onFile = async (f: File | undefined) => {
-    if (!f) return
+  // Una carpeta reemplaza las piezas (es otra figura); "sumar archivos" agrega piezas sueltas a las que ya están.
+  const addFiles = async (list: FileList | null, replace: boolean) => {
+    const files = Array.from(list ?? [])
+    if (!files.length) return
     setStlErr('')
-    if (f.size > MAX_STL_MB * 1024 * 1024) return setStlErr(`Ese archivo pesa más de ${MAX_STL_MB} MB. Probá con uno más liviano.`)
-    try {
-      const info = parseSTL(await f.arrayBuffer())
-      setStl(info); setStlName(f.name)
-      if (!name.trim()) setName(f.name.replace(/\.stl$/i, ''))
-    } catch (e) { setStl(null); setStlErr(e instanceof Error ? e.message : 'No pude leer ese archivo.') }
+    const stls = files.filter(f => /\.stl$/i.test(f.name))
+    if (!stls.length) return setStlErr('No encontré archivos .stl en lo que elegiste.')
+    setReading(true)
+    const ok: Part[] = [], bad: string[] = []
+    for (const f of stls) {
+      if (f.size > MAX_STL_MB * 1024 * 1024) { bad.push(f.name); continue }
+      try { ok.push({ key: `${f.webkitRelativePath || f.name}|${f.size}`, name: f.name, info: parseSTL(await f.arrayBuffer()) }) }
+      catch { bad.push(f.name) }
+    }
+    setReading(false)
+    if (bad.length) setStlErr(`No pude leer ${bad.length === 1 ? 'esta pieza' : 'estas piezas'}: ${bad.slice(0, 4).join(', ')}${bad.length > 4 ? ` y ${bad.length - 4} más` : ''}. El resto se sumó.`)
+    else if (stls.length < files.length) setStlErr(`Ignoré ${files.length - stls.length} archivo(s) que no son STL.`)
+    if (!ok.length) return
+    setParts(prev => {
+      const base = replace ? [] : prev
+      const seen = new Set(base.map(p => p.key))
+      return [...base, ...ok.filter(p => !seen.has(p.key))]
+    })
+    const folder = replace ? (stls[0].webkitRelativePath || '').split('/')[0] : ''
+    const guess = folder || (ok.length === 1 && !parts.length ? ok[0].name.replace(/\.stl$/i, '') : '')
+    if (guess && (!name.trim() || name === autoName)) { setName(guess); setAutoName(guess) }
   }
 
   // ───── cálculo ─────
   const scaleN = opt(scale) ?? 100
-  const est = useMemo(() => (stl ? estimateFromStl(settings, stl, scaleN) : null), [stl, settings, scaleN])
+  const stl = useMemo(() => (parts.length ? combineStl(parts.map(p => p.info)) : null), [parts])
+  const trays = Math.max(1, Math.round(opt(traysTxt) ?? 1))
+  const est = useMemo(() => (stl ? estimateFromStl(settings, stl, scaleN, trays) : null), [stl, settings, scaleN, trays])
   const ml = opt(mlTxt) ?? est?.ml ?? 0
   const layers = Math.round(opt(layersTxt) ?? est?.layers ?? 0)
   const hours = opt(hoursTxt) ?? (layers > 0 ? estimateHours(settings, layers) : 0)
@@ -137,8 +158,8 @@ export default function PresupuestoPage() {
 
   const copy = async () => {
     const lines = [
-      `Presupuesto: ${name.trim() || '(sin nombre)'}${stlName ? ` · ${stlName}` : ''}`,
-      stl ? `STL: ${fmtNum(stl.volumeMl)} ml · ${stl.sizeMm.map(x => fmtNum(x, 0)).join(' × ')} mm · escala ${fmtNum(scaleN, 0)}%` : 'Sin STL',
+      `Presupuesto: ${name.trim() || '(sin nombre)'}`,
+      stl ? `STL: ${parts.length} pieza${parts.length === 1 ? '' : 's'} · ${fmtNum(stl.volumeMl)} ml en total · la más alta ${fmtNum(stl.sizeMm[2], 0)} mm · escala ${fmtNum(scaleN, 0)}%` : 'Sin STL',
       `Resina: ${fmtNum(ml)} ml${opt(mlTxt) !== null ? ' (Lychee)' : ' (estimado)'} · Capas: ${layers}${opt(layersTxt) !== null ? ' (Lychee)' : ' (estimado)'} · Horas: ${fmtNum(hours, 2)}${opt(hoursTxt) !== null ? ' (Lychee)' : ' (estimado)'}`,
       `Pintura: ${Math.round(input.paintMinutes)} min · Mano de obra: ${Math.round(input.laborMinutes)} min · Bandejas: ${input.trays} · Margen: ${input.marginPct}%`,
       '',
@@ -168,13 +189,32 @@ export default function PresupuestoPage() {
               <div className="a-field full"><label htmlFor="b-name">Nombre de la figura</label>
                 <input id="b-name" className="a-input" value={name} onChange={e => setName(e.target.value)} placeholder="Ej: Frieren" /></div>
               <div className="a-field full">
-                <label htmlFor="b-stl">Archivo STL</label>
-                <input id="b-stl" type="file" accept=".stl,model/stl" className="a-file" onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} />
-                <label className="a-drop" htmlFor="b-stl"><Upload size={20} /><span>{stlName || 'Elegí el STL de la figura'}<small>El archivo se lee en tu navegador, no se sube a ningún lado.</small></span></label>
+                <span className="a-label">Piezas de la figura (STL)</span>
+                <div className="a-pick">
+                  <input id="b-stl-dir" type="file" className="a-file" multiple {...({ webkitdirectory: '', directory: '' } as Record<string, string>)}
+                    onChange={e => { addFiles(e.target.files, true); e.target.value = '' }} />
+                  <label className="a-drop" htmlFor="b-stl-dir"><FolderOpen size={20} /><span>Elegir carpeta<small>Suma todas las piezas .stl que tenga</small></span></label>
+                  <input id="b-stl-files" type="file" accept=".stl,model/stl" multiple className="a-file"
+                    onChange={e => { addFiles(e.target.files, false); e.target.value = '' }} />
+                  <label className="a-drop" htmlFor="b-stl-files"><Plus size={20} /><span>Sumar archivos<small>Una o varias piezas sueltas</small></span></label>
+                </div>
+                <small className="a-hint">Se leen en tu navegador, no se suben a ningún lado.{reading ? ' Leyendo las piezas…' : ''}</small>
                 {stlErr && <small className="a-hint err">{stlErr}</small>}
               </div>
               {stl && <div className="a-stl full"><FileBox size={18} />
-                <span><b>{fmtNum(stl.volumeMl)} ml</b> de modelo · <b>{stl.sizeMm.map(x => fmtNum(x, 0)).join(' × ')} mm</b> · {stl.triangles.toLocaleString('es-AR')} triángulos</span></div>}
+                <span><b>{parts.length} pieza{parts.length === 1 ? '' : 's'}</b> · <b>{fmtNum(stl.volumeMl)} ml</b> en total · la más alta mide <b>{fmtNum(stl.sizeMm[2], 0)} mm</b></span></div>}
+              {parts.length > 0 && (
+                <div className="a-parts full" role="list" aria-label="Piezas cargadas">
+                  {parts.map(p => (
+                    <div className="a-part" role="listitem" key={p.key}>
+                      <span className="a-part-n" title={p.name}>{p.name}</span>
+                      <small>{fmtNum(p.info.volumeMl)} ml · {fmtNum(p.info.sizeMm[2], 0)} mm de alto</small>
+                      <button type="button" className="a-icon-btn sm" onClick={() => setParts(l => l.filter(x => x.key !== p.key))} aria-label={`Quitar ${p.name}`}><X size={14} /></button>
+                    </div>
+                  ))}
+                  <button type="button" className="a-link" onClick={() => setParts([])}>Quitar todas</button>
+                </div>
+              )}
               <NumField id="b-scale" label="Escala del modelo" suffix="%" value={opt(scale) ?? 100} onChange={v => setScale(String(v ?? 100))} hint="100 si lo vas a imprimir tal cual está el archivo." />
               <NumField id="b-trays" label="Bandejas" value={opt(traysTxt) ?? 1} onChange={v => setTraysTxt(String(v ?? 1))} hint="Cuántas tandas de impresión lleva." />
             </div>

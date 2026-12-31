@@ -184,14 +184,25 @@ export function parseSTL(buf: ArrayBuffer): StlInfo {
   return { volumeMl: Math.abs(vol) / 1000, sizeMm: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], triangles: tri }
 }
 
+/** Suma varias piezas de una misma figura: el volumen se suma y el alto que manda es el de la pieza más alta. */
+export function combineStl(list: StlInfo[]): StlInfo {
+  return {
+    volumeMl: list.reduce((a, p) => a + p.volumeMl, 0),
+    sizeMm: [Math.max(...list.map(p => p.sizeMm[0])), Math.max(...list.map(p => p.sizeMm[1])), Math.max(...list.map(p => p.sizeMm[2]))],
+    triangles: list.reduce((a, p) => a + p.triangles, 0),
+  }
+}
+
 export interface Estimate { ml: number; layers: number; hours: number; heightMm: number }
 
-/** Estima resina, capas y horas a partir del STL (escala en %). Es una aproximación: Lychee da los números exactos. */
-export function estimateFromStl(s: CostSettings, stl: StlInfo, scalePct: number): Estimate {
+/** Estima resina, capas y horas a partir del STL (escala en %). Todas las piezas van juntas en la bandeja, así que el alto
+ *  es el de la más alta; con más de una bandeja se supone la misma altura en cada una. Es una aproximación: Lychee da los números exactos. */
+export function estimateFromStl(s: CostSettings, stl: StlInfo, scalePct: number, trays = 1): Estimate {
   const k = Math.max(0.01, scalePct / 100)
+  const n = Math.max(1, Math.round(trays) || 1)
   const heightMm = stl.sizeMm[2] * k + s.baseHeightMm
-  const layers = Math.max(1, Math.ceil(heightMm / s.layerHeight))
-  return { ml: stl.volumeMl * k ** 3 * (1 + s.supportsExtraPct / 100), layers, hours: estimateHours(s, layers), heightMm }
+  const perTray = Math.max(1, Math.ceil(heightMm / s.layerHeight))
+  return { ml: stl.volumeMl * k ** 3 * (1 + s.supportsExtraPct / 100), layers: perTray * n, hours: estimateHours(s, perTray) * n, heightMm }
 }
 
 // ───────── Presupuesto ─────────
