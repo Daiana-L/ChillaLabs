@@ -97,6 +97,8 @@ export interface ProductsSection extends Base {
   variant?: 'default' | 'shelf' | 'cuotas'   // 'shelf' = vitrina dentro de una tarjeta; 'cuotas' = tarjeta violeta con el valor de cada cuota
   category?: string               // si se completa, solo muestra figuras de esa categoría
   series?: string                 // si se completa, solo muestra figuras de esa serie o juego
+  productIds?: number[]           // si se eligen figuras a mano, se muestran estas (en este orden) y se ignoran categoría, serie y cantidad
+  newestFirst?: boolean           // sin figuras elegidas: mostrar primero las últimas que se cargaron (por defecto, las primeras)
   align?: 'left' | 'right'        // en la vitrina: encabezado a la izquierda (por defecto) o a la derecha
   buttons: ActionButton[]
 }

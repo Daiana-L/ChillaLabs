@@ -129,8 +129,12 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
   const { settings } = useSite()
   const cat = (section.category || '').trim().toLowerCase()
   const byCat = cat ? products.filter(p => (p.category || '').toLowerCase() === cat) : products
-  const pool = section.series?.trim() ? byCat.filter(p => inSerie(p, section.series as string)) : byCat
-  const list = pool.slice(0, section.limit || 4)
+  const byFilters = section.series?.trim() ? byCat.filter(p => inSerie(p, section.series as string)) : byCat
+  // Figuras elegidas a mano en el panel: salen esas, en ese orden (si ya no existe ninguna, se usa el criterio de siempre).
+  const picked = (section.productIds ?? []).map(id => products.find(p => p.id === id)).filter((p): p is (typeof products)[number] => !!p)
+  const manual = picked.length > 0
+  const pool = manual ? picked : section.newestFirst ? [...byFilters].reverse() : byFilters
+  const list = pool.slice(0, manual ? 12 : section.limit || 4)
   if (list.length === 0) {
     // mientras llegan los productos se muestra el esqueleto de la sección (la de cuotas no, porque puede no existir)
     if (!loading || section.variant === 'cuotas') return null
@@ -160,7 +164,7 @@ function Products({ section }: { section: Extract<Section, { type: 'products' }>
   if (section.variant === 'cuotas') {
     // Solo las figuras que se marcaron "en 3 cuotas" en el panel, con precio en pesos, y solo si las cuotas están activadas.
     if (!settings.cuotas?.enabled) return null
-    const rows = pool.filter(p => p.cuotas && !p.priceUnavailable).slice(0, section.limit || 4)
+    const rows = pool.filter(p => p.cuotas && !p.priceUnavailable).slice(0, manual ? 12 : section.limit || 4)
       .map(p => ({ p, c: cuotasOf(p.price, settings.cuotas.rate) })).filter(x => x.c)
     if (rows.length === 0) return null
     const link = section.buttons?.find(b => b.kind === 'link')
