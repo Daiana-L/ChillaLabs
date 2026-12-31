@@ -1,8 +1,8 @@
 'use client'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { LayoutDashboard, Box, Ticket, Calculator, LogOut, ClipboardList, PanelsTopLeft, Megaphone, ExternalLink, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Box, Ticket, Calculator, LogOut, ClipboardList, PanelsTopLeft, Megaphone, ExternalLink, Menu, X, MessageSquareHeart } from 'lucide-react'
 
 type Item = { href: string; label: string; icon: typeof Box; match: (path: string, tab: string | null) => boolean }
 
@@ -18,6 +18,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: 'Sitio web', items: [
     { href: '/admin/web', label: 'Banner y secciones', icon: PanelsTopLeft, match: (p, t) => p.startsWith('/admin/web') && t !== 'logo' },
+    { href: '/admin/resenas', label: 'Reseñas', icon: MessageSquareHeart, match: p => p.startsWith('/admin/resenas') },
     { href: '/admin/web?tab=logo', label: 'Logo, anuncio y pie', icon: Megaphone, match: (p, t) => p.startsWith('/admin/web') && t === 'logo' },
   ] },
 ]
@@ -27,6 +28,14 @@ function SidebarInner() {
   const tab = useSearchParams().get('tab')
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  // opiniones esperando revisión (se muestra un numerito en el menú)
+  const [pendingReviews, setPendingReviews] = useState(0)
+  useEffect(() => {
+    let off = false
+    fetch('/api/admin/reviews?count=1', { credentials: 'include' }).then(r => (r.ok ? r.json() : null))
+      .then(d => { if (!off && d && typeof d.pending === 'number') setPendingReviews(d.pending) }).catch(() => {})
+    return () => { off = true }
+  }, [pathname])
 
   const handleLogout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' })
@@ -54,6 +63,7 @@ function SidebarInner() {
               return (
                 <Link key={href} href={href} onClick={() => setOpen(false)} className={`a-nav-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
                   <Icon /> <span>{label}</span>
+                  {href === '/admin/resenas' && pendingReviews > 0 && <b className="a-nav-badge" aria-label={`${pendingReviews} para revisar`}>{pendingReviews}</b>}
                 </Link>
               )
             })}

@@ -263,6 +263,18 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
       <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
       <p className="ed-hint">Muestra las primeras figuras que cargaste en Productos. Podés filtrar por categoría (por ejemplo “Videojuegos”), por serie (por ejemplo “Hollow Knight”) o por las dos.</p>
     </>)
+    case 'reviews': return (<>
+      <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
+      <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
+      <Text label="Subtítulo" value={s.subtitle} onChange={v => p({ subtitle: v })} />
+      <div className="ed-field"><label>Cantidad de opiniones a mostrar</label>
+        <select className="form-input" value={s.limit} onChange={e => p({ limit: Number(e.target.value) })}>
+          {[3, 4, 6, 9, 12].map(n => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </div>
+      <ButtonsEditor value={s.buttons} onChange={v => p({ buttons: v })} />
+      <p className="ed-hint">Muestra las opiniones más nuevas que aprobaste. Mientras no haya ninguna aprobada, la sección no se ve. Las aprobás en <Link href="/admin/resenas" className="a-link">Reseñas</Link>.</p>
+    </>)
     case 'steps': return (<>
       <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
       <Text label="Título" value={s.title} onChange={v => p({ title: v })} />

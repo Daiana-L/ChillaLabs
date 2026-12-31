@@ -570,3 +570,27 @@ textarea.a-input { min-height: 84px; resize: vertical; }
 .a-fp-opt { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 9px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; font: 700 14px/18px 'Nunito', sans-serif; color: var(--text); }
 .a-fp-opt span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .a-fp-opt:hover { background: var(--soft, #f3ebfb); }
+
+/* ───────── Reseñas ───────── */
+.a-rv-stars { display: inline-flex; gap: 1px; color: #d9cfe9; vertical-align: middle; }
+.a-rv-stars .on { color: #F5B301; }
+.a-rv-invite, .a-rv-add { margin-bottom: 18px; }
+.a-rv-invite h2, .a-rv-add h2 { margin: 0 0 4px; }
+.a-rv-copy { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.a-rv-copy .a-input { flex: 1 1 260px; }
+.a-rv-tabs { margin: 0 0 14px; }
+.a-rv-list { display: grid; gap: 14px; }
+.a-rv-item header { display: flex; justify-content: space-between; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.a-rv-item header b { color: var(--deep); }
+.a-rv-item header span, .a-rv-item header small { color: var(--text-light); }
+.a-rv-fig { margin: 0 0 6px; color: var(--text-light); font-size: 14px; }
+.a-rv-text { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; font: 600 15px/22px 'Nunito', sans-serif; color: var(--text); }
+.a-rv-photos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.a-rv-photos img { width: 92px; height: 92px; object-fit: cover; border-radius: 12px; display: block; border: 2px solid var(--light); }
+.a-rv-photos-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.a-rv-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.a-rv-add .a-rv-actions { margin-top: 14px; justify-content: flex-end; }
+.a-rv-item .a-danger { color: var(--a-error); border-color: currentColor; }
+.a-nav-badge { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 100px; background: #fff; color: var(--deep); font: 800 12px/18px 'Nunito', sans-serif; text-align: center; }
+@media (max-width: 700px) { .a-rv-photos-in { grid-template-columns: 1fr; } }
+.a-rv-invite .a-field > .a-btn-outline { justify-self: start; }

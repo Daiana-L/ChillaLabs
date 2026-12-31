@@ -132,9 +132,16 @@ export interface GallerySection extends Base {
   items: GalleryItem[]            // collage sin recortes: cada foto conserva su proporción
   buttons: ActionButton[]
 }
+export interface ReviewsSection extends Base {
+  type: 'reviews'
+  eyebrow: string; title: string; subtitle: string
+  limit: number                   // cuántas opiniones mostrar (las más nuevas)
+  buttons: ActionButton[]
+}
+
 export type Section =
   | HeroSection | BannerSection | CarouselSection | ImageTextSection
-  | ProductsSection | StepsSection | CtaSection | TextSection | GallerySection | InstagramSection
+  | ProductsSection | StepsSection | CtaSection | TextSection | GallerySection | InstagramSection | ReviewsSection
 
 export interface SiteSettings {
   siteName: string
@@ -143,6 +150,8 @@ export interface SiteSettings {
   announcement: { enabled: boolean; text: string; href: string }
   /** Pago completo en 3 cuotas con tarjeta (Nave). `rate` = tasa total que descuenta Nave, en %. */
   cuotas: { enabled: boolean; rate: number }
+  /** Marca interna: la sección de reseñas ya se sumó a la portada guardada (si la borrás, no vuelve). */
+  reviewsSection?: boolean
 }
 export interface SiteContent { settings: SiteSettings; home: Section[] }
 
@@ -164,6 +173,7 @@ export const SECTION_LABELS: Record<Section['type'], string> = {
   steps: 'Tarjetas / pasos',
   gallery: 'Galería / collage de trabajos',
   instagram: 'Apoyanos en Instagram',
+  reviews: 'Reseñas de clientes',
   cta: 'Llamado a la acción',
   text: 'Texto',
 }
@@ -172,6 +182,13 @@ export const uid = () => Math.random().toString(36).slice(2, 10)
 
 export const newButton = (over: Partial<ActionButton> = {}): ActionButton =>
   ({ label: 'Ver más', kind: 'link', href: '/catalogo', style: 'primary', ...over })
+
+const DEFAULT_REVIEWS = {
+  eyebrow: 'Clientes felices', title: 'Lo que dicen de sus figuras',
+  subtitle: 'Opiniones reales de quienes ya recibieron su pedido.',
+  limit: 6,
+  buttons: [{ label: 'Dejar mi opinión', kind: 'link', href: '/opinar', style: 'outline' }] as ActionButton[],
+}
 
 export function newSection(type: Section['type']): Section {
   const id = uid()
@@ -185,6 +202,7 @@ export function newSection(type: Section['type']): Section {
     case 'gallery': return { id, type, visible: true, eyebrow: 'A pedido', title: 'Trabajos realizados', subtitle: '', items: [{ id: uid(), caption: '' }], buttons: [] }
     case 'instagram': return { id, type, visible: true, eyebrow: 'Seguinos', title: 'Apoyanos en Instagram', text: 'Subimos reels, historias y promos.', handle: '@chilla_labs', url: 'https://www.instagram.com/chilla_labs/', buttonLabel: 'Seguinos en Instagram', points: ['Reels', 'Historias', 'Promos'] }
     case 'cta': return { id, type, visible: true, title: '¿Tenés una idea?', text: 'Escribime por WhatsApp.', buttons: [newButton({ label: 'Escribime por WhatsApp', kind: 'whatsapp', style: 'whatsapp', message: '' })] }
+    case 'reviews': return { id, type, visible: true, ...DEFAULT_REVIEWS, buttons: DEFAULT_REVIEWS.buttons.map(b => ({ ...b })) }
     case 'text': return { id, type, visible: true, eyebrow: '', title: 'Título', text: 'Texto.', center: false }
   }
 }
@@ -196,6 +214,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     footerText: 'Figuras a pedido en resina, pintadas a mano y con aerógrafo. Hechas en Argentina, una por una, de anime y videojuegos.',
     announcement: { enabled: false, text: '', href: '' },
     cuotas: { enabled: true, rate: 12.78 },
+    reviewsSection: true,
   },
   home: [
     {
@@ -284,6 +303,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         { icon: 'package', title: 'Recibís tu figura', text: 'Cuando está terminada te mando fotos. Si elegiste dos pagos, abonás el **50% restante** y la retirás o te la envío.' },
       ],
     },
+    { id: 'resenas', type: 'reviews', visible: true, ...DEFAULT_REVIEWS, buttons: DEFAULT_REVIEWS.buttons.map(b => ({ ...b })) },
     {
       id: 'cta', type: 'cta', visible: true,
       title: '¿Tenés un personaje en mente?',
