@@ -86,3 +86,8 @@
   .s-rv-f em { font-size: .7rem; padding: 1px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .rv-spin, .rv-thanks-masc { animation: none; } }
+
+/* Las reseñas van justo debajo de Instagram: esa sección ya deja 60px abajo, así que se descuenta para que el hueco sea parecido al del resto. */
+@media (min-width: 901px) {
+  .s-ig-sec + .s-rv-sec { margin-top: -40px; }
+}
