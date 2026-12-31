@@ -27,6 +27,10 @@ interface Props {
 /** "Pedí tu figura": modal en desktop, bottom sheet en mobile. Resume el pedido y abre WhatsApp. */
 export default function OrderModal({ product, finalPrice, deposit, cuotas, payMode, onPayMode, message, onClose, onFail }: Props) {
   const router = useRouter()
+  const noSplit = !!product.noSplit                    // figura que no se ofrece en 2 pagos (solo pago único o cuotas)
+  const first: PayMode = noSplit ? 'full' : 'split'
+  const isCuotas = !!cuotas && payMode === 'cuotas'
+  const start = product.type === 'stock' ? <>la <strong>preparamos para el envío</strong></> : <><strong>empezamos a fabricar</strong> tu figura</>
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -67,8 +71,8 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
           </div>
         </div>
 
-        {cuotas && payMode === 'cuotas' ? (
-          <div className="p-price p-price-sm p-price-cuotas"><CuotasCard cuotas={cuotas} onBack={() => onPayMode('split')} /></div>
+        {cuotas && isCuotas ? (
+          <div className="p-price p-price-sm p-price-cuotas"><CuotasCard cuotas={cuotas} noSplit={noSplit} onBack={() => onPayMode(first)} /></div>
         ) : (
         <div className="p-price p-price-sm">
           <div className="p-price-main">
@@ -77,7 +81,9 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
             {was && <span className="p-price-tag">{offPercent(was, finalPrice)}% OFF</span>}
           </div>
           {cuotas ? (
-            <PayChoice deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={payMode} onMode={onPayMode} />
+            <PayChoice deposit={deposit} rest={finalPrice - deposit} cuotas={cuotas} mode={payMode} onMode={onPayMode} noSplit={noSplit} total={finalPrice} />
+          ) : noSplit ? (
+            <div className="p-price-pay">Lo pagás completo, en un solo pago</div>
           ) : (<>
             <div className="p-price-pay">Pagalo en 1 pago o en 2 pagos</div>
             <div className="p-split">
@@ -90,9 +96,12 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
         )}
 
         <ol className="p-explain">
-          {cuotas && payMode === 'cuotas' ? (<>
+          {isCuotas ? (<>
             <li><b>1</b><span>Te paso por WhatsApp el <strong>QR de pago</strong> para abonar <strong>todo en {cuotas.count} cuotas</strong> con tarjeta de crédito <strong>Visa</strong> o <strong>Mastercard</strong>.</span></li>
-            <li><b>2</b><span>Cuando se acredita, <strong>empezamos a fabricar</strong> tu figura.</span></li>
+            <li><b>2</b><span>Cuando se acredita, {start}.</span></li>
+          </>) : noSplit ? (<>
+            <li><b>1</b><span>Te paso por WhatsApp los <strong>datos para pagar</strong> el total de una sola vez.</span></li>
+            <li><b>2</b><span>Cuando se acredita, {start}.</span></li>
           </>) : (<>
             <li><b>1</b><span>Con la <strong>seña</strong> reservás tu lugar y <strong>empezamos a fabricar</strong>.</span></li>
             <li><b>2</b><span>El <strong>resto</strong> lo pagás <strong>cuando la figura está terminada</strong>.</span></li>

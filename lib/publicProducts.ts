@@ -26,6 +26,7 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
       size: row.size,
       bg: row.bg || '',
       cuotas: Array.isArray(row.tags) && row.tags.includes('cuotas') ? true : undefined,
+      noSplit: Array.isArray(row.tags) && row.tags.includes('sin-seña') ? true : undefined,
       image: imgs[0] || undefined,
       images: imgs.length > 1 ? imgs : undefined,
       cover,

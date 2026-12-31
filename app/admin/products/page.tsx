@@ -18,7 +18,7 @@ type Form = Omit<Product, 'id'>
 
 const EMPTY: Form = {
   name: '', series: '', price: 0, type: 'preventa', category: 'Anime',
-  size: '', bg: '', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true, cuotas: false,
+  size: '', bg: '', images: [], desc: '', wait: '3 a 4 semanas', stock: 0, active: true, cuotas: false, noSplit: false,
 }
 const CATEGORIES = ['Anime', 'Videojuegos', 'Originales']
 
@@ -65,7 +65,7 @@ export default function AdminProductsPage() {
 
   const toForm = (p: Product): Form => ({
     name: p.name, series: p.series, price: p.price, originalPrice: p.originalPrice, type: p.type, category: p.category, size: p.size,
-    bg: p.bg, images: p.images?.length ? p.images : p.image ? [p.image] : [], desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false, cuotas: !!p.cuotas,
+    bg: p.bg, images: p.images?.length ? p.images : p.image ? [p.image] : [], desc: p.desc || '', wait: p.wait || '', stock: p.stock || 0, active: p.active !== false, cuotas: !!p.cuotas, noSplit: !!p.noSplit,
   })
   const openNew = () => { setForm(EMPTY); setPriceText(''); setOrigText(''); setEditId(null); setFormError(''); setModal('new') }
   const openEdit = (p: Product) => { setEditId(p.id); setForm(toForm(p)); setPriceText(String(p.price)); setOrigText(p.originalPrice ? String(p.originalPrice) : ''); setFormError(''); setModal('edit') }
@@ -372,6 +372,10 @@ export default function AdminProductsPage() {
               <label className="a-field a-switch-row"><span><b>Ofrecer en 3 cuotas con tarjeta</b>
                 <small>{!nave?.enabled ? 'Las cuotas están apagadas en Web › Logo.' : rate && form.price ? (() => { const c = cuotasOf(form.price * rate, nave.rate); return c ? `Sale en la sección de cuotas del inicio: 3 de ${formatARS(c.each)} (total ${formatARS(c.total)}), con la tasa de Nave de ${String(nave.rate).replace('.', ',')} %.` : 'Revisá la tasa de Nave.' })() : 'Sale en la sección de cuotas del inicio, con el valor de cada cuota calculado con la tasa de Nave.'}</small></span>
                 <input type="checkbox" className="a-switch" checked={!!form.cuotas} onChange={e => setForm(f => ({ ...f, cuotas: e.target.checked }))} />
+              </label>
+              <label className="a-field a-switch-row"><span><b>Ofrecer pago en 2 pagos (seña del 50 %)</b>
+                <small>{form.noSplit ? 'Apagado: esta figura solo se ofrece pagándola completa' + (form.cuotas ? ' o en 3 cuotas con tarjeta.' : '.') : 'Prendido: se ofrece seña del 50 % y el resto al terminar. Apagalo para figuras en stock que se pagan completas.'}</small></span>
+                <input type="checkbox" className="a-switch" checked={!form.noSplit} onChange={e => setForm(f => ({ ...f, noSplit: !e.target.checked }))} />
               </label>
               <label className="a-field a-switch-row"><span><b>Visible en la tienda</b><small>Si la apagás, queda guardada pero nadie la ve.</small></span>
                 <input type="checkbox" className="a-switch" checked={form.active !== false} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />

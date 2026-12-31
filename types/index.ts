@@ -23,6 +23,7 @@ export interface Product {
   active?: boolean           // solo panel admin: false = oculta en la tienda
   createdAt?: string         // solo panel admin
   cuotas?: boolean           // se ofrece pago completo en 3 cuotas con tarjeta (se guarda como tag 'cuotas')
+  noSplit?: boolean          // NO se ofrece pagar en 2 pagos (seña 50 %): solo pago único o cuotas (se guarda como tag 'sin-seña')
   priceUnavailable?: boolean // sin cotización USD→ARS: price = 0, se muestra priceUsd
 }
 
