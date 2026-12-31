@@ -16,6 +16,8 @@ export interface CostSettings {
   liftBase: Seg[]
   retractBase: Seg[]
   supportsExtraPct: number   // % de resina extra por soportes y base respecto del modelo
+  hollowMm: number           // espesor de pared por defecto al ahuecar (Lychee: Thickness)
+  hollowFitPct: number       // ajuste de la cáscara estimada (la real depende de la forma y de los agujeros de drenaje)
   baseHeightMm: number       // alto extra por soportes y base
   // Resina y film
   resinPerLiter: number
@@ -68,7 +70,7 @@ export const DEFAULT_COSTS: CostSettings = {
   retractNormal: [{ mm: 4, speed: 360 }, { mm: 4, speed: 120 }],
   liftBase: [{ mm: 4, speed: 80 }, { mm: 4, speed: 180 }],
   retractBase: [{ mm: 4, speed: 360 }, { mm: 4, speed: 80 }],
-  supportsExtraPct: 20, baseHeightMm: 3,
+  supportsExtraPct: 20, hollowMm: 2.5, hollowFitPct: 85, baseHeightMm: 3,
   resinPerLiter: 40, filmPrice: 10, filmLifeLayers: 20000,
   printerValue: 900, recoveryMonths: 24, hoursPerMonth: 100, avgPrintHours: 6, screenPrice: 60, screenLifeHours: 1500,
   maintenanceYear: 90, printerKw: 0.05, electricityKwh: 0.15, printerHourManual: null,
@@ -151,14 +153,16 @@ export function stationPerTray(s: CostSettings): { fixed: number; energy: number
 
 // ───────── STL ─────────
 
-export interface StlInfo { volumeMl: number; sizeMm: [number, number, number]; triangles: number }
+export interface StlInfo { volumeMl: number; areaMm2: number; sizeMm: [number, number, number]; triangles: number }
 
 /** Lee un STL (binario o ASCII) y calcula su volumen en ml (asume que el modelo está en mm). */
 export function parseSTL(buf: ArrayBuffer): StlInfo {
-  let vol = 0, tri = 0
+  let vol = 0, area = 0, tri = 0
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity]
   const add = (a: number[], b: number[], c: number[]) => {
     vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]
+    area += 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
     for (const p of [a, b, c]) for (let i = 0; i < 3; i++) { if (p[i] < min[i]) min[i] = p[i]; if (p[i] > max[i]) max[i] = p[i] }
     tri++
   }
@@ -181,7 +185,7 @@ export function parseSTL(buf: ArrayBuffer): StlInfo {
     }
   }
   if (!tri || !Number.isFinite(vol)) throw new Error('No pude leer ese archivo. Tiene que ser un STL (binario o de texto).')
-  return { volumeMl: Math.abs(vol) / 1000, sizeMm: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], triangles: tri }
+  return { volumeMl: Math.abs(vol) / 1000, areaMm2: area, sizeMm: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], triangles: tri }
 }
 
 /** Suma varias piezas de una misma figura: el volumen se suma y el alto que manda es el de la pieza más alta. */
@@ -189,20 +193,32 @@ export function combineStl(list: StlInfo[]): StlInfo {
   return {
     volumeMl: list.reduce((a, p) => a + p.volumeMl, 0),
     sizeMm: [Math.max(...list.map(p => p.sizeMm[0])), Math.max(...list.map(p => p.sizeMm[1])), Math.max(...list.map(p => p.sizeMm[2]))],
+    areaMm2: list.reduce((a, p) => a + p.areaMm2, 0),
     triangles: list.reduce((a, p) => a + p.triangles, 0),
   }
 }
 
-export interface Estimate { ml: number; layers: number; hours: number; heightMm: number }
+export interface Estimate { ml: number; layers: number; hours: number; heightMm: number; solidMl: number; modelMl: number }
 
-/** Estima resina, capas y horas a partir del STL (escala en %). Todas las piezas van juntas en la bandeja, así que el alto
- *  es el de la más alta; con más de una bandeja se supone la misma altura en cada una. Es una aproximación: Lychee da los números exactos. */
-export function estimateFromStl(s: CostSettings, stl: StlInfo, scalePct: number, trays = 1): Estimate {
+/** Resina de una pieza ahuecada: superficie × espesor de pared (con un ajuste), sin pasarse del volumen macizo. */
+export function shellMl(info: StlInfo, k: number, hollowMm: number, fitPct: number): number {
+  const solid = info.volumeMl * k ** 3
+  if (hollowMm <= 0) return solid
+  return Math.min(solid, (info.areaMm2 * k * k * hollowMm * (fitPct / 100)) / 1000)
+}
+
+/** Estima resina, capas y horas a partir de las piezas del STL (escala en %). Todas van juntas en la bandeja, así que el alto
+ *  es el de la más alta; con más de una bandeja se supone la misma altura en cada una. Con `hollowMm` > 0 se calcula la cáscara
+ *  hueca pieza por pieza (las finas quedan macizas). Es una aproximación: Lychee da los números exactos. */
+export function estimateFromParts(s: CostSettings, parts: StlInfo[], scalePct: number, trays = 1, hollowMm = 0): Estimate {
   const k = Math.max(0.01, scalePct / 100)
   const n = Math.max(1, Math.round(trays) || 1)
-  const heightMm = stl.sizeMm[2] * k + s.baseHeightMm
+  const tallest = Math.max(0, ...parts.map(p => p.sizeMm[2]))
+  const heightMm = tallest * k + s.baseHeightMm
   const perTray = Math.max(1, Math.ceil(heightMm / s.layerHeight))
-  return { ml: stl.volumeMl * k ** 3 * (1 + s.supportsExtraPct / 100), layers: perTray * n, hours: estimateHours(s, perTray) * n, heightMm }
+  const solidMl = parts.reduce((a, p) => a + p.volumeMl * k ** 3, 0)
+  const modelMl = parts.reduce((a, p) => a + shellMl(p, k, hollowMm, s.hollowFitPct), 0)
+  return { ml: modelMl * (1 + s.supportsExtraPct / 100), layers: perTray * n, hours: estimateHours(s, perTray) * n, heightMm, solidMl, modelMl }
 }
 
 // ───────── Presupuesto ─────────

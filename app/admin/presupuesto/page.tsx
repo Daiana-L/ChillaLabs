@@ -4,7 +4,7 @@ import { FolderOpen, Plus, X, Copy, Check, Save, RotateCcw, FileBox } from 'luci
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import {
-  CostSettings, DEFAULT_COSTS, Seg, StlInfo, combineStl, computeBudget, estimateFromStl, estimateHours,
+  CostSettings, DEFAULT_COSTS, Seg, StlInfo, combineStl, computeBudget, estimateFromParts, estimateHours,
   fmtNum, fmtUsd, layerSeconds, parseSTL, printerHourly, sanitizeCosts, stationPerTray,
 } from '@/lib/costs'
 
@@ -83,6 +83,7 @@ export default function PresupuestoPage() {
   const [scale, setScale] = useState('100')
   const [mlTxt, setMlTxt] = useState(''), [layersTxt, setLayersTxt] = useState(''), [hoursTxt, setHoursTxt] = useState('')
   const [traysTxt, setTraysTxt] = useState('1')
+  const [hollowOn, setHollowOn] = useState(true), [hollowTxt, setHollowTxt] = useState('')
   const [paintTxt, setPaintTxt] = useState(''), [laborTxt, setLaborTxt] = useState('')
   const [packTxt, setPackTxt] = useState(''), [shipTxt, setShipTxt] = useState(''), [marginTxt, setMarginTxt] = useState('')
   const [copied, setCopied] = useState(false)
@@ -140,7 +141,8 @@ export default function PresupuestoPage() {
   const scaleN = opt(scale) ?? 100
   const stl = useMemo(() => (parts.length ? combineStl(parts.map(p => p.info)) : null), [parts])
   const trays = Math.max(1, Math.round(opt(traysTxt) ?? 1))
-  const est = useMemo(() => (stl ? estimateFromStl(settings, stl, scaleN, trays) : null), [stl, settings, scaleN, trays])
+  const hollowMm = hollowOn ? (opt(hollowTxt) ?? settings.hollowMm) : 0
+  const est = useMemo(() => (parts.length ? estimateFromParts(settings, parts.map(p => p.info), scaleN, trays, hollowMm) : null), [parts, settings, scaleN, trays, hollowMm])
   const ml = opt(mlTxt) ?? est?.ml ?? 0
   const layers = Math.round(opt(layersTxt) ?? est?.layers ?? 0)
   const hours = opt(hoursTxt) ?? (layers > 0 ? estimateHours(settings, layers) : 0)
@@ -159,7 +161,7 @@ export default function PresupuestoPage() {
   const copy = async () => {
     const lines = [
       `Presupuesto: ${name.trim() || '(sin nombre)'}`,
-      stl ? `STL: ${parts.length} pieza${parts.length === 1 ? '' : 's'} · ${fmtNum(stl.volumeMl)} ml en total · la más alta ${fmtNum(stl.sizeMm[2], 0)} mm · escala ${fmtNum(scaleN, 0)}%` : 'Sin STL',
+      stl ? `STL: ${parts.length} pieza${parts.length === 1 ? '' : 's'} · ${fmtNum(stl.volumeMl)} ml en total · la más alta ${fmtNum(stl.sizeMm[2], 0)} mm · escala ${fmtNum(scaleN, 0)}% · ${hollowMm > 0 ? `ahuecado ${fmtNum(hollowMm)} mm` : 'maciza'}` : 'Sin STL',
       `Resina: ${fmtNum(ml)} ml${opt(mlTxt) !== null ? ' (Lychee)' : ' (estimado)'} · Capas: ${layers}${opt(layersTxt) !== null ? ' (Lychee)' : ' (estimado)'} · Horas: ${fmtNum(hours, 2)}${opt(hoursTxt) !== null ? ' (Lychee)' : ' (estimado)'}`,
       `Pintura: ${Math.round(input.paintMinutes)} min · Mano de obra: ${Math.round(input.laborMinutes)} min · Bandejas: ${input.trays} · Margen: ${input.marginPct}%`,
       '',
@@ -202,7 +204,7 @@ export default function PresupuestoPage() {
                 {stlErr && <small className="a-hint err">{stlErr}</small>}
               </div>
               {stl && <div className="a-stl full"><FileBox size={18} />
-                <span><b>{parts.length} pieza{parts.length === 1 ? '' : 's'}</b> · <b>{fmtNum(stl.volumeMl)} ml</b> en total · la más alta mide <b>{fmtNum(stl.sizeMm[2], 0)} mm</b></span></div>}
+                <span><b>{parts.length} pieza{parts.length === 1 ? '' : 's'}</b> · <b>{fmtNum(stl.volumeMl)} ml</b> en total · la más alta mide <b>{fmtNum(stl.sizeMm[2], 0)} mm</b>{hollowMm > 0 && est && <> · ahuecado de {fmtNum(hollowMm)} mm: unos <b>{fmtNum(est.modelMl)} ml</b> en vez de {fmtNum(est.solidMl)} macizos</>}</span></div>}
               {parts.length > 0 && (
                 <div className="a-parts full" role="list" aria-label="Piezas cargadas">
                   {parts.map(p => (
@@ -217,6 +219,9 @@ export default function PresupuestoPage() {
               )}
               <NumField id="b-scale" label="Escala del modelo" suffix="%" value={opt(scale) ?? 100} onChange={v => setScale(String(v ?? 100))} hint="100 si lo vas a imprimir tal cual está el archivo." />
               <NumField id="b-trays" label="Bandejas" value={opt(traysTxt) ?? 1} onChange={v => setTraysTxt(String(v ?? 1))} hint="Cuántas tandas de impresión lleva." />
+              <label className="a-field a-switch-row full"><span><b>Ahuecar el modelo (hollow)</b><small>Calcula la resina de una cáscara hueca, como en Lychee. Apagalo si la imprimís maciza.</small></span>
+                <input type="checkbox" className="a-switch" checked={hollowOn} onChange={e => setHollowOn(e.target.checked)} /></label>
+              {hollowOn && <NumField id="b-hollow" label="Espesor de pared" suffix="mm" nullable value={opt(hollowTxt)} onChange={v => setHollowTxt(v === null ? '' : String(v))} placeholder={String(settings.hollowMm)} hint="El mismo valor que pusiste en Lychee (Thickness)." />}
             </div>
           </section>
 
@@ -224,7 +229,7 @@ export default function PresupuestoPage() {
             <h2>2 · Impresión</h2>
             <p className="a-sub">Si ya laminaste en Lychee, completá lo que te muestra. Lo que dejes vacío se estima.</p>
             <div className="a-form-grid a-g3">
-              <NumField id="b-ml" label="Resina" suffix="ml" nullable value={opt(mlTxt)} onChange={v => setMlTxt(v === null ? '' : String(v))} placeholder={est ? fmtNum(est.ml) : '—'} hint={opt(mlTxt) !== null ? 'De Lychee' : est ? 'Estimado (con soportes)' : 'Subí el STL o escribilo'} />
+              <NumField id="b-ml" label="Resina" suffix="ml" nullable value={opt(mlTxt)} onChange={v => setMlTxt(v === null ? '' : String(v))} placeholder={est ? fmtNum(est.ml) : '—'} hint={opt(mlTxt) !== null ? 'De Lychee' : est ? (hollowMm > 0 ? 'Estimado (ahuecado y con soportes)' : 'Estimado (con soportes)') : 'Subí el STL o escribilo'} />
               <NumField id="b-layers" label="Capas" nullable value={opt(layersTxt)} onChange={v => setLayersTxt(v === null ? '' : String(v))} placeholder={est ? String(est.layers) : '—'} hint={opt(layersTxt) !== null ? 'De Lychee' : est ? 'Estimado' : 'Subí el STL o escribilo'} />
               <NumField id="b-hours" label="Horas" suffix="h" nullable value={opt(hoursTxt)} onChange={v => setHoursTxt(v === null ? '' : String(v))} placeholder={layers > 0 ? fmtNum(hours, 2) : '—'} hint={opt(hoursTxt) !== null ? 'De Lychee' : layers > 0 ? 'Estimado con tus tiempos' : 'Se calcula con las capas'} />
             </div>
@@ -275,6 +280,8 @@ export default function PresupuestoPage() {
             <NumField id="s-tl" label="Capas de transición" value={settings.transitionLayers} onChange={nf('transitionLayers')} />
             <NumField id="s-sx" label="Resina extra por soportes y base" suffix="%" value={settings.supportsExtraPct} onChange={nf('supportsExtraPct')} hint="Sobre el volumen del modelo. Ajustalo con figuras que ya imprimiste." />
             <NumField id="s-bh" label="Alto extra por soportes" suffix="mm" value={settings.baseHeightMm} onChange={nf('baseHeightMm')} />
+            <NumField id="s-hm" label="Espesor de pared al ahuecar" suffix="mm" value={settings.hollowMm} onChange={nf('hollowMm')} hint="Thickness de Lychee." />
+            <NumField id="s-hf" label="Ajuste del ahuecado" suffix="%" value={settings.hollowFitPct} onChange={nf('hollowFitPct')} hint="Subilo si Lychee gasta más resina que la estimada, bajalo si gasta menos." />
           </div>
           <div className="a-mvs">
             <SegRows id="s-ln" label="Capas normales · subida" list={settings.liftNormal} onChange={l => set('liftNormal', l)} />
