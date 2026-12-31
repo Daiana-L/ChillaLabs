@@ -21,6 +21,7 @@ import { formatARS } from '@/lib/format'
 import { frameStyle } from '@/lib/coverFrame'
 import { customBg } from '@/lib/productBg'
 import { inSerie } from '@/lib/series'
+import type { PublicReview } from '@/lib/reviews'
 import ProductImg from './ProductImg'
 
 const ICONS: Record<IconName, LucideIcon> = {
@@ -119,6 +120,53 @@ function Carousel({ section }: { section: Extract<Section, { type: 'carousel' }>
             </>
           )}
         </div>
+      </div>
+    </section>
+  )
+}
+
+/** Opiniones de clientes ya aprobadas en el panel. Si todavía no hay ninguna, la sección no se muestra. */
+function Reviews({ section }: { section: Extract<Section, { type: 'reviews' }> }) {
+  const [list, setList] = useState<PublicReview[] | null>(null)
+  useEffect(() => {
+    let off = false
+    fetch('/api/reviews').then(r => (r.ok ? r.json() : null))
+      .then(d => { if (!off) setList(d?.reviews ?? []) }).catch(() => { if (!off) setList([]) })
+    return () => { off = true }
+  }, [])
+  if (!list?.length) return null
+  const shown = list.slice(0, section.limit || 6)
+  const avg = list.reduce((a, r) => a + r.rating, 0) / list.length
+  return (
+    <section className="s-section s-rv-sec">
+      <div className="s-wrap">
+        <Head eyebrow={section.eyebrow} title={section.title} subtitle={section.subtitle} center />
+        <p className="s-rv-avg" aria-label={`${avg.toFixed(1)} de 5 según ${list.length} opiniones`}>
+          <Star size={16} fill="currentColor" aria-hidden /> <b>{avg.toFixed(1).replace('.', ',')}</b> <span>· {list.length} {list.length === 1 ? 'opinión' : 'opiniones'}</span>
+        </p>
+        <div className="s-rv-grid">
+          {shown.map(r => (
+            <article className="s-rv-card" key={r.id}>
+              {r.photos[0] && (
+                <a className="s-rv-ph" href={r.photos[0]} target="_blank" rel="noopener noreferrer" aria-label={`Ver la foto de ${r.name}`}>
+                  <img src={r.photos[0]} alt={`Figura de ${r.name}`} loading="lazy" />
+                  {r.photos.length > 1 && <span>+{r.photos.length - 1}</span>}
+                </a>
+              )}
+              <div className="s-rv-b">
+                <div className="s-rv-stars" role="img" aria-label={`${r.rating} de 5 estrellas`}>
+                  {[1, 2, 3, 4, 5].map(n => <Star key={n} size={16} fill={n <= r.rating ? 'currentColor' : 'none'} className={n <= r.rating ? 'on' : ''} aria-hidden />)}
+                </div>
+                <p className="s-rv-t">{r.text}</p>
+                <div className="s-rv-f">
+                  <b>{r.name}</b>{r.city && <span>{r.city}</span>}
+                  {r.figure && <em>Pidió: {r.figure}</em>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <Buttons list={section.buttons} center />
       </div>
     </section>
   )
@@ -464,6 +512,7 @@ export default function SectionRenderer({ section }: { section: Section }) {
         </section>
       )
     case 'products': return <Products section={section} />
+    case 'reviews': return <Reviews section={section} />
     case 'steps':
       return (
         <section className={`s-section${section.tinted ? ' tint' : ''}`}>

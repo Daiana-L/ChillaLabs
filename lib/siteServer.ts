@@ -58,6 +58,18 @@ function withCuotasSection(stored: Partial<SiteContent> | null): SiteContent['ho
 let contentCache: { at: number; value: SiteContent } | null = null
 const TTL = 3_000
 
+/** Una portada guardada antes de existir las reseñas no tiene la sección: se suma justo antes del llamado final.
+ *  No se ve nada hasta que haya una opinión aprobada. Al guardar desde el panel queda la marca y se respeta lo que haya. */
+function withReviewsSection(stored: Partial<SiteContent> | null, home: SiteContent['home']): SiteContent['home'] {
+  if (!stored?.home || stored.settings?.reviewsSection) return home
+  if (home.some(s => s.type === 'reviews')) return home
+  const def = DEFAULT_CONTENT.home.find(s => s.type === 'reviews')
+  if (!def) return home
+  const at = home.findIndex(s => s.type === 'cta')
+  const i = at >= 0 ? at : home.length
+  return [...home.slice(0, i), def, ...home.slice(i)]
+}
+
 export async function getSiteContent(fresh = false): Promise<SiteContent> {
   if (!fresh && contentCache && Date.now() - contentCache.at < TTL) return contentCache.value
   const stored = await readJson<Partial<SiteContent>>('content')
@@ -65,7 +77,7 @@ export async function getSiteContent(fresh = false): Promise<SiteContent> {
     settings: { ...DEFAULT_CONTENT.settings, ...(stored?.settings ?? {}),
       announcement: { ...DEFAULT_CONTENT.settings.announcement, ...(stored?.settings?.announcement ?? {}) },
       cuotas: { ...DEFAULT_CONTENT.settings.cuotas, ...(stored?.settings?.cuotas ?? {}) } },
-    home: withCuotasSection(stored),
+    home: withReviewsSection(stored, withCuotasSection(stored)),
   }
   contentCache = { at: Date.now(), value }
   return value
