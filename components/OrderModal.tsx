@@ -41,6 +41,13 @@ export default function OrderModal({ product, finalPrice, deposit, cuotas, payMo
   }, [onClose])
 
   const send = () => {
+    // Navegadores internos (Instagram, Facebook): las ventanas nuevas no son confiables ahí y el pedido podía
+    // darse por enviado sin abrir WhatsApp. Se navega en la misma pestaña, que es lo que mejor funciona.
+    if (/Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(navigator.userAgent)) {
+      track('pedido_enviado_whatsapp', { figura: product.name, navegador: 'instagram_facebook' })
+      window.location.assign(waLink(message))
+      return
+    }
     let w: Window | null = null
     try { w = window.open(waLink(message), '_blank') } catch { w = null }
     if (!w) { track('pedido_whatsapp_bloqueado'); onFail(message); return }
