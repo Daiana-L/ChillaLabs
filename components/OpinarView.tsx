@@ -87,8 +87,8 @@ export default function OpinarView() {
 
   if (done) {
     return (
-      <section className="i-wrap rv-page">
-        <div className="rv-thanks">
+      <section className="rv-stage">
+        <div className="rv-modal rv-thanks">
           <span className="rv-thanks-ic"><Heart size={30} fill="currentColor" /></span>
           <h1>¡Gracias{name.trim() ? `, ${name.trim().split(' ')[0]}` : ''}!</h1>
           <p>Recibí tu opinión. La reviso y en poco tiempo aparece en la web. Me ayuda muchísimo a que más gente se anime a pedir su figura.</p>
@@ -103,16 +103,17 @@ export default function OpinarView() {
 
   const shown = hover || rating
   return (
-    <>
-      <header className="i-head i-wrap">
-        <h1>Dejá tu opinión</h1>
-        <p>Contanos cómo te fue con tu figura. Si querés, sumá una foto de cómo quedó en tu casa.</p>
-      </header>
-      <section className="i-wrap rv-page">
+    <section className="rv-stage">
+      <div className="rv-modal" role="dialog" aria-labelledby="rv-title">
+        <header className="rv-head">
+          <img className="rv-mascot" src="/brand/mascota-mark.png" alt="" width={56} height={56} />
+          <h1 id="rv-title">Dejá tu opinión</h1>
+          <p>Contanos cómo te fue con tu figura. Si querés, sumá una foto de cómo quedó en tu casa.</p>
+        </header>
         <form className="rv-form" onSubmit={submit} noValidate>
-          <div className="rv-field">
-            <label>¿Cuántas estrellas le das?</label>
-            <div className="rv-stars" role="radiogroup" aria-label="Puntaje" onMouseLeave={() => setHover(0)}>
+          <div className="rv-field rv-field-rate">
+            <label id="rv-rate-l">¿Cuántas estrellas le das?</label>
+            <div className="rv-stars" role="radiogroup" aria-labelledby="rv-rate-l" onMouseLeave={() => setHover(0)}>
               {[1, 2, 3, 4, 5].map(n => (
                 <button type="button" key={n} role="radio" aria-checked={rating === n} aria-label={`${n} ${n === 1 ? 'estrella' : 'estrellas'}`}
                   className={n <= shown ? 'on' : ''} onMouseEnter={() => setHover(n)} onClick={() => setRating(n)}>
@@ -125,9 +126,8 @@ export default function OpinarView() {
 
           <div className="rv-row">
             <div className="rv-field">
-              <label htmlFor="rv-name">Tu nombre</label>
+              <label htmlFor="rv-name">Tu nombre <i>(se muestra tal cual)</i></label>
               <input id="rv-name" className="form-input" value={name} maxLength={L.nameMax} autoComplete="given-name" placeholder="Ej: Sofi" onChange={e => setName(e.target.value)} />
-              <small>Se muestra tal cual lo escribas. Alcanza con tu nombre.</small>
             </div>
             <div className="rv-field">
               <label htmlFor="rv-city">Ciudad <i>(opcional)</i></label>
@@ -179,7 +179,7 @@ export default function OpinarView() {
             {busy ? <><Loader2 size={18} className="rv-spin" /> Enviando…</> : 'Enviar mi opinión'}
           </button>
         </form>
-      </section>
-    </>
+      </div>
+    </section>
   )
 }
