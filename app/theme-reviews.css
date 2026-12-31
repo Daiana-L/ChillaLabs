@@ -3,7 +3,7 @@
 .rv-stage { min-height: calc(100vh - 140px); display: grid; place-items: center; padding: 2rem 1rem 3rem; }
 .rv-modal { width: 100%; max-width: 580px; background: #fff; border-radius: 28px; padding: 2rem 2rem 2.1rem; box-shadow: 0 24px 60px rgba(99,80,129,.2), 0 2px 8px rgba(99,80,129,.08); }
 .rv-head { display: grid; justify-items: center; gap: .35rem; text-align: center; margin-bottom: 1.5rem; }
-.rv-mascot { width: 56px; height: 56px; object-fit: contain; }
+.rv-mascot { width: 84px; height: auto; object-fit: contain; margin-bottom: .1rem; }
 .rv-head h1 { font-size: 1.85rem; line-height: 1.15; font-weight: 900; letter-spacing: -.6px; color: var(--deep); margin: .15rem 0 0; }
 .rv-head p { margin: 0; max-width: 400px; color: var(--text-light); font-size: .95rem; line-height: 1.5; }
 .rv-form { display: grid; gap: 1.15rem; }
@@ -13,7 +13,9 @@
 .rv-form .form-input { width: 100%; height: 50px; padding: 0 1rem; box-sizing: border-box; }
 .rv-form textarea.form-input { height: auto; min-height: 132px; padding: .8rem 1rem; resize: vertical; line-height: 1.5; }
 .rv-count { text-align: right; color: var(--text-light); font-size: .78rem; }
-.rv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.rv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end; }
+.rv-row .rv-field { align-content: end; }
+.rv-row .rv-field > label { white-space: nowrap; }
 .rv-field-rate { justify-items: center; text-align: center; padding-bottom: .25rem; }
 .rv-stars { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; }
 .rv-stars button { background: none; border: 0; padding: 4px; cursor: pointer; color: #d9cfe9; line-height: 0; border-radius: 10px; transition: transform .12s; }
@@ -38,7 +40,8 @@
 .rv-spin { animation: rv-spin 1s linear infinite; }
 @keyframes rv-spin { to { transform: rotate(360deg); } }
 .rv-thanks { text-align: center; display: grid; gap: .75rem; justify-items: center; padding-top: 2.5rem; padding-bottom: 2.5rem; }
-.rv-thanks-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--mint-soft); color: var(--success); }
+.rv-thanks-masc { width: 150px; height: auto; object-fit: contain; animation: rv-pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes rv-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
 .rv-thanks h1 { font-size: 1.9rem; font-weight: 900; color: var(--deep); letter-spacing: -.4px; margin: 0; }
 .rv-thanks p { margin: 0; color: var(--text-light); line-height: 1.6; max-width: 420px; }
 .rv-thanks-btns { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin-top: .5rem; }
@@ -75,4 +78,4 @@
   .s-rv-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .9rem; padding: 4px 2px 14px; margin-bottom: .5rem; -webkit-overflow-scrolling: touch; }
   .s-rv-card { flex: 0 0 82%; max-width: 340px; scroll-snap-align: start; }
 }
-@media (prefers-reduced-motion: reduce) { .rv-spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rv-spin, .rv-thanks-masc { animation: none; } }

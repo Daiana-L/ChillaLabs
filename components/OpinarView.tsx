@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Camera, Heart, Loader2, Star, X } from 'lucide-react'
+import { Camera, Loader2, Star, X } from 'lucide-react'
 import { REVIEW_LIMITS as L } from '@/lib/reviews'
 
 interface Photo { id: string; file: File; url: string }
@@ -89,7 +89,7 @@ export default function OpinarView() {
     return (
       <section className="rv-stage">
         <div className="rv-modal rv-thanks">
-          <span className="rv-thanks-ic"><Heart size={30} fill="currentColor" /></span>
+          <img className="rv-thanks-masc" src="/brand/mascota-guino.webp" alt="" width={150} height={167} />
           <h1>¡Gracias{name.trim() ? `, ${name.trim().split(' ')[0]}` : ''}!</h1>
           <p>Recibí tu opinión. La reviso y en poco tiempo aparece en la web. Me ayuda muchísimo a que más gente se anime a pedir su figura.</p>
           <div className="rv-thanks-btns">
@@ -106,7 +106,7 @@ export default function OpinarView() {
     <section className="rv-stage">
       <div className="rv-modal" role="dialog" aria-labelledby="rv-title">
         <header className="rv-head">
-          <img className="rv-mascot" src="/brand/mascota-mark.png" alt="" width={56} height={56} />
+          <img className="rv-mascot" src="/brand/mascota-guino.webp" alt="" width={84} height={93} />
           <h1 id="rv-title">Dejá tu opinión</h1>
           <p>Contanos cómo te fue con tu figura. Si querés, sumá una foto de cómo quedó en tu casa.</p>
         </header>
@@ -126,7 +126,7 @@ export default function OpinarView() {
 
           <div className="rv-row">
             <div className="rv-field">
-              <label htmlFor="rv-name">Tu nombre <i>(se muestra tal cual)</i></label>
+              <label htmlFor="rv-name">Tu nombre</label>
               <input id="rv-name" className="form-input" value={name} maxLength={L.nameMax} autoComplete="given-name" placeholder="Ej: Sofi" onChange={e => setName(e.target.value)} />
             </div>
             <div className="rv-field">
