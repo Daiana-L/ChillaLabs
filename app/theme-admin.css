@@ -484,3 +484,15 @@ textarea.a-input { min-height: 84px; resize: vertical; }
 .a-gcount.over { color: var(--a-error); }
 .a-gcount b { color: var(--text); }
 .a-gcount.over b { color: var(--a-error); }
+
+/* ───────── Selector de figuras de una sección ───────── */
+.a-main .a-fp { display: grid; gap: 8px; }
+.a-fp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.a-fp-list li { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 2px solid var(--border, #e6dcf3); border-radius: 12px; background: #fff; }
+.a-fp-n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--soft, #f3ebfb); color: var(--deep); font: 800 12px/1 'Nunito', sans-serif; }
+.a-fp-name { flex: 1; min-width: 0; display: grid; font: 700 14px/18px 'Nunito', sans-serif; color: var(--text); overflow-wrap: anywhere; }
+.a-fp-name small, .a-fp-opt small { color: var(--text-light); font: 600 12px/16px 'Nunito', sans-serif; }
+.a-fp-opts { max-height: 220px; overflow: auto; display: grid; gap: 4px; padding: 4px; border: 2px dashed var(--border, #e6dcf3); border-radius: 12px; }
+.a-fp-opt { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 9px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; font: 700 14px/18px 'Nunito', sans-serif; color: var(--text); }
+.a-fp-opt span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.a-fp-opt:hover { background: var(--soft, #f3ebfb); }

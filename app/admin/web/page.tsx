@@ -9,6 +9,7 @@ import {
 import ImageField from '@/components/admin/ImageField'
 import { cuotasOf } from '@/lib/cuotas'
 import { seriesOf, slugify } from '@/lib/series'
+import type { Product } from '@/types'
 import { DEFAULT_HERO_PROMO, HeroPromo, DEFAULT_HERO_SOCIAL, HeroSocial } from '@/lib/site'
 import { formatARS } from '@/lib/format'
 import ButtonsEditor from '@/components/admin/ButtonsEditor'
@@ -50,14 +51,61 @@ function Reorder({ i, n, list, set }: { i: number; n: number; list: unknown[]; s
   )
 }
 
+interface FigOption { id: number; name: string; series: string; image?: string; cuotas?: boolean }
+
+/** Elegir a mano qué figuras salen en una sección y en qué orden. */
+function FigurePicker({ value, options, onChange }: { value: number[]; options: FigOption[]; onChange: (v: number[]) => void }) {
+  const [q, setQ] = useState('')
+  const byId = new Map(options.map(o => [o.id, o]))
+  const chosen = value.map(id => byId.get(id)).filter((o): o is FigOption => !!o)
+  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const term = norm(q.trim())
+  // las más nuevas primero, así la que acabás de cargar aparece arriba
+  const avail = [...options].reverse().filter(o => !value.includes(o.id) && (!term || norm(o.name + ' ' + o.series).includes(term)))
+  const move = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= value.length) return; const n = [...value]; [n[i], n[j]] = [n[j], n[i]]; onChange(n) }
+  return (
+    <div className="ed-field a-fp">
+      <label>Figuras que se muestran (opcional)</label>
+      {chosen.length > 0 ? (
+        <ol className="a-fp-list">
+          {chosen.map((o, i) => (
+            <li key={o.id}>
+              <span className="a-fp-n">{i + 1}</span>
+              <span className="a-fp-name">{o.name}{o.series && <small>{o.series}</small>}</span>
+              <button type="button" className="a-icon-btn sm" aria-label="Subir" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></button>
+              <button type="button" className="a-icon-btn sm" aria-label="Bajar" disabled={i === chosen.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></button>
+              <button type="button" className="a-icon-btn sm" aria-label="Quitar" onClick={() => onChange(value.filter(x => x !== o.id))}><Trash2 size={14} /></button>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="ed-hint">Sin elegir: se muestran las figuras según la categoría, la serie y la cantidad de abajo.</p>}
+      <input className="form-input" value={q} placeholder="Buscar una figura para sumar…" onChange={e => setQ(e.target.value)} />
+      <div className="a-fp-opts">
+        {avail.slice(0, 40).map(o => (
+          <button type="button" key={o.id} className="a-fp-opt" onClick={() => { onChange([...value, o.id]); setQ('') }}>
+            <Plus size={14} aria-hidden /><span>{o.name}</span>{o.series && <small>{o.series}</small>}
+          </button>
+        ))}
+        {avail.length === 0 && <p className="ed-hint">{options.length === 0 ? 'Cargando figuras…' : 'No hay más figuras que coincidan.'}</p>}
+      </div>
+      {value.length > 0 && <button type="button" className="a-link" onClick={() => onChange([])}>Quitar todas y volver al criterio automático</button>}
+    </div>
+  )
+}
+
 function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) => void }) {
   const p = set as (patch: Record<string, unknown>) => void
   // Series que ya existen en las figuras publicadas, para elegirlas de una lista.
   const [series, setSeries] = useState<string[]>([])
+  const [figs, setFigs] = useState<FigOption[]>([])
   useEffect(() => {
     if (s.type !== 'products') return
     fetch('/api/products?fallback=1').then(r => (r.ok ? r.json() : null))
-      .then(d => setSeries(seriesOf(d?.products ?? []).map(x => x.name))).catch(() => {})
+      .then(d => {
+        const list: Product[] = d?.products ?? []
+        setSeries(seriesOf(list).map(x => x.name))
+        setFigs(list.map(x => ({ id: x.id, name: x.name, series: x.series || '', image: x.image, cuotas: !!x.cuotas })))
+      }).catch(() => {})
   }, [s.type])
   switch (s.type) {
     case 'hero': return (<>
@@ -177,11 +225,18 @@ function SectionForm({ s, set }: { s: Section; set: (patch: Partial<Section>) =>
       <Text label="Texto chico de arriba" value={s.eyebrow} onChange={v => p({ eyebrow: v })} />
       <Text label="Título" value={s.title} onChange={v => p({ title: v })} />
       <Text label="Subtítulo" value={s.subtitle} onChange={v => p({ subtitle: v })} />
-      <div className="ed-field"><label>Cantidad de figuras a mostrar</label>
-        <select className="form-input" value={s.limit} onChange={e => p({ limit: Number(e.target.value) })}>
-          {[2, 3, 4, 6, 8, 12].map(n => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </div>
+      <FigurePicker value={s.productIds ?? []} options={s.variant === 'cuotas' ? figs.filter(o => o.cuotas) : figs} onChange={v => p({ productIds: v })} />
+      {s.variant === 'cuotas' && <p className="ed-hint">Acá solo aparecen las figuras que marcaste «en 3 cuotas» en Productos.</p>}
+      {(s.productIds ?? []).length > 0
+        ? <p className="ed-hint">Con figuras elegidas se muestran todas (hasta 12), en este orden. La cantidad, la categoría y la serie de abajo no se usan.</p>
+        : <>
+            <div className="ed-field"><label>Cantidad de figuras a mostrar</label>
+              <select className="form-input" value={s.limit} onChange={e => p({ limit: Number(e.target.value) })}>
+                {[2, 3, 4, 6, 8, 12].map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+            <Check label="Mostrar primero las últimas que cargué" value={!!s.newestFirst} onChange={v => p({ newestFirst: v })} />
+          </>}
       <div className="ed-field"><label>Estilo</label>
         <select className="form-input" value={s.variant || 'default'} onChange={e => p({ variant: e.target.value as 'default' | 'shelf' | 'cuotas' })}>
           <option value="default">Clásico (título centrado)</option>
