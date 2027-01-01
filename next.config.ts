@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       { source: '/sobre-mi/:path*', headers: imagenes },
     ]
   },
+  // URL corta del visor 360 de un cliente: /visor/patchouli
+  async rewrites() {
+    return [{ source: '/visor/patchouli', destination: '/visor/patchouli.html' }]
+  },
   async redirects() {
     return [
       { source: '/stock', destination: '/catalogo', permanent: true },
