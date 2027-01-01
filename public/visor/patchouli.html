@@ -53,12 +53,11 @@
     tpx=Math.max(-mx,Math.min(mx,tpx)); tpy=Math.max(-my,Math.min(my,tpy));
   }
   function draw(){
-    var r0=Math.floor(el), g=el-r0, r1=Math.min(r0+1,ROWS-1);
-    rowBlend(tx,r0,az);
-    if(g>0.01&&r1!==r0){rowBlend(bx,r1,az); tx.globalAlpha=g; tx.drawImage(bot,0,0); tx.globalAlpha=1;}
+    var c=((Math.round(az)%COLS)+COLS)%COLS, r=Math.max(0,Math.min(ROWS-1,Math.round(el)));
+    var im=getImg(r,c); if(!ok(im)) im=getImg(1,c); if(!ok(im)) return;   // un solo cuadro: siempre nítido, sin superposición
     var cw=cv.width, ch=cv.height, sc=Math.min(cw/W,ch/H)*zoom, dw=W*sc, dh=H*sc;
     ctx.fillStyle='#e5e2eb'; ctx.fillRect(0,0,cw,ch);
-    ctx.imageSmoothingQuality='high'; ctx.drawImage(top,(cw-dw)/2+px*dpr,(ch-dh)/2+py*dpr,dw,dh);
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(im,(cw-dw)/2+px*dpr,(ch-dh)/2+py*dpr,dw,dh);
   }
   var drag=false;
   function tick(t){
