@@ -1,0 +1,22 @@
+/* Visor 360° de figuras (enlace para clientes + vista previa del panel) */
+.vz-stage { position: relative; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.vz-stage:active { cursor: grabbing; }
+.vz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vz-msg { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-size: 14px; opacity: .7; pointer-events: none; }
+.vz-page { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; color: #26222e; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.vz-head { padding: 14px 18px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.vz-head b { font-size: 18px; letter-spacing: .2px; }
+.vz-head span { font-size: 13px; opacity: .7; }
+.vz-body { flex: 1; min-height: 0; }
+.vz-foot { padding: 8px 18px 12px; font-size: 12.5px; opacity: .75; text-align: center; }
+
+/* Panel: generar y listar visores */
+.vz-file { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.vz-bar { height: 10px; border-radius: 99px; background: rgba(120, 110, 150, .18); overflow: hidden; margin: 10px 0 4px; }
+.vz-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8b6cf0, #c77dff); transition: width .2s; }
+.vz-prev { width: 100%; max-width: 520px; height: min(70vh, 650px); border-radius: 14px; overflow: hidden; border: 1px solid rgba(120, 110, 150, .25); }
+.vz-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.vz-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(120, 110, 150, .18); }
+.vz-list li:first-child { border-top: 0; }
+.vz-list small { display: block; opacity: .65; font-size: 12.5px; }
+.vz-row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
