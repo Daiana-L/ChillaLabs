@@ -66,7 +66,6 @@
     if(ready){
       if(!drag && zoom<1.05){
         if(Math.abs(vel)>0.02){tAz+=vel*dt; vel*=Math.pow(0.04,dt);}
-        else if(auto||(performance.now()-idle>4000)){auto=true; tAz+=dt*3.4;}
       }
       az+=(tAz-az)*Math.min(1,dt*14); el+=(tEl-el)*Math.min(1,dt*12);
       zoom+=(tZoom-zoom)*Math.min(1,dt*14); px+=(tpx-px)*Math.min(1,dt*14); py+=(tpy-py)*Math.min(1,dt*14);
