@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { LayoutDashboard, Box, Ticket, Calculator, LogOut, ClipboardList, PanelsTopLeft, Megaphone, ExternalLink, Menu, X, MessageSquareHeart } from 'lucide-react'
+import { LayoutDashboard, Box, Ticket, Calculator, LogOut, ClipboardList, PanelsTopLeft, Megaphone, ExternalLink, Menu, X, MessageSquareHeart, Orbit } from 'lucide-react'
 
 type Item = { href: string; label: string; icon: typeof Box; match: (path: string, tab: string | null) => boolean }
 
@@ -18,6 +18,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: 'Sitio web', items: [
     { href: '/admin/web', label: 'Banner y secciones', icon: PanelsTopLeft, match: (p, t) => p.startsWith('/admin/web') && t !== 'logo' },
+    { href: '/admin/visores', label: 'Visores 360°', icon: Orbit, match: p => p.startsWith('/admin/visores') },
     { href: '/admin/resenas', label: 'Reseñas', icon: MessageSquareHeart, match: p => p.startsWith('/admin/resenas') },
     { href: '/admin/web?tab=logo', label: 'Logo, anuncio y pie', icon: Megaphone, match: (p, t) => p.startsWith('/admin/web') && t === 'logo' },
   ] },

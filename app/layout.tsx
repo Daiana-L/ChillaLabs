@@ -9,6 +9,7 @@ import "./theme-mobile.css";
 import "./theme-desktop.css";
 import "./theme-fx.css";
 import "./theme-reviews.css";
+import "./theme-visor.css";
 import { StoreProvider } from '@/lib/StoreContext'
 import { SiteProvider } from '@/lib/SiteContext'
 import { getSiteContent } from '@/lib/siteServer'
