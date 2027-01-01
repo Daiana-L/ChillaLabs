@@ -21,10 +21,14 @@
 <header><b>ChillaLabs</b><span>Vista previa 3D del modelo</span></header>
 <model-viewer src="patchouli-k7q2x9.glb" alt="Modelo 3D de la figura"
   camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg"
-  shadow-intensity="0.8" shadow-softness="1" exposure="1.05" environment-image="neutral"
+  shadow-intensity="0.8" shadow-softness="1" exposure="0.85" environment-image="neutral"
   camera-orbit="20deg 80deg auto" min-camera-orbit="auto auto 0.5m" interaction-prompt="auto">
   <div slot="progress-bar" class="load"></div>
 </model-viewer>
 <footer>Arrastrá para girar · pellizcá o usá la rueda para acercar · dos dedos para mover</footer>
+<script>
+  const mv=document.querySelector('model-viewer');
+  mv.addEventListener('load',()=>{ mv.model.materials.forEach(m=>m.pbrMetallicRoughness.setBaseColorFactor([0.50,0.46,0.60,1])); });
+</script>
 </body>
 </html>
