@@ -24,7 +24,7 @@
 <footer>Arrastrá para girar y para mirar desde más arriba o más abajo</footer>
 <script>
 (function(){
-  var ROWS=3, COLS=48, BASE='p-k7q2x9/';
+  var ROWS=3, COLS=48, BASE='/visor/patchouli/';
   var img=document.getElementById('v'), stage=document.getElementById('stage'), msg=document.getElementById('msg');
   var cache={}; function url(r,c){return BASE+'e'+r+'_a'+c+'.jpg';}
   function load(r,c){var k=r+'_'+c; if(!cache[k]){var i=new Image(); i.src=url(r,c); cache[k]=i;} return cache[k];}
