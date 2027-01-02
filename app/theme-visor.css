@@ -3,12 +3,40 @@
 .vz-stage:active { cursor: grabbing; }
 .vz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .vz-msg { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-size: 14px; opacity: .7; pointer-events: none; }
-.vz-page { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; color: #26222e; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-.vz-head { padding: 14px 18px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.vz-head b { font-size: 18px; letter-spacing: .2px; }
-.vz-head span { font-size: 13px; opacity: .7; }
-.vz-body { flex: 1; min-height: 0; }
-.vz-foot { padding: 8px 18px 12px; font-size: 12.5px; opacity: .75; text-align: center; }
+.vz-page { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; color: #3D2E5A; font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+.vz-bgp { position: absolute; inset: 0; pointer-events: none; background: url(/brand/patterns/pattern-light.svg) 0 0 / 380px 380px; opacity: .36; }
+.vz-bgp::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 58% 54% at 50% 48%, #e5e2eb 0, #e5e2eb 36%, rgba(229, 226, 235, 0) 100%); }
+.vz-head { position: relative; z-index: 2; padding: 12px 18px 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vz-logo { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+.vz-logo img { height: 40px; width: auto; display: block; }
+.vz-wm { display: flex; flex-direction: column; line-height: 1; }
+.vz-wt { font-weight: 800; font-size: 1.45rem; letter-spacing: -.012em; line-height: 1.1; display: flex; }
+.vz-wt b { color: #635081; font-weight: 800; }
+.vz-wt i { color: #9880BB; font-style: normal; font-weight: 800; }
+.vz-wg { font-size: .58rem; font-weight: 800; letter-spacing: .13em; color: #9880BB; margin-top: 2px; }
+.vz-chip { font-size: .78rem; font-weight: 800; color: #635081; background: rgba(255, 255, 255, .7); border: 1px solid rgba(152, 128, 187, .35); border-radius: 99px; padding: .4rem .85rem; display: flex; align-items: center; gap: .4rem; backdrop-filter: blur(6px); max-width: 55vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vz-chip svg { width: 15px; height: 15px; flex: none; }
+.vz-body { position: relative; z-index: 1; flex: 1; min-height: 0; }
+.vz-foot { position: relative; z-index: 2; padding: 6px 18px 12px; font-size: 12.5px; font-weight: 700; color: #7B6A9A; text-align: center; }
+.vz-foot em { font-style: normal; color: #9880BB; letter-spacing: .06em; }
+.vz-feather { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(0deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(0deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+.vz-dial { position: absolute; right: 14px; top: 10px; width: 70px; height: 70px; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(99, 80, 129, .18)); }
+.vz-dial svg { width: 100%; height: 100%; display: block; }
+.vz-dial g { transform-origin: 35px 35px; }
+.vz-deg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: .92rem; color: #635081; line-height: 1; }
+.vz-deg small { font-size: .44rem; letter-spacing: .14em; color: #9880BB; margin-top: 2px; font-weight: 800; }
+.vz-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; background: rgba(255, 255, 255, .88); border: 1px solid rgba(152, 128, 187, .4); color: #635081; border-radius: 99px; padding: .55rem 1rem .55rem .7rem; font-weight: 800; font-size: .85rem; box-shadow: 0 8px 24px rgba(99, 80, 129, .2); pointer-events: none; transition: opacity .5s, transform .5s; white-space: nowrap; }
+.vz-hint.off { opacity: 0; transform: translate(-50%, 10px); }
+.vz-sw { position: relative; width: 66px; height: 26px; display: flex; align-items: center; justify-content: center; }
+.vz-sw svg { width: 26px; height: 26px; animation: vz-sw 1.7s ease-in-out infinite; }
+.vz-sw::before, .vz-sw::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; border-top: 3px solid #9880BB; border-left: 3px solid #9880BB; border-radius: 2px; }
+.vz-sw::before { left: 0; transform: translateY(-50%) rotate(-45deg); }
+.vz-sw::after { right: 0; transform: translateY(-50%) rotate(135deg); }
+@keyframes vz-sw { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
+.vz-zoomb { position: absolute; left: 14px; bottom: 14px; display: none; align-items: center; gap: .5rem; background: rgba(255, 255, 255, .9); border: 1px solid rgba(152, 128, 187, .4); border-radius: 99px; padding: .35rem .35rem .35rem .8rem; font-weight: 800; font-size: .8rem; color: #635081; box-shadow: 0 6px 18px rgba(99, 80, 129, .18); }
+.vz-zoomb button { border: 0; background: linear-gradient(163deg, #9880BB, #635081); color: #fff; border-radius: 99px; padding: .3rem .75rem; font: inherit; font-weight: 800; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .vz-sw svg { animation: none; } }
+@media (max-width: 520px) { .vz-logo img { height: 34px; } .vz-wt { font-size: 1.2rem; } .vz-wg { font-size: .5rem; } .vz-dial { width: 58px; height: 58px; right: 10px; top: 6px; } .vz-deg { font-size: .78rem; } }
 
 /* Panel: generar y listar visores */
 .vz-file { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
