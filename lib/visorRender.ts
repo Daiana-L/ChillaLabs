@@ -60,7 +60,11 @@ export async function renderVisorFrames(files: ArrayBuffer[], onProgress: (done:
   hh = Math.max(hh * 1.08, (rmax * 1.08 * h) / w)
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
-  renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.setClearColor(bg)
+  const S = VISOR.hiScale
+  renderer.setPixelRatio(1); renderer.setSize(w * S, h * S, false); renderer.setClearColor(bg)
+  const small = document.createElement('canvas'); small.width = w; small.height = h
+  const sctx = small.getContext('2d')!; sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high'
+  const toBlob = (cv: HTMLCanvasElement, q: number) => new Promise<Blob>((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('No pude generar la imagen.'))), 'image/jpeg', q))
   const scene = new THREE.Scene()
   const mat = new THREE.MeshMatcapMaterial({ matcap: matcapTexture(THREE) })
   scene.add(new THREE.Mesh(geo, mat))
@@ -75,10 +79,12 @@ export async function renderVisorFrames(files: ArrayBuffer[], onProgress: (done:
       cam.position.set(ctr.x + Math.sin(az) * Math.cos(el) * D, ctr.y + Math.sin(el) * D, ctr.z + Math.cos(az) * Math.cos(el) * D)
       cam.lookAt(ctr); cam.updateMatrixWorld()
       renderer.render(scene, cam)
-      const blob: Blob = await new Promise((res, rej) => renderer.domElement.toBlob(b => (b ? res(b) : rej(new Error('No pude generar la imagen.'))), 'image/jpeg', 0.82))
-      frames.push({ name: frameName(r, c), blob })
-      onProgress(frames.length, rows * cols, blob)
-      if (frames.length % 4 === 0) await new Promise(r2 => setTimeout(r2, 0))   // deja respirar a la pantalla
+      const hiBlob = await toBlob(renderer.domElement, 0.8)                       // foto grande: solo se baja al acercar
+      sctx.drawImage(renderer.domElement, 0, 0, w, h)
+      const blob = await toBlob(small, 0.82)                                      // foto liviana: la que se usa al girar
+      frames.push({ name: frameName(r, c), blob }, { name: frameName(r, c, true), blob: hiBlob })
+      onProgress(frames.length / 2, rows * cols, blob)
+      if (frames.length % 8 === 0) await new Promise(r2 => setTimeout(r2, 0))   // deja respirar a la pantalla
     }
   } finally { geo.dispose(); mat.dispose(); renderer.dispose(); renderer.forceContextLoss() }
   return frames

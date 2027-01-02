@@ -3,21 +3,25 @@ import { useEffect, useRef, useState } from 'react'
 
 type Props = {
   frameUrl: (row: number, col: number) => string
+  hiFrameUrl?: (row: number, col: number) => string     // foto grande del mismo ángulo, solo al acercar
   rows: number; cols: number; w: number; h: number; bg: string
   className?: string
+  feather?: boolean                                       // bordes difuminados (deja ver el fondo con patrones de la página)
 }
 
 /** Visor 360° hecho con imágenes: se gira arrastrando, se acerca con rueda / pellizco / doble toque. Nunca gira solo. */
-export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, className }: Props) {
+export default function VisorViewer({ frameUrl, hiFrameUrl, rows, cols, w: W, h: H, bg, className, feather }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [loading, setLoading] = useState(true)
+  const ringRef = useRef<SVGGElement>(null), degRef = useRef<HTMLSpanElement>(null), hintRef = useRef<HTMLDivElement>(null)
+  const zbRef = useRef<HTMLDivElement>(null), zlRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const stage = stageRef.current, cv = canvasRef.current
     if (!stage || !cv) return
     const ctx = cv.getContext('2d'); if (!ctx) return
-    const ZMAX = 4, ROWS = rows, COLS = cols
+    const ZMAX = 3, ROWS = rows, COLS = cols
     const imgs = new Map<number, HTMLImageElement>()
     const getImg = (r: number, c: number) => {
       const k = r * COLS + c; let i = imgs.get(k)
@@ -25,6 +29,16 @@ export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, clas
       return i
     }
     const ok = (i?: HTMLImageElement) => !!i && i.complete && i.naturalWidth > 0
+    // foto grande solo del ángulo que se mira de cerca (si el visor es viejo y no la tiene, se queda con la liviana)
+    const hiImgs = new Map<number, HTMLImageElement>(); let hiFail = !hiFrameUrl
+    const getHi = (r: number, c: number) => {
+      const k = r * COLS + c; let i = hiImgs.get(k)
+      if (!i) {
+        i = new Image(); i.decoding = 'async'; i.onerror = () => { hiFail = true }; i.src = hiFrameUrl!(r, c); hiImgs.set(k, i)
+        if (hiImgs.size > 6) hiImgs.delete(hiImgs.keys().next().value as number)
+      }
+      return i
+    }
 
     // carga: primero la fila del medio (ya se puede girar), después el resto
     const mid = Math.min(1, ROWS - 1)
@@ -54,12 +68,23 @@ export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, clas
     }
     const draw = () => {
       const c = ((Math.round(az) % COLS) + COLS) % COLS, r = Math.max(0, Math.min(ROWS - 1, Math.round(el)))
-      let im = getImg(r, c); if (!ok(im)) im = getImg(mid, c); if (!ok(im)) return   // si esa vista todavía no llegó, queda la anterior
+      let im: HTMLImageElement | undefined
+      if (tZoom > 1.05 && !hiFail) { const hi = getHi(r, c); if (ok(hi)) im = hi }   // de cerca: la foto grande; mientras llega se ve la liviana
+      if (!im) { im = getImg(r, c); if (!ok(im)) im = getImg(mid, c); if (!ok(im)) return }   // si esa vista todavía no llegó, queda la anterior
       const cw = cv.width, ch = cv.height, sc = Math.min(cw / W, ch / H) * zoom, dw = W * sc, dh = H * sc
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch)
+      ctx.clearRect(0, 0, cw, ch)
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(im, (cw - dw) / 2 + px * dpr, (ch - dh) / 2 + py * dpr, dw, dh)   // un solo cuadro: siempre nítido
     }
+    let lastDeg = -1, zbOn = false
+    const ui = () => {
+      const d = Math.round((((az % COLS) + COLS) % COLS) / COLS * 360) % 360
+      if (d !== lastDeg) { lastDeg = d; ringRef.current?.setAttribute('transform', `rotate(${d} 35 35)`); if (degRef.current) degRef.current.textContent = `${d}°` }
+      const on = zoom > 1.08
+      if (on !== zbOn) { zbOn = on; if (zbRef.current) zbRef.current.style.display = on ? 'flex' : 'none'; if (feather) cv.classList.toggle('vz-feather', !on) }
+      if (on && zlRef.current) zlRef.current.textContent = `Zoom ${zoom.toFixed(1)}×`
+    }
+    const hideHint = () => hintRef.current?.classList.add('off')
     let raf = 0
     const tick = (t: number) => {
       const dt = Math.min((t - last) / 1000, 0.1); last = t
@@ -67,7 +92,7 @@ export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, clas
         if (!drag && zoom < 1.05 && Math.abs(vel) > 0.02) { tAz += vel * dt; vel *= Math.pow(0.04, dt) }   // inercia al soltar
         az += (tAz - az) * Math.min(1, dt * 14); el += (tEl - el) * Math.min(1, dt * 12)
         zoom += (tZoom - zoom) * Math.min(1, dt * 14); px += (tpx - px) * Math.min(1, dt * 14); py += (tpy - py) * Math.min(1, dt * 14)
-        draw()
+        draw(); ui()
       }
       raf = requestAnimationFrame(tick)
     }
@@ -85,7 +110,7 @@ export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, clas
     }
     const onDown = (e: PointerEvent) => {
       stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      vel = 0; lx = e.clientX; ly = e.clientY; lt = performance.now()
+      hideHint(); vel = 0; lx = e.clientX; ly = e.clientY; lt = performance.now()
       if (pts.size === 2) { pd = dist() || 1; pz = tZoom; drag = false } else drag = true
     }
     const onMove = (e: PointerEvent) => {
@@ -106,9 +131,11 @@ export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, clas
       if (pts.size === 1) { const p = [...pts.values()][0]; lx = p.x; ly = p.y; drag = true } else drag = false
       if (performance.now() - lt > 80) vel = 0
     }
-    const onWheel = (e: WheelEvent) => { e.preventDefault(); setZoom(tZoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY) }
+    const onWheel = (e: WheelEvent) => { e.preventDefault(); hideHint(); setZoom(tZoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY) }
     const onDbl = (e: MouseEvent) => setZoom(tZoom > 1.2 ? 1 : 2.4, e.clientX, e.clientY)
     const noMenu = (e: Event) => e.preventDefault()
+    const zr = zbRef.current?.querySelector('button'), zrDown = (e: Event) => e.stopPropagation(), zrClick = (e: Event) => { e.stopPropagation(); setZoom(1, stage.getBoundingClientRect().left + stage.clientWidth / 2, stage.getBoundingClientRect().top + stage.clientHeight / 2) }
+    zr?.addEventListener('pointerdown', zrDown); zr?.addEventListener('click', zrClick)
     stage.addEventListener('pointerdown', onDown); stage.addEventListener('pointermove', onMove)
     stage.addEventListener('pointerup', onUp); stage.addEventListener('pointercancel', onUp)
     stage.addEventListener('wheel', onWheel, { passive: false }); stage.addEventListener('dblclick', onDbl)
@@ -119,13 +146,22 @@ export default function VisorViewer({ frameUrl, rows, cols, w: W, h: H, bg, clas
       stage.removeEventListener('pointerup', onUp); stage.removeEventListener('pointercancel', onUp)
       stage.removeEventListener('wheel', onWheel); stage.removeEventListener('dblclick', onDbl)
       stage.removeEventListener('contextmenu', noMenu)
+      zr?.removeEventListener('pointerdown', zrDown); zr?.removeEventListener('click', zrClick)
     }
-  }, [frameUrl, rows, cols, W, H, bg])
+  }, [frameUrl, hiFrameUrl, rows, cols, W, H, bg, feather])
 
   return (
-    <div ref={stageRef} className={`vz-stage ${className ?? ''}`} style={{ background: bg }}>
-      <canvas ref={canvasRef} className="vz-canvas" />
+    <div ref={stageRef} className={`vz-stage ${className ?? ''}`} style={{ background: feather ? 'transparent' : bg }}>
+      <canvas ref={canvasRef} className={`vz-canvas${feather ? ' vz-feather' : ''}`} />
       {loading && <div className="vz-msg">Cargando…</div>}
+      <div className="vz-dial" aria-hidden="true">
+        <svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="rgba(255,255,255,.82)" stroke="rgba(152,128,187,.35)" strokeWidth="2" /><g stroke="rgba(152,128,187,.55)" strokeWidth="2" strokeLinecap="round"><path d="M35 9v4M35 57v4M9 35h4M57 35h4" /></g><g ref={ringRef}><circle cx="35" cy="8.5" r="4.6" fill="#635081" /></g></svg>
+        <div className="vz-deg"><span ref={degRef}>0°</span><small>GIRO</small></div>
+      </div>
+      <div ref={hintRef} className="vz-hint">
+        <span className="vz-sw"><svg viewBox="0 0 24 24" fill="#fff" stroke="#635081" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.6 6-5.8 6-2.4 0-3.7-1-5-2.7L4.4 14.6a1.5 1.5 0 0 1 2.4-1.8L9 15z" /></svg></span>Arrastrá para girarla
+      </div>
+      <div ref={zbRef} className="vz-zoomb"><span ref={zlRef}>Zoom 2×</span><button type="button">Volver</button></div>
     </div>
   )
 }

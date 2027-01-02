@@ -6,29 +6,68 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Vista 360° · ChillaLabs</title>
 <style>
-  html,body{margin:0;height:100%;background:#e5e2eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#26222e;overflow:hidden;-webkit-user-select:none;user-select:none}
-  body{display:flex;flex-direction:column}
-  header{padding:14px 18px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  header b{font-size:18px;letter-spacing:.2px}
-  header span{font-size:13px;opacity:.7}
-  #stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+  @font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url('/fonts/nunito-latin.woff2') format('woff2')}
+  :root{--deep:#635081;--mid:#9880BB;--light:#CCB6EA;--pale:#F5EBFD;--bg:#e5e2eb}
+  html,body{margin:0;height:100%;background:var(--bg);font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#3D2E5A;overflow:hidden;-webkit-user-select:none;user-select:none}
+  body{display:flex;flex-direction:column;position:relative}
+  .bgp{position:fixed;inset:0;pointer-events:none;background:url(/brand/patterns/pattern-light.svg) 0 0/380px 380px;opacity:.36}
+  .bgp::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 58% 54% at 50% 48%,var(--bg) 0,var(--bg) 36%,rgba(229,226,235,0) 100%)}
+  header{position:relative;z-index:2;padding:12px 18px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+  .logo img{height:40px;width:auto;display:block}
+  .wm{display:flex;flex-direction:column;line-height:1}
+  .wm .t{font-weight:800;font-size:1.45rem;letter-spacing:-.012em;line-height:1.1;display:flex}
+  .wm .t b{color:var(--deep);font-weight:800}.wm .t i{color:var(--mid);font-style:normal;font-weight:800}
+  .wm .g{font-size:.58rem;font-weight:800;letter-spacing:.13em;color:var(--mid);margin-top:2px}
+  .chip{font-size:.78rem;font-weight:800;color:var(--deep);background:rgba(255,255,255,.7);border:1px solid rgba(152,128,187,.35);border-radius:99px;padding:.4rem .85rem;display:flex;align-items:center;gap:.4rem;backdrop-filter:blur(6px)}
+  .chip svg{width:15px;height:15px}
+  #stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab;z-index:1}
   #stage:active{cursor:grabbing}
-  #c{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #msg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:14px;opacity:.7}
-  footer{padding:8px 18px 12px;font-size:12.5px;opacity:.75;text-align:center}
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+  #msg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:14px;font-weight:700;color:var(--deep);opacity:.75}
+  .dial{position:absolute;right:14px;top:10px;width:70px;height:70px;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(99,80,129,.18))}
+  .dial svg{width:100%;height:100%;display:block}
+  .dial .deg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:.92rem;color:var(--deep);line-height:1}
+  .dial .deg small{font-size:.44rem;letter-spacing:.14em;color:var(--mid);margin-top:2px;font-weight:800}
+  #ring{transform-origin:35px 35px}
+  .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.88);border:1px solid rgba(152,128,187,.4);color:var(--deep);border-radius:99px;padding:.55rem 1rem .55rem .7rem;font-weight:800;font-size:.85rem;box-shadow:0 8px 24px rgba(99,80,129,.2);pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
+  .hint.off{opacity:0;transform:translate(-50%,10px)}
+  .hint .sw{position:relative;width:66px;height:26px;display:flex;align-items:center;justify-content:center}
+  .hint .sw svg{width:26px;height:26px;animation:sw 1.7s ease-in-out infinite}
+  .hint .sw:before,.hint .sw:after{content:"";position:absolute;top:50%;width:9px;height:9px;border-top:3px solid var(--mid);border-left:3px solid var(--mid);border-radius:2px}
+  .hint .sw:before{left:0;transform:translateY(-50%) rotate(-45deg)}.hint .sw:after{right:0;transform:translateY(-50%) rotate(135deg)}
+  @keyframes sw{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+  .zoomb{position:absolute;left:14px;bottom:14px;display:none;align-items:center;gap:.5rem;background:rgba(255,255,255,.9);border:1px solid rgba(152,128,187,.4);border-radius:99px;padding:.35rem .35rem .35rem .8rem;font-weight:800;font-size:.8rem;color:var(--deep);box-shadow:0 6px 18px rgba(99,80,129,.18)}
+  .zoomb button{border:0;background:linear-gradient(163deg,var(--mid),var(--deep));color:#fff;border-radius:99px;padding:.3rem .75rem;font:inherit;font-weight:800;cursor:pointer}
+  footer{position:relative;z-index:2;padding:6px 18px 12px;font-size:12.5px;font-weight:700;color:var(--text-light,#7B6A9A);text-align:center}
+  footer em{font-style:normal;color:var(--mid);letter-spacing:.06em}
+  @media (prefers-reduced-motion:reduce){.hint .sw svg{animation:none}}
+  @media (max-width:520px){.logo img{height:34px}.wm .t{font-size:1.2rem}.wm .g{font-size:.5rem}.dial{width:58px;height:58px;right:10px;top:6px}.dial .deg{font-size:.78rem}}
 </style>
 </head>
 <body>
-<header><b>ChillaLabs</b><span>Vista 360° del modelo</span></header>
-<div id="stage"><canvas id="c"></canvas><div id="msg">Cargando…</div></div>
-<footer>Arrastrá para girar · rueda o pellizco para acercar · doble toque para acercar o volver</footer>
+<div class="bgp"></div>
+<header>
+  <a class="logo" href="https://www.chillalabs.com.ar" target="_blank" rel="noopener"><img src="/brand/mascota-mark.png" alt=""><span class="wm"><span class="t"><b>Chilla</b><i>Labs</i></span><span class="g">FIGURAS EN RESINA</span></span></a>
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Vista 360°</span>
+</header>
+<div id="stage">
+  <canvas id="c"></canvas><div id="msg">Cargando…</div>
+  <div class="dial" aria-hidden="true"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="rgba(255,255,255,.82)" stroke="rgba(152,128,187,.35)" stroke-width="2"/><g stroke="rgba(152,128,187,.55)" stroke-width="2" stroke-linecap="round"><path d="M35 9v4M35 57v4M9 35h4M57 35h4"/></g><g id="ring"><circle cx="35" cy="8.5" r="4.6" fill="#635081"/></g></svg><div class="deg"><span id="deg">0°</span><small>GIRO</small></div></div>
+  <div class="hint" id="hint"><span class="sw"><svg viewBox="0 0 24 24" fill="#fff" stroke="#635081" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.6 6-5.8 6-2.4 0-3.7-1-5-2.7L4.4 14.6a1.5 1.5 0 0 1 2.4-1.8L9 15z"/></svg></span>Arrastrá para girarla</div>
+  <div class="zoomb" id="zoomb"><span id="zlab">2×</span><button id="zreset" type="button">Volver</button></div>
+</div>
+<footer><em>CHILLALABS</em> · rueda o pellizco para acercar · doble toque para acercar o volver</footer>
 <script>
 (function(){
-  var ROWS=3, COLS=60, BASE='/visor/patchouli/', W=1080, H=1350, ZMAX=4;
+  var ROWS=3, COLS=60, BASE='/visor/patchouli/', W=1080, H=1350, ZMAX=3;
   var stage=document.getElementById('stage'), cv=document.getElementById('c'), ctx=cv.getContext('2d'), msg=document.getElementById('msg');
   var imgs={};
   function getImg(r,c){var k=r*COLS+c; if(!imgs[k]){var i=new Image(); i.decoding='async'; i.src=BASE+'e'+r+'_a'+c+'.jpg'; imgs[k]=i;} return imgs[k];}
   function ok(i){return i&&i.complete&&i.naturalWidth>0;}
+  // foto en alta resolución (2160×2700) solo del ángulo que se está mirando de cerca; el resto queda liviano
+  var hiImgs={}, hiOrder=[], hiFail=false;
+  function getHi(r,c){var k=r*COLS+c, i=hiImgs[k]; if(!i){i=new Image(); i.decoding='async'; i.onerror=function(){hiFail=true;}; i.src=BASE+'h'+r+'_a'+c+'.jpg'; hiImgs[k]=i; hiOrder.push(k); if(hiOrder.length>6){delete hiImgs[hiOrder.shift()];}} return i;}
   var order=[]; [1,0,2].forEach(function(r){for(var c=0;c<COLS;c++)order.push([r,c]);});
   var n=0, done=0, ready=false;
   (function next(){
@@ -54,12 +93,23 @@
   }
   function draw(){
     var c=((Math.round(az)%COLS)+COLS)%COLS, r=Math.max(0,Math.min(ROWS-1,Math.round(el)));
-    var im=getImg(r,c); if(!ok(im)) im=getImg(1,c); if(!ok(im)) return;   // un solo cuadro: siempre nítido, sin superposición
+    var im=null;
+    if(tZoom>1.05&&!hiFail){var hi=getHi(r,c); if(ok(hi)) im=hi;}   // de cerca: la foto grande; mientras llega, se ve la liviana
+    if(!im){im=getImg(r,c); if(!ok(im)) im=getImg(1,c); if(!ok(im)) return;}   // un solo cuadro: siempre nítido, sin superposición
     var cw=cv.width, ch=cv.height, sc=Math.min(cw/W,ch/H)*zoom, dw=W*sc, dh=H*sc;
-    ctx.fillStyle='#e5e2eb'; ctx.fillRect(0,0,cw,ch);
+    ctx.clearRect(0,0,cw,ch);
     ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(im,(cw-dw)/2+px*dpr,(ch-dh)/2+py*dpr,dw,dh);
   }
   var drag=false;
+  var ringEl=document.getElementById('ring'), degEl=document.getElementById('deg'), hintEl=document.getElementById('hint'), zb=document.getElementById('zoomb'), zl=document.getElementById('zlab'), lastDeg=-1, zbOn=false;
+  function ui(){
+    var d=Math.round((((az%COLS)+COLS)%COLS)/COLS*360)%360;
+    if(d!==lastDeg){lastDeg=d; ringEl.setAttribute('transform','rotate('+d+' 35 35)'); degEl.textContent=d+'°';}
+    var on=zoom>1.08; if(on!==zbOn){zbOn=on; zb.style.display=on?'flex':'none'; var m=on?'none':''; cv.style.webkitMaskImage=m; cv.style.maskImage=m;} if(on) zl.textContent='Zoom '+zoom.toFixed(1)+'×';
+  }
+  function hideHint(){hintEl.classList.add('off');}
+  document.getElementById('zreset').addEventListener('click',function(e){e.stopPropagation(); setZoom(1,stage.clientWidth/2,stage.clientHeight/2);});
+  document.getElementById('zreset').addEventListener('pointerdown',function(e){e.stopPropagation();});
   function tick(t){
     var dt=Math.min((t-last)/1000,0.1); last=t;
     if(ready){
@@ -68,7 +118,7 @@
       }
       az+=(tAz-az)*Math.min(1,dt*14); el+=(tEl-el)*Math.min(1,dt*12);
       zoom+=(tZoom-zoom)*Math.min(1,dt*14); px+=(tpx-px)*Math.min(1,dt*14); py+=(tpy-py)*Math.min(1,dt*14);
-      draw();
+      draw(); ui();
     }
     requestAnimationFrame(tick);
   }
@@ -83,7 +133,7 @@
   }
   stage.addEventListener('pointerdown',function(e){
     stage.setPointerCapture(e.pointerId); pts[e.pointerId]={x:e.clientX,y:e.clientY};
-    auto=false; vel=0; lx=e.clientX; ly=e.clientY; lt=performance.now();
+    auto=false; hideHint(); vel=0; lx=e.clientX; ly=e.clientY; lt=performance.now();
     if(cnt()===2){pd=dist(); pz=tZoom; drag=false;} else drag=true;
   });
   stage.addEventListener('pointermove',function(e){
@@ -97,7 +147,7 @@
   });
   function up(e){ delete pts[e.pointerId]; if(cnt()===1){var k=Object.keys(pts)[0]; lx=pts[k].x; ly=pts[k].y; drag=true;} else drag=false; idle=performance.now(); if(performance.now()-lt>80)vel=0; }
   stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
-  stage.addEventListener('wheel',function(e){e.preventDefault(); setZoom(tZoom*Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY); idle=performance.now(); auto=false;},{passive:false});
+  stage.addEventListener('wheel',function(e){e.preventDefault(); hideHint(); setZoom(tZoom*Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY); idle=performance.now(); auto=false;},{passive:false});
   stage.addEventListener('dblclick',function(e){ if(tZoom>1.2) setZoom(1,e.clientX,e.clientY); else setZoom(2.4,e.clientX,e.clientY); });
   document.addEventListener('contextmenu',function(e){e.preventDefault();});
 })();

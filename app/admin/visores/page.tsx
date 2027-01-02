@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink, Trash2, Upload, RotateCcw } from 'lucide-rea
 import AdminHeader from '@/components/admin/AdminHeader'
 import ErrorAlert from '@/components/admin/ErrorAlert'
 import VisorViewer from '@/components/VisorViewer'
-import { VISOR, Visor, newVisorId } from '@/lib/visores'
+import { VISOR, Visor, frameName, newVisorId } from '@/lib/visores'
 import { RenderedFrame, renderVisorFrames } from '@/lib/visorRender'
 
 const SITE = 'https://www.chillalabs.com.ar'
@@ -30,7 +30,8 @@ export default function AdminVisoresPage() {
   useEffect(() => { reload() }, [reload])
   useEffect(() => () => { Object.values(urls).forEach(URL.revokeObjectURL) }, [urls])
 
-  const frameUrl = useCallback((r: number, c: number) => urls[`e${r}_a${c}.jpg`] ?? '', [urls])
+  const frameUrl = useCallback((r: number, c: number) => urls[frameName(r, c)] ?? '', [urls])
+  const hiFrameUrl = useCallback((r: number, c: number) => urls[frameName(r, c, true)] ?? '', [urls])
   const link = (id: string) => `${SITE}/visor/${id}`
   const copy = async (what: string, value: string) => {
     try { await navigator.clipboard.writeText(value); setCopied(what); setTimeout(() => setCopied(''), 2200) } catch { setError('No se pudo copiar. Seleccioná el enlace y copialo a mano.') }
@@ -123,7 +124,7 @@ export default function AdminVisoresPage() {
         {(step === 'ready' || step === 'publishing') && (
           <div>
             <p className="a-note">Así lo va a ver tu cliente. Girala y probá el zoom; si está bien, publicá para crear el enlace.</p>
-            <div className="vz-prev"><VisorViewer frameUrl={frameUrl} rows={VISOR.rows} cols={VISOR.cols} w={VISOR.w} h={VISOR.h} bg={VISOR.bg} /></div>
+            <div className="vz-prev"><VisorViewer frameUrl={frameUrl} hiFrameUrl={hiFrameUrl} rows={VISOR.rows} cols={VISOR.cols} w={VISOR.w} h={VISOR.h} bg={VISOR.bg} /></div>
             {step === 'publishing' && <><div className="vz-bar"><i style={{ width: `${pct}%` }} /></div><p className="a-note">Subiendo {progress.done} de {progress.total}…</p></>}
             <div className="a-head-actions" style={{ marginTop: 12 }}>
               <button type="button" className="a-btn" onClick={publish} disabled={step === 'publishing'}>{step === 'publishing' ? 'Publicando…' : 'Publicar y crear enlace'}</button>
